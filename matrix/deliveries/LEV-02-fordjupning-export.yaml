@@ -111,7 +111,7 @@
   title: Följa förlopp över periodgränser
   summary: Jämför två årshjul och växla mellan månad, kvartal och 24 månader i Gantt. Vid återgång till ett år finns
     hela aktiviteten kvar.
-  status: ready
+  status: in_progress
   delivery: LEV-02
   ui: true
   belongs_to:
@@ -936,7 +936,7 @@
   type: T
   title: Jämför två år och växla Ganttperiod
   summary: Visa två årshjul och en obruten tidsaxel över månad, kvartal, helår eller 24 månader med bevarade originaldatum.
-  status: ready
+  status: done
   delivery: LEV-02
   implements: [US-018]
   test_refs: [TF-041, TF-042, TF-053, TF-062]
