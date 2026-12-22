@@ -1036,7 +1036,7 @@
   type: T
   title: Fristående SVG
   summary: Exportera helår eller kvartal med tema, plantext och oberoende linjeval.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-015
