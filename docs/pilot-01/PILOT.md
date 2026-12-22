@@ -30,3 +30,11 @@ Manuell kontroll av impact före incheckning fann två brister. Prioritetens på
 | BES-003 | FK-001, FK-002, FK-011, FK-012, BR-002 |
 
 Urvalen anger vad som ska bedömas vid ändring. Formellt ändringsprov i isolerad kopia och oberoende P2-granskning återstår.
+
+## P2 · revision 3 · 22 december 2026
+
+Projektkälla 75c5d42, 118 437 UTF-8-byte med tidigare baslinjer. SRC-007 ersätter antagandet att V6 skulle besvara rollfrågan. Separat beslut om roller återstår. V6 kompletterar V1 med valbar visning av samtidighet utan automatisk resursbedömning.
+
+På omserialiserad kopia gav validate noll fel och varningar, 52 öppna frågor om leverans och test för 26 krav. next var tom. impact för BES-004 nådde FK-006, BR-003, FK-008 och IFK-002. BES-005 nådde FK-005, FK-008 och IFK-002. BES-006 nådde FK-013 och BR-003. Det är öppet om inställningen ska följa med i sparfilen.
+
+Fem förväntade utfall finns i index för kommande provdesign. Inga produktprov körda.
