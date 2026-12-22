@@ -1,17 +1,15 @@
-# Status · HyperActivityDisc · 2026-12-22
+# HyperActivityDisc · P2 · 22 december 2026
 
-Revision 1 · P1 dokumenterad · BEH-001–007 och MAL-001–007. P2 är nästa analyssteg. G1 ej bedömd. EP, US, T och EV saknas i detta skede. Ingen tilldelning eller utvecklingsstart.
+Revision 2 · [Beslut och krav](README.md) · [Källa](project.json) · [Kontroll](PILOT.md)
 
-## Nästa beslut för produktägaren
+V1–V3 är beslutade i BES-001–003. AKR-001–007, FK-001–012, IFK-001–003 och BR-001–002 är under beredning. G1 ej bedömd. Inga EP, US, T eller EV ännu.
 
-| Fråga | Förslag och motiv |
-|---|---|
-| Hur stödja prioritering? | Visa samtidighet, aktörer och beroenden. Låt gruppen ange prioritet manuellt så att ett mötesbeslut kan sparas. Alternativ är enbart visuell jämförelse. |
-| Vad ska kunna redigeras i PowerPoint? | Behåll hjulet och Gantt som skalbara bilder. Gör tabellen redigerbar och dela långa tabeller över bilder med upprepade rubriker. Fullt redigerbara former kräver separat bedömning av läsbarhet och precision. |
-| Hur visa två år? | Två synkroniserade årshjul bredvid varandra för samma månadsposition och jämförelse. En sammanhängande 24-månadersvy passar bättre om aktiviteter över årsskiftet väger tyngre. |
+## Nästa interaktiva beslut
 
-## Inför kravnedbrytning
+Produktägaren avgör V4 datumkonflikt vid beroende (FK-006), V5 djup för delaktiviteter (FK-005) och V6 ansvarsfördelning (FK-004). Alla tre påverkar återläsning via FK-008. Förval är inga beslut.
 
-Pröva ett mötesfall med två samtidiga aktiviteter, en delad aktör och ett beroende över årsskiftet. Kontrollera om samma plan kan förstås i hjul, Gantt och export. Klargör nuläge, planstorlek, datumgränser, beroendens innebörd och vad som händer vid avbruten eller ogiltig import. Risker är överlastade vyer, förlorat arbete och oavsiktlig lagring.
+## Fortsättning
 
-Återstart sker från [index](README.md) och [projektkällan](project.json). Bekräfta revision och mandat. För in nya beslut i källan innan P2 härleds. Skilj produktens sparfil från HTM:s projektfil. Utveckling kräver separat uttrycklig order även efter godkänd kravbas.
+För in svaren i aktuell projektkälla, kontrollera påverkan och uppdatera vyerna. Pröva därefter prioritetsskala, planstorlek, datumgränser och lagringsskydd. Beakta överlastade vyer, felaktiga aktörskopplingar och dataförlust. Förbered P3 när centrala vägval är kända.
+
+Mandat för dokumentation och testdesign. Manuell tilldelning. Utveckling kräver separat uttrycklig order.
