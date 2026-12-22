@@ -5,10 +5,10 @@ Arbetsgruppen behöver se vad som händer samtidigt, vilka som berörs och vad s
 ## Läsordning
 
 1. [Status och öppna beslut](STATUS.md)
-2. [Projektkälla](project.json) · HTM requirements, schema 1, revision 1. Sök på code. Följ edges från sourceId till targetId eller bakåt. Endast denna fil styr sakuppgifterna. Orkestratorn ansvarar för återföring.
+2. [Projektkälla](project.json) · HTM requirements, schema 1, revision 2. Sök på code. Följ edges från sourceId till targetId eller bakåt. Endast denna fil styr sakuppgifterna. Orkestratorn ansvarar för återföring.
 3. [Pilotprotokoll](PILOT.md)
 
-## Behovsvy · härledd ur revision 1
+## Behovsvy · härledd ur revision 2
 
 | Källa | Behov | Föreslagen uppföljning |
 |---|---|---|
@@ -20,7 +20,48 @@ Arbetsgruppen behöver se vad som händer samtidigt, vilka som berörs och vad s
 | SRC-004 | BEH-006 · Ta med planen till mötet | MAL-006 · Användbara mötesunderlag |
 | SRC-005 | BEH-007 · Underhålla arbetsgruppens plan | MAL-007 · Redigera från två startlägen |
 
-Alla mätgränser är förslag. Basvärden saknas. Föreslagen mätning sker vid första användarprov och efter första verkliga planeringstillfället. Draft anger arbetsstatus. High är tills vidare samma standardvärde för alla poster. Prioritet, obligatoriskhet och leveransindelning beslutas senare.
+Alla mätgränser är förslag. Basvärden saknas. Föreslagen mätning sker vid första användarprov och efter första verkliga planeringstillfället. Approved gäller enskilda produktbeslut. Härledda krav är utkast. Critical föreslås för skydd av arbete, sparfil, frivillig lagring och installationsfrihet. High är preliminärt för övriga krav. Leverans och obligatoriskhet återstår.
+
+## Beslut och krav · P2
+
+- **BES-001 · V1 B · Manuell prioritering** — Gruppen ska själv kunna ange prioritet per aktivitet vid visuell jämförelse. Automatisk konfliktanalys av resurser ingår inte i detta beslut.
+- **BES-002 · V2 B · Redigerbar tabell** — Exportera hjul och Gantt som skalbara bilder i PowerPoint och aktivitetstabellen som redigerbar tabell. Helt redigerbara diagramformer krävs inte.
+- **BES-003 · V3 C · Jämförelse och kontinuitet** — Två årshjul för jämförelse och ett sammanhängande Gantt över 24 månader för förlopp över årsskiftet.
+
+| ID | Krav | Härlett från | Status |
+|---|---|---|---|
+| AKR-001 | Växla tidsperspektiv | MAL-001 | Utkast |
+| AKR-002 | Se samtidighet | MAL-002 | Utkast |
+| AKR-003 | Följa samband | MAL-003 | Utkast |
+| AKR-004 | Återuppta på egna villkor | MAL-004 | Utkast |
+| AKR-005 | Dokumentera prioritering | MAL-005, BES-001 | Utkast |
+| AKR-006 | Använda underlag utanför appen | MAL-006 | Utkast |
+| AKR-007 | Förvalta planen | MAL-007 | Utkast |
+| FK-001 | Årshjul | AKR-001, BES-003 | Utkast |
+| FK-002 | Gantt | AKR-001, BES-003 | Utkast |
+| FK-003 | Dagens datum | AKR-001 | Utkast |
+| FK-004 | Aktiviteter och spår | AKR-002, AKR-007 | Utkast |
+| FK-005 | Delaktiviteter | AKR-003 | Utkast |
+| FK-006 | Beroenden | AKR-003 | Utkast |
+| FK-007 | Prioritet | AKR-005, AKR-007 | Utkast |
+| FK-008 | Sparfil | AKR-004, AKR-007, FK-007, FK-004, FK-005, FK-006 | Utkast |
+| FK-009 | Lokal lagring | AKR-004 | Utkast |
+| FK-010 | Komplett aktivitetstabell | AKR-006 | Utkast |
+| FK-011 | SVG | AKR-006, FK-010, FK-001, FK-002 | Utkast |
+| FK-012 | PowerPoint | AKR-006, FK-010, BES-002, FK-001, FK-002 | Utkast |
+| IFK-001 | Installationsfri användning | AKR-004 | Utkast |
+| BR-001 | Aktivt val för lagring | AKR-004, FK-009 | Utkast |
+| IFK-002 | Bevara pågående arbete | AKR-004, FK-008 | Förslag |
+| IFK-003 | Lokal behandling | AKR-004, AKR-006 | Förslag |
+| BR-002 | En aktivitet över periodgräns | AKR-001, AKR-006, FK-001, FK-002, FK-010 | Förslag |
+
+### Prövning av målvägar
+
+- Prioritering kräver både överblick, förståelse av samband och möjlighet att ange prioritet. Enbart visning räcker inte. Gruppen avgör vad som går först.
+- Båda tvåårsvyerna behövs. Hjul stödjer jämförelse och Gantt visar kontinuitet. Pröva 20 december–10 januari som en enda aktivitet i tabellen.
+- Båda exportformaten krävs för alla tre underlag. Vid trängsel i PowerPoint föreslås flera bilder med upprepade tabellrubriker för att undvika bortfall.
+- Återupptagning kan ske via fil eller efter aktivt val via lokal lagring. Filvägen måste fungera även när lokal lagring saknas. Båda funktionerna ingår.
+- Alla krav saknar ännu Task. Leveransindelning, prov och uppgifter följer i P3–P6.
 
 ## Systemgräns
 
