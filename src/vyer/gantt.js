@@ -1,0 +1,46 @@
+// One horizontal time scale for all tracks, with an independent row per overlap.
+import { layout, plot, svg } from "./layout.js";
+
+export function gantt(plan,view,style,edit) {
+  const data = layout(plan,view);
+  const left = 175, width = 1100, step = 50;
+  const x = t=>left+t*width;
+  const y = row=>55+(row+.5)*step;
+  const height = 60+Math.max(3,data.rows)*step;
+  const chart = plot(left+width+25,height,style);
+  chart.style.minWidth = "1060px";
+  chart.style.width = "100%";
+  for (const track of data.tracks) {
+    const top = 55+track.first*step;
+    const label = svg("text",{x:15,y:top+30,"text-anchor":"start"},track.track.name);
+    chart.append(svg("rect",{x:0,y:top,width:left+width,height:track.size*step-2,fill:style.band}),label);
+    if (track.track.name.length>16) {
+      label.setAttribute("textLength",150);
+      label.setAttribute("lengthAdjust","spacingAndGlyphs");
+    }
+  }
+  for (const tick of data.ticks) {
+    chart.append(svg("line",{x1:x(tick.start),y1:50,x2:x(tick.start),y2:height,stroke:style.grid}),
+      svg("text",{x:x((tick.start+tick.end)/2),y:33},tick.name));
+  }
+  if (data.today>=0 && data.today<1) {
+    chart.append(svg("line",{x1:x(data.today),x2:x(data.today),y1:40,y2:height,stroke:"#ff7b71","stroke-width":2}));
+  }
+  if (!data.visible.length) chart.append(svg("text",{x:x(.5),y:110},"Inga aktiviteter under "+view.year));
+  for (const t of data.tracks) for (const item of t.items) {
+    const color = style.colors[t.index%style.colors.length];
+    const g = svg("g",{"data-number":item.number});
+    const w = (item.end-item.start)*width;
+    const cy = y(item.row);
+    const cx = x(item.start)+12;
+    g.append(svg("title",{},item.a.title+" · "+t.track.name),
+      svg("rect",{x:x(item.start),y:cy-13,width:w,height:26,rx:4,fill:color}),
+      svg("circle",{cx,cy,r:12,fill:color}),
+      svg("text",{x:cx,y:cy+5,fill:"#12161f","font-weight":700},item.number));
+    if (w>item.a.title.length*10+40) g.append(svg("text",{x:x(item.start)+30,y:cy+5,
+      "text-anchor":"start",fill:"#12161f"},item.a.title));
+    g.onclick = ()=>edit(item.a);
+    chart.append(g);
+  }
+  return chart;
+}

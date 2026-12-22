@@ -1,5 +1,6 @@
 import { editActivity, editName } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
+import { gantt } from "../vyer/gantt.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -109,7 +110,7 @@ export function mountApp(root) {
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
       canvas.append(wheel(plan,view,style,edit,show));
-    }
+    } else canvas.append(gantt(plan,view,style,edit));
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
