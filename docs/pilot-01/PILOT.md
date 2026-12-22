@@ -38,3 +38,9 @@ Projektkälla 75c5d42, 118 437 UTF-8-byte med tidigare baslinjer. SRC-007 ersät
 På omserialiserad kopia gav validate noll fel och varningar, 52 öppna frågor om leverans och test för 26 krav. next var tom. impact för BES-004 nådde FK-006, BR-003, FK-008 och IFK-002. BES-005 nådde FK-005, FK-008 och IFK-002. BES-006 nådde FK-013 och BR-003. Det är öppet om inställningen ska följa med i sparfilen.
 
 Fem förväntade utfall finns i index för kommande provdesign. Inga produktprov körda.
+
+## P2 · revision 4 · 22 december 2026
+
+Projektkälla 25dce76, 180 149 UTF-8-byte med tidigare baslinjer. SRC-008 preciserar samtidig visning inom ett spår. V8 avgör inte när datumvarningen ska visas vid byte samma dag.
+
+På omserialiserad kopia gav validate noll fel och varningar, 56 öppna frågor om leverans och test för 28 krav. next var tom. impact för BES-007 nådde aktörsval, sparande och aktörsvarning. BES-008 nådde även läsbarhetskravet och båda exportformaten. BES-009 nådde prioritet, sparande och importskydd. Manuell kontroll återstår av om prioritet ska synas i respektive export. Inga produktprov körda.
