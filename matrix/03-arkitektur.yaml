@@ -272,16 +272,35 @@
     hardness: soft
 - id: TK-007
   type: TK
-  title: Exportera samma planurval
-  summary: Lås planrevision och period för varje uttag. Hjul och Gantt följer valt utsnitt. Tabellen använder hela
-    planen och räknar varje ID en gång. SVG ska kunna öppnas fristående. PowerPoint ska ge skalbara diagram och
-    redigerbara tabellceller. Avbrott får inte ändra planen.
+  title: Exportera samma planurval i SVG
+  summary: Lås planrevision och period för varje SVG-uttag. Hjul och Gantt följer valt utsnitt; tabellen använder
+    hela planen med varje aktivitets-ID exakt en gång. SVG öppnas fristående och avbrott påverkar inte planen.
   status: draft
   domain: export
   satisfies:
   - target: FK-010
     mode: AND
   - target: FK-011
+    mode: AND
+  - target: FK-020
+    mode: AND
+  mitigates:
+  - RISK-005
+  depends_on:
+  - target: ARK-005
+    hardness: hard
+  - target: DEP-001
+    hardness: hard
+- id: TK-009
+  type: TK
+  title: Exportera skalbar PowerPoint med redigerbar tabell
+  summary: Generera lokal OOXML/PowerPoint-fil offline med skalbara diagram (hjul och Gantt) och samtliga aktiviteter
+    i redigerbara tabellceller över flera bilder vid behov, med eget val för sambandslinjer och aktörsvarningar.
+  status: draft
+  domain: export
+  legacy_ref: TK-007 (PowerPoint-del)
+  satisfies:
+  - target: FK-010
     mode: AND
   - target: FK-012
     mode: AND
@@ -291,6 +310,8 @@
   - RISK-005
   depends_on:
   - target: ARK-005
+    hardness: hard
+  - target: DEP-001
     hardness: hard
   - target: DEP-005
     hardness: hard
@@ -693,6 +714,7 @@
   - FK-016
   - TK-006
   - TK-007
+  - TK-009
 - id: RISK-006
   type: RISK
   title: Aktivt innehåll i planfält
@@ -725,6 +747,7 @@
   - ARK-005
   - TK-001
   - TK-007
+  - TK-009
 - id: BES-025
   type: BES
   title: V24 A · Klippt periodutsnitt med bevarat original

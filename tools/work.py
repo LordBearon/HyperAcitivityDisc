@@ -261,25 +261,37 @@ def is_bootstrap_delivery(node: dict[str, Any] | None) -> bool:
 
 
 def active_task_branches(root: Path) -> set[str]:
-    """Return Task IDs (e.g. 'T-014') that already have an active local or origin task/<T-ID>-* branch."""
-    try:
-        proc = subprocess.run(
-            ["git", "for-each-ref", "--format=%(refname:short)", "refs/heads/task/", "refs/remotes/origin/task/"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except OSError:
-        return set()
-    if proc.returncode != 0:
-        return set()
+    """Return Task IDs (e.g. 'T-014') with unmerged local or origin task/<T-ID>-* branches."""
+    def _ref_exists(ref: str) -> bool:
+        try:
+            res = subprocess.run(
+                ["git", "rev-parse", "--verify", "--quiet", ref],
+                cwd=root,
+                capture_output=True,
+                check=False,
+            )
+            return res.returncode == 0
+        except OSError:
+            return False
+
+    base_ref = "origin/main" if _ref_exists("origin/main") else ("main" if _ref_exists("main") else "HEAD")
+    cmds = [
+        ["git", "branch", "--no-merged", base_ref, "--format=%(refname:short)", "--list", "task/*"],
+        ["git", "branch", "-r", "--no-merged", base_ref, "--format=%(refname:short)", "--list", "origin/task/*"],
+    ]
     claimed: set[str] = set()
-    for line in proc.stdout.splitlines():
-        ref = line.strip()
-        m = re.search(r"(?:^|/)task/(T-[A-Za-z0-9]+)(?:-|$)", ref)
-        if m:
-            claimed.add(m.group(1))
+    for cmd in cmds:
+        try:
+            proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+        except OSError:
+            return set()
+        if proc.returncode != 0:
+            continue
+        for line in proc.stdout.splitlines():
+            ref = line.strip()
+            m = re.search(r"(?:^|/)task/(T-[A-Za-z0-9]+)(?:-|$)", ref)
+            if m:
+                claimed.add(m.group(1))
     return claimed
 
 
@@ -950,7 +962,21 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
     # Indirectly relevant non-rejected TKs discovered via:
     # 1) delivery-scoped TF intersection (TF --verifies--> TK)
     # 2) direct TK --satisfies--> US
-    # 3) TK --satisfies--> FK <--derives-- US (covers split E2E vs unit/contract tests)
+    # 3) fallback: TK --satisfies--> FK <--derives-- US (only when 1+2 yield none in lean, or always in deep),
+    #    excluding TKs whose verifying TFs all belong to other deliveries when node_delivery is set.
+    def _tk_belongs_only_to_other_deliveries(tk_id: str) -> bool:
+        if not node_delivery:
+            return False
+        tk_tf_delivs = {
+            graph.nodes[e.source].get("delivery")
+            for e in graph.in_edges.get(tk_id, [])
+            if e.relation == "verifies"
+            and graph.nodes.get(e.source, {}).get("type") == "TF"
+            and not is_rejected(graph.nodes.get(e.source))
+            and graph.nodes[e.source].get("delivery") is not None
+        }
+        return bool(tk_tf_delivs) and node_delivery not in tk_tf_delivs
+
     indirect_tks: set[str] = {
         e.target for tf_id in direct_tfs
         for e in graph.out_edges.get(tf_id, [])
@@ -961,13 +987,26 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
     us_targets = [t for t in [nid, *direct_targets] if graph.nodes[t].get("type") == "US"]
     for uid in us_targets:
         for e in graph.in_edges.get(uid, []):
-            if e.relation == "satisfies" and graph.nodes.get(e.source, {}).get("type") == "TK" and not is_rejected(graph.nodes.get(e.source)):
+            if (
+                e.relation == "satisfies"
+                and graph.nodes.get(e.source, {}).get("type") == "TK"
+                and not is_rejected(graph.nodes.get(e.source))
+                and not _tk_belongs_only_to_other_deliveries(e.source)
+            ):
                 indirect_tks.add(e.source)
-        for de in graph.out_edges.get(uid, []):
-            if de.relation == "derives" and graph.nodes.get(de.target, {}).get("type") == "FK":
-                for se in graph.in_edges.get(de.target, []):
-                    if se.relation == "satisfies" and graph.nodes.get(se.source, {}).get("type") == "TK" and not is_rejected(graph.nodes.get(se.source)):
-                        indirect_tks.add(se.source)
+
+    if profile == "deep" or not indirect_tks:
+        for uid in us_targets:
+            for de in graph.out_edges.get(uid, []):
+                if de.relation == "derives" and graph.nodes.get(de.target, {}).get("type") == "FK":
+                    for se in graph.in_edges.get(de.target, []):
+                        if (
+                            se.relation == "satisfies"
+                            and graph.nodes.get(se.source, {}).get("type") == "TK"
+                            and not is_rejected(graph.nodes.get(se.source))
+                            and not _tk_belongs_only_to_other_deliveries(se.source)
+                        ):
+                            indirect_tks.add(se.source)
 
     effective_targets = sorted(set(direct_targets) | indirect_tks)
 
@@ -1100,13 +1139,15 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
 
     block2 = "\n".join(b2)
     output = block1 + "\n\n---\n\n" + block2
+    block1_tokens = estimate_tokens(block1)
+    block2_tokens = estimate_tokens(block2)
     tokens = estimate_tokens(output)
 
-    footer = [f"\n---\n**Tokenuppskattning:** ~{tokens} tokens (Block 1: ~{estimate_tokens(block1)}, Block 2: ~{estimate_tokens(block2)})"]
+    footer = [f"\n---\n**Tokenuppskattning:** ~{tokens} tokens (Block 1: ~{block1_tokens}, Block 2: ~{block2_tokens})"]
     lean_max = graph.token_budgets.get("lean_slice_max", 2500)
-    if profile == "lean" and tokens > lean_max:
+    if profile == "lean" and block2_tokens > lean_max:
         footer.append(
-            f"**VARNING:** `--profile lean`-utsnittet (~{tokens} tokens) överskrider budgeten ({lean_max} tokens). "
+            f"**VARNING:** `--profile lean`-utsnittet (Block 2: ~{block2_tokens} tokens) överskrider budgeten ({lean_max} tokens). "
             "Överväg att dela upp uppgiften före kodning."
         )
 

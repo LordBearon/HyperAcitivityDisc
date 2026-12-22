@@ -111,6 +111,7 @@ matrix/
 **Leveranstillhörighet:**
 - Noder i `deliveries/LEV-xx-*.yaml` tillhör den `LEV`-nod som definieras i filen (och anger normalt även fältet `delivery: LEV-xx`).
 - Noder i `02-krav.yaml` (`FK`, `IFK`) och `03-arkitektur.yaml` (`ARK`, `TK`, `RISK`) har inget statiskt leveransfält utan **härleds till en aktiv leverans** när de nås via leveransens aktiva `US`/`T`/`TK`/`TF` (eller via `RISK --affects-->` en nod i leveransen).
+- **Skivdelade `TK` med olika `DEP`:** Om ett tekniskt krav (`TK`) har ett externt hårt `DEP` som bara gäller en senare leveransskiva ska det delas per gränsyta (t.ex. ett `TK` för tidig export utan externt beroende och ett separat `TK` för senare format), så att senare leveransers `DEP` aldrig hårdblockerar tidiga Tasks.
 
 ### 3.2 Innehållsregel: Korta formuleringar + referenser
 Matrisen är ett **index- och styrningslager**, inte ett dokumentarkiv:
@@ -253,13 +254,13 @@ För att hålla modellens uppmärksamhet skarp och prioritera obligatorisk konte
    - **Obligatoriskt arv i utförandeprofiler (`lean` och `deep`):**
      - Acceptansvillkor (`ac`) skrivs alltid ut för direkt implementerade `US`.
      - Ärvda olösta hårda blockerare (`DEP`, `AVV`, olåst `ARK`, öppet `BES`, ofärdiga `US`/`EP`/`TK` i `depends_on`) och kopplade `RISK` (via `mitigates` och `RISK.affects`) synliggörs.
-     - Indirekt relevanta icke-`rejected` `TK` (och deras `BES`/`RISK`) hämtas både via **TF-snittet** (de `TK` som verifieras av samma leveransskopade `TF` som validerar Taskens `US`) **och** via `TK --satisfies--> US` samt `TK --satisfies--> FK <--derives-- US` (för `FK` i leveransen). Därmed hittas relevanta `TK` även när E2E-test och enhets-/kontraktstest ligger på olika `TF`.
+     - Indirekt relevanta icke-`rejected` `TK` (och deras `BES`/`RISK`) hämtas i första hand via **TF-snittet** (de `TK` som verifieras av samma leveransskopade `TF` som validerar Taskens `US`) samt via direkt `TK --satisfies--> US`. För uppdelade E2E-/enhetstester där dessa ger noll `TK` används `TK --satisfies--> FK <--derives-- US` som **fallback**, och `TK` vars samtliga `TF` tillhör *andra* leveranser exkluderas alltid i `lean`.
      - **Leveransskärning av `TF`:** När fokusnoden tillhör en leverans (`delivery`) filtreras kopplade `TF` i **samtliga** profiler (`lean`, `deep`, `review`) till aktuell leverans (eller leveransoberoende `TF`) så att senare leveransers testfall inte läcker in.
    - `--profile lean` *(för välavgränsad kodning och snabba `low`-modeller)*: Direkt kopplade krav, `US` med `ac`, relevanta `TK`, ärvda blockerare/risker, berörda `BES`, exakt `write_scope`, verifierade `read_refs`, leveransskopade `TF` och `verify_cmd`. All övrig grafhistorik strippas.
    - `--profile deep` *(för komplexa flöden, arkitekturkänslig kod och `strong`-modeller)*: Full spårbarhetsgren (`BEH` → `T` inkl. `US.ac` och relevanta `TK`), 1–2 hopp till angränsande beroenden, aktiva `DEP`/`RISK`, `BES`-historik och eventuella `AVV`/`CR`.
    - `--profile review` *(för oberoende granskning i steg 12)*: Ursprungligt `BEH`, `FK`/`IFK`, `US` (`ac`), leveransskopade `TF` + aktuell `git diff` och testutfall. Utförarens egna chattresonemang utelämnas medvetet för att förhindra konfirmeringsbias.
 
-Om ett `--profile lean`-utsnitt överskrider budgeten i `config.yaml` varnar `work.py` direkt – en konkret signal om att Tasken är för grovt skuren och bör delas upp eller köras i `--profile deep`.
+Om **Block 2** i ett `--profile lean`-utsnitt överskrider `lean_slice_max` i `config.yaml` varnar `work.py` direkt – en konkret signal om att Tasken är för grovt skuren och bör delas upp eller köras i `--profile deep` (budgeten mäts mot det uppgiftsspecifika Block 2 så att storleken på det fasta Block 1 inte skapar falsklarm).
 
 ### 4.3 Körbarhet, byggmandat och komplexitetsmärkning (`low` vs `strong`)
 Metoden skiljer skarpt mellan fyra tillstånd så att en agent aldrig tjuvstartar kodning utanför mandat:
@@ -268,7 +269,7 @@ Metoden skiljer skarpt mellan fyra tillstånd så att en agent aldrig tjuvstarta
 - **Körbar & godkänd för genomförande (`work.py next`):** En Task erbjuds av `work.py next` **endast** när samtliga villkor är uppfyllda:
   1. `status` är uttryckligen `ready` (aldrig `draft` eller `rejected`),
   2. Taskens `delivery` (`LEV`) har aktivt byggmandat (`status: active`),
-  3. ingen öppen Git-gren (`task/<T-ID>-*`, lokalt eller på `origin`) visar att uppgiften redan är påbörjad av en annan session/agent,
+  3. ingen **ej mergad** Git-gren (`task/<T-ID>-*`, kontrollerad med `--no-merged` mot `main`/`origin/main`) visar att uppgiften redan är påbörjad av en annan session/agent,
   4. samtliga direkta hårda `depends_on` är klara, och
   5. inga direkta eller **ärvda** hårda blockerare finns längs `EP ← US ← T` eller `TK ← T` — inklusive samtliga ofärdiga hårda `depends_on` (`EP`, `US`, `TK`, `T`, `DEP`, `ARK`), öppna `AVV`, ej godkända `ARK` samt öppna `BES` på berörda `FK`, `US`, `TK` eller `ARK`.
 
@@ -304,12 +305,12 @@ För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en re
 
 ### 5.1 Så kan valfri LLM läsa och fortsätta utan chatthistorik
 Ingen kunskap får låsas in i ett enskilt AI-verktygs chattminne. Varje ny session – oavsett om man byter verktyg, modellfamilj eller återupptar arbetet dagen efter – startar med samma tre deterministiska steg:
-1. `python tools/work.py status` för att se aktiv leveransskiva, öppna beslut/avvikelser och godkända, lediga Tasks.
+1. `python tools/work.py status` för att se aktiv leveransskiva, öppna beslut/avvikelser och godkända, lediga Tasks. *(Kör `python tools/work.py contract` endast om sessionen inte därefter kör `slice`, eftersom `slice` redan levererar hela §7-kontraktet i Block 1.)*
 2. `python tools/work.py slice <ID> --profile <lean|deep|review>` för att ladda exakt de krav, acceptansvillkor, arkitekturregler, ärvda blockerare, referenser och det korta agentkontrakt (§7) som gäller uppgiften.
 3. Vid fortsatt arbete på en befintlig gren (`task/T-xxx-...`): kontrollera faktisk kodstatus med `git status`, `git log --oneline origin/main..HEAD`, `git diff origin/main...HEAD` och kör `verify_cmd`.
 
 ### 5.2 Disciplinerad exekvering och ren kodgren mot scope creep
-- **Ren kodgren per Task (ingen krock med `matrix/`):** En gren `task/T-014-payment-webhook` (gärna öppen Draft PR) rör **enbart** kod och tester inom Taskens `write_scope` — aldrig `matrix/`. Därmed undviks både `check-scope`-krockar och merge-konflikter i `matrix/` vid parallella Tasks. `work.py next` känner igen aktiva `task/<T-ID>-*`-grenar (lokalt och på `origin`) och undviker dubbelbokning. `EV`, ev. `AVV` och `status: done` registreras i `matrix/` vid granskning/merge.
+- **Ren kodgren per Task (ingen krock med `matrix/`):** En gren `task/T-014-payment-webhook` (gärna öppen Draft PR) rör **enbart** kod och tester inom Taskens `write_scope` — aldrig `matrix/`. Därmed undviks både `check-scope`-krockar och merge-konflikter i `matrix/` vid parallella Tasks. `work.py next` känner igen **ej mergade** `task/<T-ID>-*`-grenar mot `main`/`origin/main` (`--no-merged`) och undviker dubbelbokning. `EV`, ev. `AVV` och `status: done` bokförs i `matrix/` på `main` (eller i en separat styrningscommit efter godkänd `check-scope` på kod-PR:en); `T.status: in_progress` är valfritt på `main` och sätts aldrig på task-grenen.
 - **Hård `write_scope`-disciplin:** `work.py check-scope` fångar committade, ocommittade och ospårade (`untracked`) filer utanför `write_scope`. Om en fil utanför `write_scope` behöver ändras stannar modellen och rapporterar `BLOCKERAD: SCOPE`.
 - **Oberoende granskning och nödstopp mot dyra loopar:** Granskning i steg 12 sker med `--profile review` (i ny kontext och gärna annan modellfamilj) inklusive minst ett eget negativt prov. Om samma testfall eller `AVV` misslyckas **2 gånger i rad** avbryts gissningsloopen, läget dokumenteras på PR:en och uppgiften eskaleras till starkare modell eller produktägaren.
 

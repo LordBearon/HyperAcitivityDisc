@@ -714,10 +714,20 @@ class TestWorkCLI(unittest.TestCase):
             git("add", ".")
             git("commit", "-m", "init")
 
-            # 1. Active task/<T-ID>-* git branch claims T-001 in next and plan
+            # 1. Unmerged task/<T-ID>-* git branch claims T-001 in next/plan; already-merged branch does NOT
             _, out_before, _ = run_cli("next", root=root)
             self.assertIn("T-001", out_before)
-            git("branch", "task/T-001-in-progress")
+            # Stale branch pointing to main (already merged) must NOT block next
+            git("branch", "task/T-001-merged-stale")
+            _, out_merged, _ = run_cli("next", root=root)
+            self.assertIn("T-001", out_merged)
+            git("branch", "-D", "task/T-001-merged-stale")
+            # Branch with an unmerged commit MUST block next and show up in plan
+            git("checkout", "-b", "task/T-001-in-progress")
+            (root / "src/mod_a/app.py").write_text("VALUE = 99\n", encoding="utf-8")
+            git("add", "src/mod_a/app.py")
+            git("commit", "-m", "wip T-001")
+            git("checkout", "main")
             _, out_after, _ = run_cli("next", root=root)
             self.assertNotIn("T-001", out_after)
             _, plan_after, _ = run_cli("plan", "--delivery", "LEV-01", root=root)
@@ -821,6 +831,20 @@ class TestWorkCLI(unittest.TestCase):
         code, out, err = run_cli("validate", root=REPO_ROOT)
         self.assertEqual(code, 0, f"stderr={err}\nstdout={out}")
         self.assertIn("OK:", out)
+
+        # M1: US-014 (LEV-01) lean slice must NOT leak LEV-02 TK-005 or trigger Block 2 budget warning
+        code_s, out_s, _ = run_cli("slice", "US-014", "--profile", "lean", root=REPO_ROOT)
+        self.assertEqual(code_s, 0)
+        self.assertIn("TK-004", out_s)
+        self.assertNotIn("TK-005", out_s)
+        self.assertNotIn("VARNING:", out_s)
+
+        # M2: TK-007 (SVG, LEV-01) must NOT depend on DEP-005 (PowerPoint); TK-009 owns DEP-005
+        g = work.load_graph(REPO_ROOT)
+        tk7_deps = {e.target for e in g.out_edges["TK-007"] if e.relation == "depends_on"}
+        tk9_deps = {e.target for e in g.out_edges["TK-009"] if e.relation == "depends_on"}
+        self.assertNotIn("DEP-005", tk7_deps)
+        self.assertIn("DEP-005", tk9_deps)
 
         code_i, out_i, _ = run_cli("impact", "TK-008", root=REPO_ROOT)
         self.assertEqual(code_i, 0)
