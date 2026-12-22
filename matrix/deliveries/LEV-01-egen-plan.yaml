@@ -772,7 +772,7 @@
   title: Arbetsyta och tema
   summary: Bygg navigering, mörkt och ljust tema samt lokal färg- och typsnittsbank
     enligt BES-028.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-010
