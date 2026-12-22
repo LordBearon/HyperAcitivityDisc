@@ -1140,7 +1140,7 @@
   title: Rätta fyra granskningsfynd från PR 8
   summary: Skydda filbyte, följ dragets riktning och sära hänvisningar i skalbara hjul. Omprova AVV-001 till AVV-004.
   delivery: LEV-01
-  status: ready
+  status: done
   implements: [US-010, US-011, US-014]
   test_refs: [TF-035, TF-085, TF-028, TF-029]
   read_refs: [docs/lev-01-verifiering.md, matrix/changes.yaml]
