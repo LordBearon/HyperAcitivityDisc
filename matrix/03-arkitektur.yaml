@@ -167,7 +167,7 @@
   - target: DEP-001
     hardness: hard
   - target: DEP-006
-    hardness: hard
+    hardness: soft
 - id: TK-003
   type: TK
   title: Kalenderdagar och perioder

@@ -437,7 +437,7 @@
 - id: TF-050
   type: TF
   title: Arbeta lokalt utan nät
-  summary: Ren profil, LEV-004 och syntetisk plan med igenkännbar testtext. Upprepa alla sex flöden utan nät. Granska
+  summary: Ren profil, LEV-01 och syntetisk plan med igenkännbar testtext. Upprepa alla sex flöden utan nät. Granska
     utgående anrop även med nät tillgängligt. Samma plan och exporter. Inga externa överföringar av planinnehåll
     eller hämtningar som krävs för funktion.
   status: draft
@@ -600,9 +600,9 @@
 - id: TF-073
   type: TF
   title: Förklara en plan
-  summary: Jämför helår och kvartal i hjul samt månad, kvartal, år och 24 månader i Gantt med dagens datum och återgång.
-    Genomför även prioriteringsprov med vänd beroenderiktning på två aktiviteter med delad aktör X. Full testspecifikation
-    finns i docs/pilot-01-underlag.md.
+  summary: Jämför helår och kvartal i hjul samt helår i Gantt med dagens datum och återgång (månad/kvartal/24 månader
+    i Gantt kompletteras i LEV-02 enligt BES-017). Genomför även prioriteringsprov med vänd beroenderiktning på två
+    aktiviteter med delad aktör X. Full testspecifikation finns i docs/pilot-01-underlag.md.
   status: draft
   delivery: LEV-01
   level: acceptance
@@ -722,7 +722,7 @@
     Pröva även negativt fall: avbryt pågående drag med Esc och verifiera att datum och spår är helt oförändrade.'
   status: draft
   delivery: LEV-01
-  level: FT
+  level: functional
   verifies:
   - FK-024
   validates:
@@ -736,7 +736,7 @@
     typsnitt och palett ur inbyggd bank, spara/återläs JSON samt exportera SVG med valt tema utan externa anrop.'
   status: draft
   delivery: LEV-01
-  level: FT
+  level: functional
   verifies:
   - FK-025
   - IFK-003

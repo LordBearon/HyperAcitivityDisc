@@ -5,6 +5,67 @@
   title: Bootstrap · Grundplatta och verifieringsmiljö
   summary: Sätter upp källstruktur, byggsteg för fristående HTML-leveransfil, linter och testramverk enligt beslutad
     ARK innan funktionell kod skrivs.
-  status: draft
+  status: active
   order: 0
   bootstrap: true
+- id: T-001
+  type: T
+  title: Grundstruktur, offline-HTML-bygge och testramverk
+  summary: Sätt upp package.json, modulstruktur under src/ (plan, vyer, lagring, export), deterministiskt byggskript
+    till en fristående offline-HTML-fil (dist/hyperactivitydisc.html), linter och Node-testkörning utan externa nätanrop.
+  status: ready
+  delivery: LEV-00
+  implements:
+  - ARK-001
+  - TK-001
+  write_scope:
+  - package.json
+  - scripts/**
+  - src/**
+  - tests/js/**
+  - .gitignore
+  read_refs:
+  - AGENTS.md
+  - references/code-architecture.md
+  - references/execution-and-verification.md
+  verify_cmd: npm run build && npm test
+- id: T-002
+  type: T
+  title: Planens datakontrakt, JSON-schema v1 och referensfixture (DEP-001)
+  summary: Fastställ versionsmärkt JSON-kontrakt (schemaVersion 1) för spår, aktiviteter, aktörer, prioritet, beroenden,
+    delaktiviteter och tema/typsnitt, samt validerare och referensfixture som verifierar och möjliggör stängning av
+    DEP-001.
+  status: ready
+  delivery: LEV-00
+  implements:
+  - ARK-002
+  depends_on:
+  - target: T-001
+    hardness: hard
+  write_scope:
+  - src/plan/**
+  - tests/js/plan/**
+  - docs/plan-schema-v1.md
+  read_refs:
+  - references/code-architecture.md
+  - matrix/03-arkitektur.yaml
+  verify_cmd: npm test
+- id: T-003
+  type: T
+  title: Rena kalenderdagsregler och testbar klocka
+  summary: Implementera rena funktioner för inkluderande kalenderdatum utan klockslag, periodskärning, beroendevarning
+    enligt BES-021 och explicit klockinjektion med enhetstester (inkl. skottdagen 2028-02-29 och årsskifte för TF-070).
+  status: ready
+  delivery: LEV-00
+  implements:
+  - ARK-003
+  - TK-003
+  depends_on:
+  - target: T-001
+    hardness: hard
+  write_scope:
+  - src/plan/dates.js
+  - tests/js/plan/dates.test.js
+  read_refs:
+  - references/code-architecture.md
+  verify_cmd: npm test
