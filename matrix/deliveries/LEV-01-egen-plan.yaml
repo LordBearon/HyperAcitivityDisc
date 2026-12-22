@@ -930,7 +930,7 @@
   title: Gantt
   summary: Visa helår, dagens datum och samtidiga aktiviteter med samma urval och
     identitet.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-012
