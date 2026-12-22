@@ -1,8 +1,9 @@
+import { draggable } from "./drag.js";
 import { connectors } from "./links.js";
 // Annual wheel renderer shared with standalone exports.
 import { layout, plot, svg, months } from "./layout.js";
 
-export function wheel(plan,view,style,edit,show) {
+export function wheel(plan,view,style,edit,show,commit) {
   const data = layout(plan,view);
   const {rows,ticks,tracks,today} = data;
   const lanes = rows || 4;
@@ -68,6 +69,8 @@ export function wheel(plan,view,style,edit,show) {
       svg("circle",{cx:x,cy:y,r:10,fill:color}),
       svg("text",{x,y:y+5,fill:"#12161f","font-weight":700,"font-size":14},item.number));
     if (edit) g.onclick = ()=>edit(item.a);
+    if (commit) draggable(g,item,t,data,(row,t)=>point(radius(row),t),
+      p=>({time:Math.atan2(p.x-c,c-p.y)/(2*Math.PI),row:(outer-Math.hypot(p.x-c,p.y-c))/step}),commit,true);
     chart.append(g);
   }
   if (view.lines) connectors(chart,plan,data,style,(row,t)=>point(radius(row),t));

@@ -49,3 +49,7 @@ output{color:var(--key)}
 .month:hover{fill:var(--key);text-decoration:underline}
 [data-number]:hover{filter:brightness(1.13)}
 article,aside{min-height:0}.workspace{grid-template-rows:minmax(0,1fr)}
+[data-number]{touch-action:none;user-select:none;cursor:grab}
+[data-handle]{cursor:ew-resize;opacity:.5}
+[data-number]:hover [data-handle]{opacity:1}
+.tooltip{position:fixed;z-index:5;pointer-events:none;color:var(--on);background:var(--key);padding:7px;border-radius:6px;max-width:290px}

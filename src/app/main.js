@@ -113,8 +113,8 @@ export function mountApp(root) {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
-      canvas.append(wheel(plan,view,style,edit,show));
-    } else canvas.append(gantt(plan,view,style,edit));
+      canvas.append(wheel(plan,view,style,edit,show,commit));
+    } else canvas.append(gantt(plan,view,style,edit,commit));
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),

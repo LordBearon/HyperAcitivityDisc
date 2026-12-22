@@ -1,8 +1,9 @@
+import { draggable } from "./drag.js";
 import { connectors } from "./links.js";
 // One horizontal time scale for all tracks, with an independent row per overlap.
 import { layout, plot, svg } from "./layout.js";
 
-export function gantt(plan,view,style,edit) {
+export function gantt(plan,view,style,edit,commit) {
   const data = layout(plan,view);
   const left = 175, width = 1100, step = 50;
   const x = t=>left+t*width;
@@ -41,6 +42,8 @@ export function gantt(plan,view,style,edit) {
     if (w>item.a.title.length*10+40) g.append(svg("text",{x:x(item.start)+30,y:cy+5,
       "text-anchor":"start",fill:"#12161f"},item.a.title));
     g.onclick = ()=>edit(item.a);
+    if (commit) draggable(g,item,t,data,(row,t)=>[x(t),y(row)],
+      p=>({time:(p.x-left)/width,row:(p.y-55)/step}),commit,false);
     chart.append(g);
   }
   if (view.lines) connectors(chart,plan,data,style,(row,t)=>[x(t),y(row)]);
