@@ -5,7 +5,7 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 HTML = Path(__file__).resolve().parents[1] / "dist/hyperactivitydisc.html"
 FILE = "--file" in sys.argv
@@ -165,7 +165,7 @@ def exercise(p):
         assert save()["activities"][0]["trackIds"] != first["trackIds"]
         load(data)
         p.locator('[data-number="1"]').wait_for()
-        p.wait_for_function("document.querySelector('.activity').textContent.includes('2028-01-01')")
+        expect(p.locator(".activity").first).to_contain_text("2028-01-01")
         print(mode, "drag, both handles, track change, Esc OK")
     # Same-track pause plus a cross-track handoff.
     pause = sample(5)
@@ -175,7 +175,7 @@ def exercise(p):
     pause["activities"][2]["trackIds"] = ["0"]
     pause["dependencies"].append(dict(id="pause", fromId="0", toId="2"))
     load(pause)
-    p.wait_for_function("document.querySelectorAll('.activity').length === 3")
+    expect(p.locator(".activity")).to_have_count(3)
     for mode in ["Årshjul", "Gantt"]:
         click(mode)
         assert p.locator("[marker-end]").count() == 2
@@ -192,7 +192,7 @@ def exercise(p):
         shared["activities"][1]["actorIds"] = ["X"]
         shared["dependencies"] = []
         load(shared)
-        p.wait_for_function("document.querySelectorAll('.activity').length === 2")
+        expect(p.locator(".activity")).to_have_count(2)
         before = save()
         click("Visa aktörsspår")
         assert p.locator(".shared-arc").count() == int(order == "XYZ")
@@ -204,11 +204,23 @@ def exercise(p):
             assert p.locator(f'[data-actor="{actor}"]').first.get_attribute("opacity") is None
         click("Visa spår")
         assert save() == before
-    print("TF-037 actor focus and JSON OK")
+    for count in (2,3):
+        data = sample(5)
+        data["activities"] = data["activities"][:count]
+        for item in data["activities"]:
+            item["actorIds"] = ["X","Y"]
+        load(data)
+        expect(p.locator(".activity")).to_have_count(count)
+        click("Visa aktörsspår")
+        expect(p.locator(".shared-arc")).to_have_count(count)
+        for i in range(count):
+            expect(p.locator(f'[data-shared-id="{i}"]')).to_have_count(1)
+        click("Visa spår")
+    print("TF-037/087 actor focus, parallel shared arcs and JSON OK")
     family = sample(5)
     family["activities"] = family["activities"][:4]
     load(family)
-    p.wait_for_function("document.querySelectorAll('.activity').length === 4")
+    expect(p.locator(".activity")).to_have_count(4)
     for number in [3, 4]:
         p.locator(".activity").filter(has_text=f"Plan <{number-1}>").first.click()
         parent = p.get_by_label("Huvudaktivitet", exact=True)
@@ -245,7 +257,7 @@ def exercise(p):
     dates["activities"][0].update(startDate="2027-12-20", endDate="2028-01-10")
     dates["activities"][1].update(startDate="2028-03-30", endDate="2028-04-02")
     load(dates)
-    p.wait_for_function("document.querySelector('.year').value === '2027'")
+    expect(p.locator(".year")).to_have_value("2027")
     original = save()
     click("Jämför två år")
     assert p.locator('.comparison svg').count() == 2
