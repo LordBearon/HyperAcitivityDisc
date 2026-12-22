@@ -26,3 +26,21 @@ footer{border-top:1px solid var(--edge);font-size:13px}
 small{color:var(--muted);font-size:13px}
 footer small{margin-left:auto}
 @media(max-width:800px){.workspace{display:flex;flex-direction:column;height:auto}aside{max-height:42vh}article{grid-template-rows:auto 68vh auto}nav,header,footer{padding:10px}}
+.title,.item,.group button{background:none;border-color:transparent;text-align:left;overflow-wrap:anywhere}
+.title{font-size:22px;font-weight:700;padding:0 0 12px}
+.wide,.item{width:100%}
+.group{margin:18px 0 9px;border-top:1px solid var(--edge);padding-top:14px;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:1.3px;text-transform:uppercase;font-weight:bold}
+.group button{padding:1px 5px;font-size:17px}
+.item{display:block;padding:5px 10px;margin-bottom:6px;border-left:4px solid transparent;border-radius:4px}
+.item:hover{background:var(--field)}
+.activity{background:var(--field);padding:10px}
+.item small{display:block;font-weight:400}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:16px;width:min(440px,94vw);padding:24px}
+dialog::backdrop{background:#050a14aa}
+form,label{display:grid;gap:8px}
+form{gap:14px}
+h2{margin:0}
+fieldset{display:flex;flex-wrap:wrap;gap:10px;border:1px solid var(--edge);border-radius:8px;min-width:0}
+fieldset label{display:flex;flex-direction:row-reverse;align-items:center;overflow-wrap:anywhere}
+input[type=checkbox]{accent-color:var(--key)}
+output{color:var(--key)}

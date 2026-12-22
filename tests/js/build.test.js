@@ -21,7 +21,7 @@ test("buildBundle produces deterministic byte-identical offline HTML", () => {
   const first = buildBundle({ rootDir: ROOT });
   const second = buildBundle({ rootDir: ROOT });
 
-  assert.equal(first.moduleCount, 6);
+  assert.equal(first.moduleCount, 7);
   assert.equal(sha256(first.html), sha256(second.html));
   assert.equal(readFileSync(first.outAbs, "utf8"), second.html);
 });

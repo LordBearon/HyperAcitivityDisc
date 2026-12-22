@@ -1,0 +1,68 @@
+// Form fields live in the modal until the user confirms the complete edit.
+import { el, button } from "./index.js";
+import { put } from "../plan/editor.js";
+
+function formDialog(title, fields, save) {
+  const error = el("output",{role:"alert"});
+  const dialog = el("dialog",{ariaLabel:title});
+  const form = el("form",{},el("h2",{},title),...fields,error,
+    el("div",{className:"row"},button("Avbryt",()=>dialog.close()),
+      el("button",{type:"submit",className:"primary"},"Bekräfta")));
+  form.onsubmit = event => {
+    event.preventDefault();
+    try { save(); dialog.close(); }
+    catch (e) { error.textContent = e.message; }
+  };
+  dialog.append(form);
+  document.getElementById("app").append(dialog);
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
+}
+
+function field(title,input) {
+  return el("label",{},title,input);
+}
+
+export function editName(plan, commit, collection, item) {
+  const input = el("input",{value:item?.name ?? plan.meta.title,required:true});
+  if (collection && !item) input.value = "";
+  const heading = collection ? (collection==="tracks" ? "Spår" : "Aktör") : "Plannamn";
+  formDialog(heading,[field("Namn",input)],()=>commit(d=>{
+    if (!input.value.trim()) throw new Error("Ange ett namn.");
+    if (!collection) d.meta.title = input.value;
+    else put(d[collection],{id:crypto.randomUUID(),...item,name:input.value});
+  }));
+}
+
+export function editActivity(plan, commit, view, activity) {
+  const date = view.today.startsWith(String(view.year)+"-") ? view.today :
+    String(view.year).padStart(4,"0")+"-01-01";
+  const a = activity || {id:crypto.randomUUID(),title:"",trackIds:[plan.tracks[0].id],
+    actorIds:[],startDate:date,endDate:date,priority:"none",notes:"",parentId:null};
+  const title = el("input",{required:true,value:a.title});
+  const start = el("input",{required:true,type:"date",value:a.startDate});
+  const end = el("input",{required:true,type:"date",value:a.endDate});
+  start.onchange = () => { if (end.value < start.value) end.value = start.value; };
+  const notes = el("textarea",{value:a.notes});
+  const choices = (items,selected) => items.map(({id,name})=>
+    field(name,el("input",{type:"checkbox",value:id,checked:selected.includes(id)})));
+  const tracks = choices(plan.tracks,a.trackIds);
+  const actors = choices(plan.actors,a.actorIds);
+  const selected = list => list.map(l=>l.lastChild).filter(x=>x.checked).map(x=>x.value);
+  const addActor = el("input",{placeholder:"Ny aktör"});
+  const fields = [field("Aktivitet",title),el("div",{className:"row"},field("Start",start),field("Slut",end)),
+    el("fieldset",{},el("legend",{},"Spår"),...tracks),
+    el("fieldset",{},el("legend",{},"Aktörer"),...actors,addActor),field("Anteckningar",notes)];
+  formDialog(activity?"Redigera aktivitet":"Ny aktivitet",fields,()=>commit(d=>{
+    if (!selected(tracks).length) throw new Error("Välj minst ett spår.");
+    if (start.value>end.value) throw new Error("Slut måste vara på eller efter start.");
+    const actorIds = selected(actors);
+    if (addActor.value.trim()) {
+      const id = crypto.randomUUID();
+      d.actors.push({id,name:addActor.value});
+      actorIds.push(id);
+    }
+    put(d.activities,{...a,title:title.value,notes:notes.value,startDate:start.value,
+      endDate:end.value,trackIds:selected(tracks),actorIds});
+  }));
+}

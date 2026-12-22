@@ -1,3 +1,4 @@
+import { editActivity, editName } from "../vyer/editor.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -37,6 +38,32 @@ export function mountApp(root) {
     const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
       actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));
     const side = el("aside",{});
+    const edit = a => editActivity(plan,commit,view,a);
+    const addTrack = () => editName(plan,commit,"tracks");
+    const {colors} = style;
+    side.append(button(plan.meta.title || "Min plan",()=>editName(plan,commit),"title","Ändra plannamn"),
+      button(plan.tracks.length ? "＋ Ny aktivitet" : "＋ Skapa första spåret",
+        ()=>plan.tracks.length ? edit() : addTrack(),"primary wide"));
+    for (const [key,label] of [["tracks","Spår"],["actors","Aktörer"]]) {
+      const list = plan[key];
+      side.append(el("div",{className:"row group"},label+" · "+list.length,
+        button("＋",()=>editName(plan,commit,key),"","Lägg till "+label.toLowerCase())));
+      list.forEach((item,i)=>{
+        const b = button(item.name,()=>editName(plan,commit,key,item),"item");
+        if (key==="tracks") b.style.borderLeftColor = colors[i%colors.length];
+        side.append(b);
+      });
+    }
+    side.append(el("div",{className:"group"},"Aktiviteter · "+plan.activities.length));
+    if (!plan.activities.length) side.append(el("small",{},plan.tracks.length ?
+      "Lägg till en aktivitet för att se den i planen." : "Börja med ett spår, till exempel Kommunikation."));
+    plan.activities.forEach((a,i)=>{
+      const b = button((i+1)+"  "+a.title,()=>edit(a),"item activity");
+      const names = (list,ids)=>list.filter(x=>ids.includes(x.id)).map(x=>x.name).join(", ");
+      b.append(el("small",{},a.startDate+" – "+a.endDate),
+        el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
+      side.append(b);
+    });
     const tabs = el("div",{className:"tabs"}, ...["Årshjul","Gantt"].map(mode =>
       button(mode,()=>show({mode,month:0}),view.mode===mode?"active":"")));
     const year = el("input",{type:"number",className:"year",ariaLabel:"År",min:1,max:9999,value:view.year});
