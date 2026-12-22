@@ -14,3 +14,19 @@ Bas main fbcc8269c61fe65ce8e994753294206b73d27069. De två startrevisionerna ber
 Projektfil 18 395 UTF-8-byte inklusive radbrytningar. Total tid och tokens saknar tillförlitlig mätning. Inför P7 fryses samma plan och uppgifter för A nuvarande arbetssätt, B strikt filtrering och C fyra kontextlager med fri fördjupning. Använd samma modell och separat facit. Registrera tid, byte, tokens inklusive omtag, fel och täckning var för sig. Inget besparingsresultat ännu.
 
 P7 återstår inklusive ändringsprov, negativa prov, budget, oberoende helhetsgranskning och överlämning. Inga produktprov eller acceptansbeslut.
+
+## P2 · revision 2 · 22 december 2026
+
+Projektkälla 36df237, 64 733 UTF-8-byte. Revision 1 bevarad som baslinje. SRC-006 avser produktägarens svar på tre vägval. Interaktiva svar i chatten dokumenteras först efter aktivt val.
+
+På omserialiserad kopia gav validate noll fel och varningar. De 48 öppna frågorna gäller saknade leverans- och testkopplingar för 24 krav. next gav inga uppgifter.
+
+Manuell kontroll av impact före incheckning fann två brister. Prioritetens påverkan på sparfilen och tvåårsvyernas påverkan på export saknades. PowerPoint-beslutet nådde samtidigt SVG via ett för brett användarkrav. Rättat i projektkällan och omprövat.
+
+| Start | Faktiskt urval efter rättning, utöver startpunkten |
+|---|---|
+| BES-001 | AKR-005, FK-007, FK-008, IFK-002 |
+| BES-002 | FK-012 |
+| BES-003 | FK-001, FK-002, FK-011, FK-012, BR-002 |
+
+Urvalen anger vad som ska bedömas vid ändring. Formellt ändringsprov i isolerad kopia och oberoende P2-granskning återstår.
