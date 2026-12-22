@@ -1,0 +1,15 @@
+{
+  "name": "hyperactivitydisc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-first annual wheel and Gantt planning tool built as a single standalone HTML file.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "node scripts/lint.mjs",
+    "test": "node scripts/lint.mjs && node --test \"tests/js/**/*.test.js\""
+  }
+}
