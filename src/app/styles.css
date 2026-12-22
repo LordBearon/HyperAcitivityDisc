@@ -56,3 +56,5 @@ article,aside{min-height:0}.workspace{grid-template-rows:minmax(0,1fr)}
 dialog>label{margin:18px 0}
 .activity.child{width:calc(100% - 18px);margin-left:18px;border-left-color:var(--key)}
 .part-toggle{background:transparent;color:var(--key);font-size:13px;margin:0 0 9px;padding:5px 9px}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(360px,1fr));align-items:center}
+@media(max-width:1050px){.comparison{grid-template-columns:1fr}}

@@ -240,6 +240,31 @@ def exercise(p):
     p.locator(".child").first.wait_for()
     assert save() == saved
     print("TF-040/078 hierarchy, collapse, invalid import and reload OK")
+    dates = sample(5)
+    dates["activities"] = dates["activities"][:2]
+    dates["activities"][0].update(startDate="2027-12-20", endDate="2028-01-10")
+    dates["activities"][1].update(startDate="2028-03-30", endDate="2028-04-02")
+    load(dates)
+    p.wait_for_function("document.querySelector('.year').value === '2027'")
+    original = save()
+    click("Jämför två år")
+    assert p.locator('.comparison svg').count() == 2
+    assert p.locator('[data-number="1"]').count() == 2
+    click("Tillbaka till ett år")
+    click("Gantt")
+    period = p.get_by_label("Ganttperiod", exact=True)
+    period.select_option("24")
+    assert p.locator('[data-number="1"]').count() == 1
+    assert p.locator("svg text").filter(has_text="Jan").count() == 2
+    p.get_by_title("Nästa år").click()
+    for span, label, values in [("month","Månad",["3","4"]),("quarter","Kvartal",["1","2"])]:
+        period.select_option(span)
+        for value in values:
+            p.get_by_label(label, exact=True).select_option(value)
+            assert p.locator('[data-number="2"]').count() == 1
+    period.select_option("year")
+    assert save() == original
+    print("TF-041/042/062 year comparison and Gantt periods OK")
     assert p.evaluate("localStorage.length") == 0
 
 

@@ -21,6 +21,12 @@ export function gantt(plan,view,style,edit,commit) {
       label.setAttribute("lengthAdjust","spacingAndGlyphs");
     }
   }
+  if (view.span==="24") {
+    const split = data.ticks[12].start;
+    chart.append(svg("text",{x:x(split/2),y:15},data.period.startDate.slice(0,4)),
+      svg("text",{x:x((1+split)/2),y:15},data.period.endDate.slice(0,4)),
+      svg("line",{x1:x(split),x2:x(split),y1:2,y2:height,stroke:style.accent,"stroke-width":2}));
+  }
   for (const tick of data.ticks) {
     chart.append(svg("line",{x1:x(tick.start),y1:50,x2:x(tick.start),y2:height,stroke:style.grid}),
       svg("text",{x:x((tick.start+tick.end)/2),y:33},tick.name));
@@ -28,7 +34,7 @@ export function gantt(plan,view,style,edit,commit) {
   if (data.today>=0 && data.today<1) {
     chart.append(svg("line",{x1:x(data.today),x2:x(data.today),y1:40,y2:height,stroke:"#ff7b71","stroke-width":2}));
   }
-  if (!data.visible.length) chart.append(svg("text",{x:x(.5),y:110},"Inga aktiviteter under "+view.year));
+  if (!data.visible.length) chart.append(svg("text",{x:x(.5),y:110},"Inga aktiviteter under vald period"));
   for (const t of data.tracks) for (const item of t.items) {
     const color = style.colors[t.index%style.colors.length];
     const g = svg("g",{"data-number":item.number});

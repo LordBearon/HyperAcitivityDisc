@@ -1,6 +1,7 @@
 import { relationships } from "../vyer/links.js";
 import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
+import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
 import { exportWheel } from "../export/index.js";
 // Composition root. Only the session owns the current plan and view selection.
@@ -15,7 +16,7 @@ export function mountApp(root) {
   let plan = createEmptyPlan();
   let downloadPending = false;
   const storage = createSessionStorageState();
-  const view = {collapsed:new Set(),year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
+  const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
   root.setAttribute("data-app","hyperactivitydisc");
   root.setAttribute("data-theme",plan.presentation.themeMode);
   root.textContent = "HyperActivityDisc · lokal lagring: av";
@@ -47,6 +48,8 @@ export function mountApp(root) {
         if (!next) return;
         plan = next;
         view.collapsed.clear();
+        view.compare = false;
+        view.span = "year";
         view.byActor = false;
         view.actorFocus = "";
         downloadPending = false;
@@ -89,7 +92,7 @@ export function mountApp(root) {
       downloadPending = storage.hasUnsavedChanges;
       render();
     }));
-    if (view.mode==="Årshjul" && !view.byActor) actions.append(button("Exportera SVG",()=>{
+    if (view.mode==="Årshjul" && !view.byActor && !view.compare) actions.append(button("Exportera SVG",()=>{
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
       dialog.append(el("h2",{},"Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year),
@@ -172,7 +175,23 @@ export function mountApp(root) {
       button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
     toolbar.append(button(view.lines?"Dölj samband":"Visa samband",()=>show({lines:!view.lines})));
     const canvas = el("section",{className:"canvas"});
-    if (view.mode==="Årshjul") {
+    if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
+      ()=>show({compare:!view.compare})));
+    if (view.mode==="Årshjul" && view.compare) {
+      canvas.classList.add("comparison");
+      const first = Math.min(view.year,9998);
+      for (const year of [first,first+1]) {
+        const chart = wheel(plan,{...view,year,month:0,quarter:0},style,edit);
+        const marker = chart.querySelector("marker");
+        if (marker) {
+          marker.id = "arrow-"+year;
+          for (const line of chart.querySelectorAll("[marker-end]")) {
+            line.setAttribute("marker-end","url(#"+marker.id+")");
+          }
+        }
+        canvas.append(chart);
+      }
+    } else if (view.mode==="Årshjul") {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
@@ -196,7 +215,15 @@ export function mountApp(root) {
           canvas.scrollTo(box.x-area.x-area.width/2,box.y-area.y-area.height/2);
         });
       }
-    } else canvas.append(gantt(plan,view,style,edit,commit));
+    } else {
+      toolbar.append(select("Ganttperiod",[["month","Månad"],["quarter","Kvartal"],
+        ["year","Helår"],["24","24 månader"]],view.span,span=>show({span})));
+      if (view.span==="month") toolbar.append(select("Månad",months.map((name,i)=>[i+1,name]),
+        view.ganttMonth,v=>show({ganttMonth:+v})));
+      if (view.span==="quarter") toolbar.append(select("Kvartal",[1,2,3,4].map(q=>[q,"Kvartal "+q]),
+        view.ganttQuarter,v=>show({ganttQuarter:+v})));
+      canvas.append(gantt(plan,view,style,edit,commit));
+    }
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),

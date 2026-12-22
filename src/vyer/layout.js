@@ -1,16 +1,24 @@
 // Shared projection. Keep original IDs, indices and dates when clipping.
-import { getMonthPeriod, getQuarterPeriod, getYearPeriod, clipIntervalToPeriod, toEpochDay, inclusiveDayCount } from "../plan/dates.js";
+import { get24MonthPeriod, getMonthPeriod, getQuarterPeriod, getYearPeriod, clipIntervalToPeriod, toEpochDay, inclusiveDayCount } from "../plan/dates.js";
 
 export const months = "Jan Feb Mar Apr Maj Jun Jul Aug Sep Okt Nov Dec".split(" ");
 
 export function layout(plan,view) {
   const {year,month,quarter,mode} = view;
-  const period = mode==="Gantt" ? getYearPeriod(year) : month ? getMonthPeriod(year,month) :
-    quarter ? getQuarterPeriod(year,quarter) : getYearPeriod(year);
+  const gantt = mode==="Gantt";
+  const twoYears = gantt && view.span==="24";
+  const firstYear = twoYears ? Math.min(year,9998) : year;
+  const m = gantt ? view.span==="month" && view.ganttMonth : month;
+  const q = gantt ? view.span==="quarter" && view.ganttQuarter : quarter;
+  const period = twoYears ? get24MonthPeriod(firstYear) : m ? getMonthPeriod(year,m) :
+    q ? getQuarterPeriod(year,q) : getYearPeriod(year);
   const count = inclusiveDayCount(period.startDate,period.endDate);
   const position = date => (toEpochDay(date)-toEpochDay(period.startDate))/count;
-  const ticks = months.flatMap((name,i)=>{
-    const part = getMonthPeriod(year,i+1);
+  const ticks = gantt && m ? Array.from({length:count},(_,i)=>({
+    name:String(i+1),start:i/count,end:(i+1)/count
+  })) : (twoYears ? months.concat(months) : months).flatMap((name,index)=>{
+    const i = index%12;
+    const part = getMonthPeriod(firstYear+Math.floor(index/12),i+1);
     return part.startDate < period.startDate || part.startDate > period.endDate ? [] :
       [{name,month:i+1,start:position(part.startDate),end:position(part.endDate)+1/count}];
   });

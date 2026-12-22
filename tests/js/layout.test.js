@@ -34,3 +34,19 @@ test("actor projection keeps a shared identity, original order and parallel work
   assert.equal(joined.tracks[1].items[0].row,2);
   assert.equal(joined.tracks[0].items[1].row,0);
 });
+
+test("Gantt preserves inclusive intervals and one today across the year boundary",()=>{
+  const plan = {tracks:[],activities:[{startDate:"2027-12-20",endDate:"2028-01-10"},
+    {startDate:"2028-03-30",endDate:"2028-04-02"}]};
+  const view = {mode:"Gantt",year:2027,span:"24",today:"2028-01-05"};
+  const both = layout(plan,view);
+  assert.equal(both.ticks.length,24);
+  assert.equal(both.visible[0].clippedDays,22);
+  assert.equal(both.today,369/731);
+  for (const [span,n] of [["month",3],["month",4],["quarter",1],["quarter",2]]) {
+    const d = layout(plan,{...view,year:2028,span,ganttMonth:n,ganttQuarter:n,today:"2028-05-07"});
+    assert.equal(d.visible.at(-1).clippedDays,2);
+    assert.equal(d.today>=0 && d.today<1,span==="quarter" && n===2);
+  }
+  assert.equal(layout(plan,{...view,year:9999}).period.endDate,"9999-12-31");
+});
