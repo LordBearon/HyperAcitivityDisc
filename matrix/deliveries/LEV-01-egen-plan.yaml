@@ -749,7 +749,7 @@
   title: Redigering av plan
   summary: Validera isolerade utkast före byte av plan. Behåll identiteter och original
     vid fel och avbrott.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-010
