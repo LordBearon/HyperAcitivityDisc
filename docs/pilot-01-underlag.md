@@ -5,13 +5,15 @@ detaljerade utdrag för förkortade matrisnoder samt öppna förankringspunkter 
 HTM-matrisen (`docs/pilot-01/project.json`, revision 11). Den normativa krav- och leveransmodellen
 ligger nu i `matrix/*.yaml` enligt `docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md`.
 
-## Öppna punkter att förankra med produktägaren (från tidigare STATUS.md)
+## Förankrade beslut efter migrering (tidigare öppna i STATUS.md)
 
-- **V22 · IFK-002:** Förslag om validering och bekräftelse före byte av osparad plan.
-- **V23 · IFK-003:** Förslag om lokal behandling utan nät, inklusive export.
-- **V24 · FK-022 (tidigare BR-002):** Förslag om utsnitt över periodgräns och en post i helplanen.
-- **Aktörsvarning på gemensam kalenderdag (före US-023):** Precisera om en uttrycklig överlämning samma dag ska ge aktörsvarning när aktören är densamma (BES-021 avgör redan att datumvarning inte visas samma dag).
-- **Arkitektur- och designbeslut:** `ARK-001..005` och `TK-001..008` är fortfarande förslag (`draft`). Inga UI-design-`BES` är ännu fattade.
+Samtliga punkter från tidigare `STATUS.md` har nu beslutats av produktägaren och registrerats i `matrix/03-arkitektur.yaml`:
+
+- **V22 · `IFK-002` (`BES-023`):** Godkänd — fullständig förhandsvalidering före byte + uttrycklig bekräftelse vid osparade ändringar.
+- **V23 · `IFK-003` (`BES-024`):** Godkänd — 100 % offline-drift inkl. SVG- och PowerPoint-export utan externa anrop.
+- **V24 · `FK-022` / `BR-002` (`BES-025`):** Godkänd — klippt periodutsnitt med bevarade originaldatum och exakt en rad i helplanens tabell.
+- **V25 · Aktörsvarning på gemensam kalenderdag (`BES-026`):** Godkänd — visas vid varje gemensam kalenderdag (inkl. överlämningsdag) oberoende av beroenden, och kan slås av/på i både UI och export.
+- **V26–V28 · Arkitektur, UI-design & direktmanipulering (`BES-027`, `BES-028`, `BES-029`):** `ARK-001`–`ARK-005` godkända; mörkt standardläge för UI och arbetsyta med toggle för light mode + offline tema-/typsnittsbank (`FK-025`); draggable aktiviteter i både årshjul och Gantt redan i `LEV-01` (`FK-024`).
 
 ## Källreferat (SRC-001–SRC-017)
 

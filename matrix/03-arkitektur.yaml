@@ -3,10 +3,9 @@
 - id: ARK-001
   type: ARK
   title: Källstruktur och leveransfil
-  summary: Föreslår separata källmoduler i Git för plan, vyer, lagring och export. Sammanställ en fristående HTML
-    vid leverans. Alternativet är att underhålla HTML direkt. Moduler gör det lättare att verifiera delarna var
-    för sig. Inget byggverktyg är valt.
-  status: draft
+  summary: Separata källmoduler i Git (plan, vyer, lagring, export) som byggs deterministiskt utan externa nätberoenden
+    till en enda fristående offline-HTML-fil (dist/hyperactivitydisc.html).
+  status: approved
   domain: lagring
   legacy_ref: ADR-001
   satisfies:
@@ -22,7 +21,7 @@
   summary: Föreslår en plan i minnet med stabila ID:n och versionsmärkt JSON. Skapa vyer från planen i stället för
     att lagra separata aktivitetskopior per vy. Det minskar risken för motstridiga datum. Avvisa okända senare format
     utan delimport.
-  status: draft
+  status: approved
   domain: plan
   legacy_ref: ADR-002
   satisfies:
@@ -51,7 +50,7 @@
   title: Samma datumregler överallt
   summary: Föreslår inkluderande kalenderdagar vid visning. En endagsaktivitet syns en dag. Jämför start- och slutdag
     separat för datumvarningen enligt V20 så att samma dag accepteras.
-  status: draft
+  status: approved
   domain: vyer
   legacy_ref: ADR-003
   satisfies:
@@ -73,7 +72,7 @@
   summary: Föreslår aktivering i arbetsminnet, skild från planfil och lokal kopia. Följ V21. Tidigare kopia får
     inte öppnas eller ersättas automatiskt vid planbyte. Vid upptäckt av nyare kopia avbryt överskrivning och erbjud
     JSON.
-  status: draft
+  status: approved
   domain: lagring
   legacy_ref: ADR-004
   satisfies:
@@ -87,10 +86,9 @@
 - id: ARK-005
   type: ARK
   title: Grafik och dokument
-  summary: Föreslår gemensam geometri för interaktiv grafik och statisk SVG. Använd separata presentationsregler
-    för tabell och sidbrytning i PowerPoint. Skärmbilder uppfyller inte kraven på skalbarhet och redigerbarhet.
-    Pröva mottagarens program innan formatbibliotek väljs.
-  status: draft
+  summary: Gemensam SVG-geometri för interaktiv grafik (inkl. direktmanipulering) och statisk SVG, samt lokal inbäddad
+    OOXML-generering för skalbar grafik och redigerbara tabeller i PowerPoint.
+  status: approved
   domain: vyer
   legacy_ref: ADR-005
   satisfies:
@@ -117,6 +115,10 @@
   - target: IFK-004
     mode: AND
   - target: IFK-005
+    mode: AND
+  - target: FK-024
+    mode: AND
+  - target: FK-025
     mode: AND
   mitigates:
   - RISK-004
@@ -676,3 +678,90 @@
     och kontrollera lokalt att inga externa resurser hämtas.
   status: draft
   severity: critical
+- id: BES-023
+  type: BES
+  title: V22 A · Validera import i sin helhet och bekräfta ersättning
+  summary: 'Fastställer IFK-002: importerad fil valideras helt innan aktiv plan ersätts, och osparade ändringar
+    kräver uttrycklig bekräftelse före planbyte eller ny tom plan.'
+  status: approved
+  decides:
+  - TK-004
+  - ARK-002
+- id: BES-024
+  type: BES
+  title: V23 A · 100 % offline-drift inklusive SVG och PowerPoint
+  summary: 'Fastställer IFK-003: alla funktioner, typsnitt och exporter (inkl. OOXML/PowerPoint) bakas in i leveransfilen
+    och körs helt utan nätverk eller externa anrop.'
+  status: approved
+  decides:
+  - ARK-001
+  - ARK-005
+  - TK-001
+  - TK-007
+- id: BES-025
+  type: BES
+  title: V24 A · Klippt periodutsnitt med bevarat original
+  summary: 'Fastställer FK-022 (BR-002): aktiviteter över periodgränser visas med överlappande del i varje berörd
+    period utan ändrade originaldatum och med exakt en rad i helplanens tabell.'
+  status: approved
+  decides:
+  - FK-022
+  - TK-003
+- id: BES-026
+  type: BES
+  title: V25 A · Aktörsvarning på gemensam kalenderdag, valbar i UI och export
+  summary: Aktörsvarning triggas vid varje gemensam kalenderdag (inkl. överlämningsdag) oberoende av beroenden,
+    och kan slås av eller på separat i både gränssnittet och vid export.
+  status: approved
+  decides:
+  - FK-013
+  - FK-020
+  - US-023
+- id: BES-027
+  type: BES
+  title: V26 A · Godkänd systemarkitektur och modulär offline-byggkedja
+  summary: 'Godkänner ARK-001–ARK-005: modulär källkod i Git som byggs deterministiskt till en fristående offline-HTML-fil
+    med gemensam planmodell, kalenderdagsregler och lokal export.'
+  status: approved
+  decides:
+  - ARK-001
+  - ARK-002
+  - ARK-003
+  - ARK-004
+  - ARK-005
+- id: BES-028
+  type: BES
+  category: design
+  title: 'V27 A · Designbeslut: Mörkt standardläge, light-mode-toggle och tema-/typsnittsbank'
+  summary: 'Mörkt tema för både UI och arbetsyta som standard med toggle till ljust läge, samt inbyggd offline-bank
+    av Office-kompatibla typsnitt och färgpaletter (referens: Statusljus v0.9.10).'
+  status: approved
+  decides:
+  - FK-025
+  - US-010
+  - US-011
+  - US-012
+  - US-013
+  - US-014
+  - US-015
+  - US-016
+  - US-017
+  - US-018
+  - US-019
+  - US-020
+  - US-021
+  - US-022
+  - US-023
+  - US-024
+  - US-025
+- id: BES-029
+  type: BES
+  title: V28 A · Draggable aktiviteter i både årshjul och Gantt i LEV-01
+  summary: Aktiviteter ska kunna dras i både årshjul (disc) och Gantt redan i LEV-01 för att flytta i tid, byta
+    spår och justera start-/slutdatum via ändpunkter, med datum-tooltip och Esc-avbrott.
+  status: approved
+  decides:
+  - FK-024
+  - US-010
+  - US-011
+  - US-012

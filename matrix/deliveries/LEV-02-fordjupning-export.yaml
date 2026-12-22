@@ -319,9 +319,9 @@
 - id: TF-039
   type: TF
   title: Skilja två typer av varning
-  summary: Pröva aktörsvarning för gemensam aktör X i två samtidiga arbeten i olika spår och med överlappande beroende.
-    Aktörsvarning styrs av val, datumvarning är oberoende och sparande tillåts. Pröva även överlämning 10 resp.
-    11 maj (gemensam dag kräver ägarbekräftelse).
+  summary: Pröva aktörsvarning för gemensam aktör X i två samtidiga arbeten inkl. överlämning samma dag (10 maj
+    ger aktörsvarning men ingen datumvarning; 11 maj ingen varning). Verifiera att aktörsvarningen kan slås av/på
+    separat i både UI och export.
   status: draft
   delivery: LEV-02
   level: functional

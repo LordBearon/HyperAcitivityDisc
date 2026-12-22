@@ -148,8 +148,8 @@
 - id: FK-013
   type: FK
   title: Samtidighet för en aktör
-  summary: När visningen är på, peka ut gemensam aktör och berörda samtidiga aktiviteter även över olika spår. Avstängning
-    döljer endast aktörsvarningen. Ett beroende krävs inte.
+  summary: När aktörsvarning är påslagen, markera gemensam aktör vid varje gemensam kalenderdag (inkl. överlämningsdag)
+    oberoende av beroenden. Visningen kan slås av/på separat i både UI och export.
   status: draft
   domain: vyer
   derives:
@@ -228,8 +228,8 @@
 - id: FK-020
   type: FK
   title: Välja linjer vid export
-  summary: Välj separat för diagramuttaget om sambandslinjer ska ingå. Innehållet i planen, vyvalet och tabellens
-    rader påverkas inte.
+  summary: Välj separat för diagramuttag om sambandslinjer och aktörsvarningar ska ingå i exporten oberoende av
+    aktuell vy. Planinnehåll, vyval och tabellrader påverkas inte.
   status: draft
   domain: export
   derives:
@@ -251,9 +251,9 @@
 - id: FK-022
   type: FK
   title: 'Affärsregel: En aktivitet över periodgräns'
-  summary: Förslag. Visa överlappande del i varje berörd period utan att ändra ursprungsdatum eller skapa extra
-    poster i helplanens tabell.
-  status: draft
+  summary: Visa överlappande del i varje berörd period (med tydlig fortsättningsindikation vid periodgräns) utan
+    att ändra ursprungsdatum eller skapa extra poster i helplanens tabell.
+  status: approved
   domain: vyer
   legacy_ref: BR-002
   derives:
@@ -290,9 +290,9 @@
 - id: IFK-002
   type: IFK
   title: Bevara pågående arbete
-  summary: Förslag. Vid avbruten eller ogiltig import ska den öppna planen förbli oförändrad. Ersättning av osparat
-    arbete kräver bekräftelse.
-  status: draft
+  summary: Vid avbruten eller ogiltig import (efter fullständig förhandsvalidering) förblir den öppna planen oförändrad.
+    Ersättning av osparat arbete kräver uttrycklig bekräftelse.
+  status: approved
   scope: global
   domain: lagring
   derives:
@@ -305,9 +305,9 @@
 - id: IFK-003
   type: IFK
   title: Lokal behandling
-  summary: Förslag. Alla funktioner inklusive export fungerar utan nätverk. Inget planinnehåll skickas till extern
-    tjänst.
-  status: draft
+  summary: Alla funktioner inklusive SVG- och PowerPoint-export fungerar 100 % lokalt utan nätverk eller externa
+    anrop. Inget planinnehåll lämnar användarens dator.
+  status: approved
   scope: global
   domain: lagring
   derives:
@@ -337,3 +337,26 @@
   domain: vyer
   derives:
   - BEH-008
+- id: FK-024
+  type: FK
+  title: Direktmanipulering (dra aktiviteter) i årshjul och Gantt
+  summary: Aktiviteter ska kunna dras i både årshjul (disc) och Gantt för att flytta i tid, byta spår samt ändra
+    start-/slutdatum via ändpunkter, med datum-tooltip, snäpp mot kalenderdag och avbryt med Esc.
+  status: approved
+  domain: vyer
+  derives:
+  - BEH-007
+  - FK-001
+  - FK-002
+  - FK-004
+- id: FK-025
+  type: FK
+  title: Inbyggd tema- och typsnittsbank med mörkt standardläge
+  summary: Mörkt tema för både UI och arbetsyta som standard med växling (toggle) till ljust läge, samt inbyggd
+    offline-bank av Office-kompatibla typsnitt och färgpaletter som sparas i JSON och gäller i vyer och exporter.
+  status: approved
+  domain: vyer
+  derives:
+  - BEH-006
+  - BEH-008
+  - IFK-003

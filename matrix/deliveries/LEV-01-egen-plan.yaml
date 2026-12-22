@@ -52,6 +52,8 @@
   - FK-004
   - IFK-001
   - IFK-003
+  - FK-024
+  - FK-025
   ac:
   - 'AC-024 (Starta med tom plan): Öppna en enda fil i webbläsaren utan installation. Skapa två fritt namngivna
     spår och två samtidiga aktiviteter i samma spår. Båda kan väljas var för sig.'
@@ -62,6 +64,10 @@
     tjänster.'
   - 'AC-056 (Text vid redigering): Ange citattecken, & och vinkelparenteser. Innehållet förblir text och ger inga
     externa hämtningar.'
+  - 'AC-070 (Dra aktiviteter i hjul och Gantt): Dra en aktivitet i årshjul och Gantt för att flytta datum, byta
+    spår och ändra längd via ändpunkt. Avbryt med Esc och verifiera oförändrade datum.'
+  - 'AC-071 (Mörkt standardläge, light-toggle och typsnittsbank): Appen startar med mörkt UI och mörk arbetsyta,
+    kan växlas till ljust läge och byta typsnitt/palett lokalt utan nätanrop.'
 - id: US-011
   type: US
   title: Förklara en tät månad i årshjulet
@@ -82,6 +88,7 @@
   - IFK-003
   - IFK-004
   - IFK-005
+  - FK-024
   ac:
   - 'AC-026 (År och kvartal): Växla mellan helår och varje kvartal. 30 mars–2 april visas med rätt utsnitt i Q1
     och Q2 och en gång i året. Med idag 7 maj syns markeringen i Q2. I Q1 framgår datumet utan felplacerad markering.'
@@ -117,6 +124,7 @@
   - FK-022
   - IFK-003
   - IFK-004
+  - FK-024
   ac:
   - 'AC-030 (Helår i Gantt): Visa ett kalenderår. Aktiviteten 20 december–10 januari har rätt utsnitt i varje år,
     med oförändrade datum. Markera dagens position endast i rätt år. Vid tomt år går det att återgå utan dataförlust.'
@@ -714,3 +722,31 @@
   validates:
   - US-015
   legacy_ref: AC-036
+- id: TF-085
+  type: TF
+  title: Dra, byt spår, ändra längd och avbryt med Esc
+  summary: 'Dra en aktivitet i både årshjul och Gantt: flytta i tid (bibehållen längd), byt spår och dra i start-/sluthandtag.
+    Pröva även negativt fall: avbryt pågående drag med Esc och verifiera att datum och spår är helt oförändrade.'
+  status: draft
+  delivery: LEV-01
+  level: FT
+  verifies:
+  - FK-024
+  validates:
+  - US-010
+  - US-011
+  - US-012
+- id: TF-086
+  type: TF
+  title: Mörkt standardläge, light-mode-toggle och offline-typsnittsbank
+  summary: 'Öppna appen utan nät: kontrollera mörkt UI och mörk arbetsyta som standard, växla till light mode, byt
+    typsnitt och palett ur inbyggd bank, spara/återläs JSON samt exportera SVG med valt tema utan externa anrop.'
+  status: draft
+  delivery: LEV-01
+  level: FT
+  verifies:
+  - FK-025
+  - IFK-003
+  validates:
+  - US-010
+  - US-015
