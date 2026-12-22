@@ -2,12 +2,12 @@
 
 HyperActivityDisc ska hjälpa en person att förbereda och förklara en plan och ge gruppen en gemensam grund för prioritering. MAL-008 gäller kommunikation och MAL-005 gäller prioriteringsbeslut. Nuvarande arbetssätt och tidsåtgång är okända.
 
-**P4 · revision 10** · [Förutsättningar](#p4) · [Leveransvy](#plan) · [Krav med delar i båda leveranserna](#delar) · [Granskning](PILOT.md#p4)
+**P5 · revision 11** · [Provdesign](#p5) · [Förutsättningar](#p4) · [Leveransvy](#plan) · [Krav med delar i båda leveranserna](#delar) · [Granskning](PILOT.md#p5)
 
 ## Läsordning
 
 1. [Status och öppna beslut](STATUS.md)
-2. [Projektkälla](project.json) · HTM requirements, schema 1, revision 10. Sök på code. Följ edges från sourceId till targetId eller bakåt. Endast denna fil styr sakuppgifterna. Orkestratorn ansvarar för återföring.
+2. [Projektkälla](project.json) · HTM requirements, schema 1, revision 11. Sök på code. Följ edges från sourceId till targetId eller bakåt. Endast denna fil styr sakuppgifterna. Orkestratorn ansvarar för återföring.
 3. [Pilotprotokoll](PILOT.md)
 
 <a id="p4"></a>
@@ -62,9 +62,9 @@ Orkestratorn följer upp, produktägaren beslutar om kvarvarande risk. Kritiska 
 
 <a id="plan"></a>
 
-## Leveransvy · P3
+## Kravmatris · leveransordning
 
-Produktägaren äger omfattning och acceptans. Orkestratorn ansvarar för underlaget. Samtliga Stories och kriterier är förslag. G1 är inte bedömd. TF och T tillkommer i P5–P6. Inga uppgifter är tilldelade. Ordningen kan ändras utan att ID:n ändras.
+Produktägaren äger omfattning och acceptans. Orkestratorn ansvarar för underlaget. Samtliga Stories och kriterier är förslag. G1 är inte bedömd. Prov är planerade. Uppgifter tillkommer i P6. Inga uppgifter är tilldelade. Ordningen kan ändras utan att ID:n ändras.
 
 LEV-004 omfattar helår i Gantt, beroenden, datumvarningar och överlämningar. Årshjulet har egna kvartalsvyer. Månad, kvartal och 24 månader i Gantt samt delaktiviteter följer i LEV-005.
 
@@ -74,24 +74,24 @@ LEV-004 omfattar helår i Gantt, beroenden, datumvarningar och överlämningar. 
 
 BEH/MAL visar nummerpar från direkta användarkrav, exempelvis 005/005 för BEH-005 och MAL-005. Delade förmågor kan även stödja fler mål. Tabellen länkar vidare till fulltext. Det gemensamma förslaget IFK-003 redovisas under tabellen.
 
-| Ord | LEV / EP | Story | BEH/MAL | Krav utöver IFK-003 | AC | DEP inkl. ärvda |
-|---:|---|---|---|---|---|---|
-| 100 | LEV-004 / EP-004 | [US-010](#us-010) · Bygga en redigerbar plan | 007/007 | AKR-007, FK-004, IFK-001, TK-001, TK-002, TK-008 | AC-024, AC-025, AC-056 | DEP-001 |
-| 200 | LEV-004 / EP-005 | [US-011](#us-011) · Förklara en tät månad i årshjulet | 001/001, 002/002, 005/005, 008/008 | AKR-001, AKR-002, AKR-008, BR-002, FK-001, FK-003, FK-015, FK-016, FK-017, IFK-004, IFK-005, TK-001, TK-003, TK-006 | AC-026, AC-027, AC-028, AC-029 | DEP-001, DEP-003 |
-| 300 | LEV-004 / EP-005 | [US-012](#us-012) · Kontrollera ett år i Gantt | 001/001, 002/002, 005/005 | AKR-001, AKR-002, BR-002, FK-002, FK-003, FK-006, FK-019, IFK-004, TK-001, TK-003 | AC-030, AC-031, AC-069 | DEP-001, DEP-002, DEP-003 |
-| 400 | LEV-004 / EP-005 | [US-013](#us-013) · Avgöra vad som behöver ske först | 002/002, 003/003, 005/005 | AKR-002, AKR-003, AKR-005, BR-003, FK-004, FK-006, FK-007, FK-008, FK-019, IFK-004, TK-001, TK-003 | AC-032, AC-033, AC-063, AC-064 | DEP-001, DEP-002 |
-| 500 | LEV-004 / EP-004 | [US-014](#us-014) · Fortsätta arbetet från en JSON-fil | 004/004, 007/007 | AKR-004, AKR-007, BR-001, FK-008, FK-019, IFK-002, TK-001, TK-002, TK-004, TK-008 | AC-034, AC-035, AC-054 | DEP-001 |
-| 600 | LEV-004 / EP-006 | [US-015](#us-015) · Dela ett läsbart årshjul | 006/006 | AKR-006, FK-011, FK-015, FK-016, FK-020, IFK-005, TK-001, TK-006, TK-007, TK-008 | AC-036, AC-057, AC-065 | DEP-001, DEP-003 |
-| 700 | LEV-005 / EP-005 | [US-016](#us-016) · Följa en gemensam aktivitet mellan aktörer | 002/002, 005/005 | AKR-002, FK-004, FK-015, FK-018, TK-001, TK-002, TK-006 | AC-037 | DEP-001 |
-| 710 | LEV-005 / EP-004 | [US-022](#us-022) · Anpassa aktörshanteringen för hela planen | 007/007 | AKR-007, FK-004, FK-014, TK-001 | AC-038 | DEP-001, DEP-006 |
-| 720 | LEV-005 / EP-005 | [US-023](#us-023) · Undersöka samtidig medverkan | 002/002, 005/005 | AKR-002, BR-003, FK-006, FK-013, FK-015, TK-001, TK-003 | AC-039 | DEP-001, DEP-002 |
-| 800 | LEV-005 / EP-004 | [US-017](#us-017) · Bryta ut arbetet under en huvudaktivitet | 003/003, 005/005 | AKR-003, FK-005, FK-006, FK-008, TK-001, TK-002 | AC-040 | DEP-001 |
-| 900 | LEV-005 / EP-005 | [US-018](#us-018) · Följa förlopp över periodgränser | 001/001, 005/005 | AKR-001, BR-002, FK-001, FK-002, FK-003, TK-001, TK-003 | AC-041, AC-042, AC-062 | DEP-001 |
-| 1000 | LEV-005 / EP-004 | [US-019](#us-019) · Styra en lokal kopia | 004/004 | AKR-004, BR-001, FK-008, FK-009, TK-001, TK-004, TK-005, TK-008 | AC-043, AC-044, AC-055 | DEP-001, DEP-004, DEP-007 |
-| 1100 | LEV-005 / EP-006 | [US-020](#us-020) · Dela tidsplanen som SVG | 006/006 | AKR-006, FK-011, FK-020, IFK-004, TK-001, TK-007, TK-008 | AC-045, AC-058, AC-066 | DEP-001 |
-| 1110 | LEV-005 / EP-006 | [US-024](#us-024) · Lämna ut en komplett aktivitetslista | 006/006 | AKR-006, BR-002, FK-010, FK-011, TK-001, TK-002, TK-007, TK-008 | AC-046, AC-059 | DEP-001 |
-| 1120 | LEV-005 / EP-006 | [US-025](#us-025) · Dela ett hjul med gemensamma aktiviteter | 006/006 | AKR-006, FK-011, FK-016, FK-018, TK-001, TK-006, TK-007, TK-008 | AC-051, AC-061 | DEP-001 |
-| 1200 | LEV-005 / EP-006 | [US-021](#us-021) · Presentera och bearbeta i PowerPoint | 006/006 | AKR-006, BR-002, FK-010, FK-012, FK-015, FK-016, FK-018, FK-020, IFK-004, IFK-005, TK-001, TK-002, TK-006, TK-007, TK-008 | AC-047, AC-048, AC-049, AC-052, AC-060, AC-067, AC-068 | DEP-001, DEP-005 |
+| Ord | LEV / EP | Story | BEH/MAL | Krav utöver IFK-003 | AC | DEP inkl. ärvda | Planerade prov |
+|---:|---|---|---|---|---|---|---|
+| 100 | LEV-004 / EP-004 | [US-010](#us-010) · Bygga en redigerbar plan | 007/007 | AKR-007, FK-004, IFK-001, TK-001, TK-002, TK-008 | AC-024, AC-025, AC-056 | DEP-001 | [TF-024](#tf-024), [TF-025](#tf-025), [TF-050](#tf-050), [TF-056](#tf-056), [TF-074](#tf-074), [TF-080](#tf-080) |
+| 200 | LEV-004 / EP-005 | [US-011](#us-011) · Förklara en tät månad i årshjulet | 001/001, 002/002, 005/005, 008/008 | AKR-001, AKR-002, AKR-008, BR-002, FK-001, FK-003, FK-015, FK-016, FK-017, IFK-004, IFK-005, TK-001, TK-003, TK-006 | AC-026, AC-027, AC-028, AC-029 | DEP-001, DEP-003 | [TF-026](#tf-026), [TF-027](#tf-027), [TF-028](#tf-028), [TF-029](#tf-029), [TF-050](#tf-050), [TF-070](#tf-070), [TF-073](#tf-073), [TF-082](#tf-082), [TF-083](#tf-083) |
+| 300 | LEV-004 / EP-005 | [US-012](#us-012) · Kontrollera ett år i Gantt | 001/001, 002/002, 005/005 | AKR-001, AKR-002, BR-002, FK-002, FK-003, FK-006, FK-019, IFK-004, TK-001, TK-003 | AC-030, AC-031, AC-069 | DEP-001, DEP-002, DEP-003 | [TF-030](#tf-030), [TF-031](#tf-031), [TF-050](#tf-050), [TF-069](#tf-069), [TF-070](#tf-070), [TF-082](#tf-082), [TF-083](#tf-083) |
+| 400 | LEV-004 / EP-005 | [US-013](#us-013) · Avgöra vad som behöver ske först | 002/002, 003/003, 005/005 | AKR-002, AKR-003, AKR-005, BR-003, FK-004, FK-006, FK-007, FK-008, FK-019, IFK-004, TK-001, TK-003 | AC-032, AC-033, AC-063, AC-064 | DEP-001, DEP-002 | [TF-032](#tf-032), [TF-033](#tf-033), [TF-050](#tf-050), [TF-063](#tf-063), [TF-064](#tf-064), [TF-073](#tf-073), [TF-082](#tf-082) |
+| 500 | LEV-004 / EP-004 | [US-014](#us-014) · Fortsätta arbetet från en JSON-fil | 004/004, 007/007 | AKR-004, AKR-007, BR-001, FK-008, FK-019, IFK-002, TK-001, TK-002, TK-004, TK-008 | AC-034, AC-035, AC-054 | DEP-001 | [TF-034](#tf-034), [TF-035](#tf-035), [TF-050](#tf-050), [TF-054](#tf-054), [TF-071](#tf-071), [TF-074](#tf-074), [TF-080](#tf-080), [TF-081](#tf-081) |
+| 600 | LEV-004 / EP-006 | [US-015](#us-015) · Dela ett läsbart årshjul | 006/006 | AKR-006, FK-011, FK-015, FK-016, FK-020, IFK-005, TK-001, TK-006, TK-007, TK-008 | AC-036, AC-057, AC-065 | DEP-001, DEP-003 | [TF-036](#tf-036), [TF-050](#tf-050), [TF-057](#tf-057), [TF-065](#tf-065), [TF-076](#tf-076), [TF-084](#tf-084) |
+| 700 | LEV-005 / EP-005 | [US-016](#us-016) · Följa en gemensam aktivitet mellan aktörer | 002/002, 005/005 | AKR-002, FK-004, FK-015, FK-018, TK-001, TK-002, TK-006 | AC-037 | DEP-001 | [TF-037](#tf-037), [TF-053](#tf-053) |
+| 710 | LEV-005 / EP-004 | [US-022](#us-022) · Anpassa aktörshanteringen för hela planen | 007/007 | AKR-007, FK-004, FK-014, TK-001 | AC-038 | DEP-001, DEP-006 | [TF-038](#tf-038), [TF-053](#tf-053) |
+| 720 | LEV-005 / EP-005 | [US-023](#us-023) · Undersöka samtidig medverkan | 002/002, 005/005 | AKR-002, BR-003, FK-006, FK-013, FK-015, TK-001, TK-003 | AC-039 | DEP-001, DEP-002 | [TF-039](#tf-039), [TF-053](#tf-053) |
+| 800 | LEV-005 / EP-004 | [US-017](#us-017) · Bryta ut arbetet under en huvudaktivitet | 003/003, 005/005 | AKR-003, FK-005, FK-006, FK-008, TK-001, TK-002 | AC-040 | DEP-001 | [TF-040](#tf-040), [TF-053](#tf-053), [TF-075](#tf-075), [TF-078](#tf-078) |
+| 900 | LEV-005 / EP-005 | [US-018](#us-018) · Följa förlopp över periodgränser | 001/001, 005/005 | AKR-001, BR-002, FK-001, FK-002, FK-003, TK-001, TK-003 | AC-041, AC-042, AC-062 | DEP-001 | [TF-041](#tf-041), [TF-042](#tf-042), [TF-053](#tf-053), [TF-062](#tf-062) |
+| 1000 | LEV-005 / EP-004 | [US-019](#us-019) · Styra en lokal kopia | 004/004 | AKR-004, BR-001, FK-008, FK-009, TK-001, TK-004, TK-005, TK-008 | AC-043, AC-044, AC-055 | DEP-001, DEP-004, DEP-007 | [TF-043](#tf-043), [TF-044](#tf-044), [TF-053](#tf-053), [TF-055](#tf-055), [TF-072](#tf-072), [TF-079](#tf-079) |
+| 1100 | LEV-005 / EP-006 | [US-020](#us-020) · Dela tidsplanen som SVG | 006/006 | AKR-006, FK-011, FK-020, IFK-004, TK-001, TK-007, TK-008 | AC-045, AC-058, AC-066 | DEP-001 | [TF-045](#tf-045), [TF-053](#tf-053), [TF-058](#tf-058), [TF-066](#tf-066), [TF-077](#tf-077) |
+| 1110 | LEV-005 / EP-006 | [US-024](#us-024) · Lämna ut en komplett aktivitetslista | 006/006 | AKR-006, BR-002, FK-010, FK-011, TK-001, TK-002, TK-007, TK-008 | AC-046, AC-059 | DEP-001 | [TF-046](#tf-046), [TF-053](#tf-053), [TF-059](#tf-059), [TF-077](#tf-077) |
+| 1120 | LEV-005 / EP-006 | [US-025](#us-025) · Dela ett hjul med gemensamma aktiviteter | 006/006 | AKR-006, FK-011, FK-016, FK-018, TK-001, TK-006, TK-007, TK-008 | AC-051, AC-061 | DEP-001 | [TF-051](#tf-051), [TF-053](#tf-053), [TF-061](#tf-061), [TF-077](#tf-077) |
+| 1200 | LEV-005 / EP-006 | [US-021](#us-021) · Presentera och bearbeta i PowerPoint | 006/006 | AKR-006, BR-002, FK-010, FK-012, FK-015, FK-016, FK-018, FK-020, IFK-004, IFK-005, TK-001, TK-002, TK-006, TK-007, TK-008 | AC-047, AC-048, AC-049, AC-052, AC-060, AC-067, AC-068 | DEP-001, DEP-005 | [TF-047](#tf-047), [TF-048](#tf-048), [TF-049](#tf-049), [TF-052](#tf-052), [TF-053](#tf-053), [TF-060](#tf-060), [TF-067](#tf-067), [TF-068](#tf-068), [TF-077](#tf-077) |
 
 - **AC-050 · LEV-004.** Förslag enligt IFK-003. Upprepa varje tillämpligt flöde i aktuell del utan nätanslutning. Samma planinnehåll och exporter ska kunna tas fram. Ingen planinformation överförs till externa tjänster.
 - **AC-053 · LEV-005.** Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även tidigare lokala flöden efter utökning.
@@ -298,7 +298,111 @@ Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell 
 - **AC-067 · Årshjul i PowerPoint med eller utan samband** (FK-012, FK-020, TK-007) — Exportera med linjer när vyn döljer dem och utan linjer när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum, vy och antal aktiviteter är oförändrade.
 - **AC-068 · Gantt i PowerPoint med eller utan samband** (FK-012, FK-020, TK-007) — Exportera med linjer när vyn döljer dem och utan linjer när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum, vy och antal aktiviteter är oförändrade.
 
-## Behovsvy · härledd ur revision 10
+<a id="p5"></a>
+
+## P5 · Provdesign och validering
+
+Samtliga prov är utkast. En länk anger vad som ska prövas. Ett krav som delas över flera Stories bedöms per kriterium och leveransdel. Gemensamma TF-050 och TF-053 gäller respektive del. Varje prov förutsätter att berörda villkor i huvudvyn är hanterade. Förslag till krav och tekniska val kvarstår som förslag.
+
+**Läsnyckel** · TF-024–069 motsvarar AC med samma nummer. Länkarna i projektkällan styr även om ordningen ändras. TF-070 och framåt är fördjupningar och sammansatta prov. UT är enhetsprov, IT integrationsprov, FT funktionsprov, ST systemprov, KVAL kvalitetsprov och UAT användaracceptansprov. Orkestratorn ansvarar för provdesignen. Produktägaren ansvarar för verksamhetsvalidering och beslut.
+
+[Till kravmatrisen](#plan) · [Validering](#validering) · [Kontrollprotokoll](PILOT.md#p5)
+
+| Prov och nivå | Förutsättning | Handling | Förväntat utfall |
+|---|---|---|---|
+| <a id="tf-024"></a>**TF-024** · FT · Starta med tom plan<br>AC-024 | Tom datorprofil och lokal leveransfil | Öppna filen och skapa två spår, lägg A och B på samma dagar i ett spår | Ingen installation. A och B är valbara var för sig och båda spårnamnen finns kvar. |
+| <a id="tf-025"></a>**TF-025** · FT · Ändra en aktivitet<br>AC-025 | A och B heter båda Möte och har olika datum | Ange X och Y på A, avbryt datum- och aktörsbyte och gör om med bekräftelse | Första försöket lämnar båda orörda. Andra ändrar bara A, utan rollkrav. |
+| <a id="tf-026"></a>**TF-026** · ST · År och kvartal<br>AC-026 | Idag 7 maj, aktivitet 30 mars–2 april | Växla år, Q1, Q2, Q3, Q4 och tillbaka | 30–31 mars respektive 1–2 april, inga träffar i Q3–Q4. En helårspost. Datum läsbart överallt, markör bara i år och Q2. |
+| <a id="tf-027"></a>**TF-027** · FT · Skilja samtidiga bågar<br>AC-027 | A 1–10 maj med X/Y och B 5–15 maj med X/Z i samma spår | Läs bågarna den 7 maj och jämför med facit även efter omkastad inmatningsordning | Två parallella bågar 5–10 maj, inga nya spår. Rätt namn, period och aktörer per ID. Omkastade par räknas som två fel. |
+| <a id="tf-028"></a>**TF-028** · ST · Läsa utan klick<br>AC-028 | Två planer med 50 namngivna aktiviteter på 5 respektive 10 spår, även endagsposter | Matcha utan klick varje synlig båge mot namn eller nummer i listan | 50 av 50 rätt i vardera planen, inga tvetydiga hänvisningar. Dokumentera visningsstorlek. |
+| <a id="tf-029"></a>**TF-029** · FT · Fördjupa och återgå<br>AC-029 | Båda täta planerna i maj med känt urval | Öppna varje erbjuden fördjupning och återgå även efter avbruten navigering | Varje frigjord etikett pekar ut rätt båge. År, urval, datum och aktörer återställs. |
+| <a id="tf-030"></a>**TF-030** · ST · Helår i Gantt<br>AC-030 | 20 december–10 januari, idag 7 maj första året | Öppna åren var för sig i Gantt, besök tomt år och återgå | 20–31 december och 1–10 januari, rätt originaldatum, idag endast i första året, inga dataförluster. |
+| <a id="tf-031"></a>**TF-031** · IT · Läsa samtidighet i Gantt<br>AC-031 | Samma överlapp och aktörspar som i TF-027 | Byt från hjul till helårs-Gantt och tillbaka | Båda ID med korrekta namn, spår, datum och respektive X/Y och X/Z, inga dubbletter. |
+| <a id="tf-032"></a>**TF-032** · FT · Följa ett beroende<br>AC-032 | A slutar 10 maj och ska föregå B med annan aktör | Välj båda ändarna, pröva B från 9, 10 och 11 maj samt helt i april | B visas som efterföljare, A som föregångare. Varning endast 9 maj och i april. Alla datum går att behålla. |
+| <a id="tf-033"></a>**TF-033** · UAT · Sätta och ompröva prioritet<br>AC-033 | A och B enligt TF-027 med A före B | Ange fyra prioritetsvärden i tur och ordning, avbryt ett byte och spara | X och överlappet 5–10 maj kan ses på rätt aktiviteter. Hög, Normal, Låg och Ej angiven återges separat. Avbrott behåller senaste val. Inga datum flyttas. |
+| <a id="tf-034"></a>**TF-034** · IT · Återläsa och redigera<br>AC-034 | Lokal lagring av, fyra prioritetsvärden på olika aktiviteter och paus i ett spår | Ladda ned JSON, öppna i ny session, ändra A, exportera och öppna igen | Namn, intervall, spår, aktörer, prioritet, samband och paus består. Endast A ändrad. Inga beständiga planposter i webbläsaren. |
+| <a id="tf-035"></a>**TF-035** · FT · Återhämta avbruten import<br>AC-035 | Osparad ändring i A, giltig B och trasig fil | Avbryt filval, öppna trasig fil, avböj giltigt byte och bekräfta sist byte till B | A intakt efter varje avbrott. Fel förklaras utan delimport. Endast validerad B efter bekräftelse ersätter A. |
+| <a id="tf-036"></a>**TF-036** · ST · Fristående årshjul i SVG<br>AC-036 | 50 aktiviteter på 5 respektive 10 spår, trängsel i maj | Avbryt export, exportera sedan år och Q2 till SVG och öppna i annan visare | Plan och urval intakta. Alla poster i utsnittet kan läsas utan klick inklusive parallella bågar och nummerlista. |
+| <a id="tf-037"></a>**TF-037** · FT · Gemensam båge och växling<br>AC-037 | Gemensamt arbete för X och Y samt annan samtidig aktivitet | Lägg spåren intill varandra, separera dem och växla fokus fram och tillbaka | En sammanhängande båge intill, samma ID i båda lägena vid avstånd. Ingen självlänk, mellanaktör eller ändrad ordning. Den andra aktiviteten går att urskilja. |
+| <a id="tf-038"></a>**TF-038** · FT · Gemensamt aktörsval<br>AC-038 | DEP-006 preciserat och två befintliga aktiviteter | Byt det gemensamma valet, skapa en tredje och återställ | Alla tre följer beslutad inställning utan omval. Inga aktörskopplingar förloras. Jämför mot beslutet för DEP-006. |
+| <a id="tf-039"></a>**TF-039** · FT · Skilja två typer av varning<br>AC-039 | X i två samtidiga arbeten i olika spår | Växla aktörsvarning, lägg till överlappande beroende, stäng av varningen och prova även samma spår utan gemensam aktör. Låt även X lämna över 10 maj med ny start 10 respektive 11 maj | Aktörsvarning bara vid delad aktör och aktivt val. Datumvarning oberoende. Två bågar i samma spår och sparande tillåtet. Vid inkluderande kalenderdagar prövas 10 maj med endast aktörsvarning när den är på och 11 maj utan någon varning. Gemensam dag kräver bekräftad tolkning före bedömning. |
+| <a id="tf-040"></a>**TF-040** · IT · En nivå med bibehållna samband<br>AC-040 | A med två delar och ett separat beroende till B | Försök lägga del under del, fäll ihop och öppna, återläs via JSON | Inget tredje djup. Delarna hör till A utan påhittad ordning. Datum och beroenderiktning till B består. |
+| <a id="tf-041"></a>**TF-041** · FT · Två årshjul<br>AC-041 | Två kalenderår med ett arbete 20 december–10 januari | Visa båda hjulen och återgå till det första | Rätt utsnitt i varje hjul, endast ett idag och en aktivitet med oförändrade datum. |
+| <a id="tf-042"></a>**TF-042** · FT · Sammanhängande 24 månader<br>AC-042 | Arbete 20 december–10 januari, idag 5 januari inom 24-månadersperioden | Visa sammanhängande Gantt över 24 månader och återgå till en månad | Ett obrutet intervall och exakt en markering på 5 januari i tvåårsperioden. Samma start och slut efter återgång. |
+| <a id="tf-043"></a>**TF-043** · IT · Öppna med nytt aktivt val<br>AC-043 | Stödd miljö, A med igenkännbar text och ursprungsvärde | Aktivera, ändra A och starta om. Pröva öppning, omladdning och byte till B var för sig. Ändra utan återaktivering och öppna igen | Endast neutralt erbjudande om öppning eller radering, varken namn eller annat innehåll före öppning. Första ändringen finns kvar, inga senare ändringar skrivs i något av de tre fallen. |
+| <a id="tf-044"></a>**TF-044** · IT · Radera eller välj filvägen<br>AC-044 | A som lokal kopia och separat JSON samt orelaterad lagringspost | Radera utan att öppna, starta om, läs JSON och prova nekad skrivning | Ingen fråga om borttagen A. Övrig post och JSON intakta. Vid fel finns arbetet kvar och filvägen erbjuds utan falskt sparbesked. |
+| <a id="tf-045"></a>**TF-045** · ST · Gantt i SVG<br>AC-045 | Överlappande aktiviteter med kända aktörer i vald Ganttperiod | Avbryt uttag, exportera igen och öppna SVG separat | Period, intervall och aktörer matchar utsnittet även vid samtidighet. Avbrottet ändrar inget. |
+| <a id="tf-046"></a>**TF-046** · ST · Tabell i SVG<br>AC-046 | Q1 valt med arbete i Q4, delaktivitet, gemensamt arbete och årsskifte | Öppna tabellens SVG externt och jämför hela ID-listan | Exakt en rad per aktivitet i planen även utanför Q1, utan bortfall eller dubletter. |
+| <a id="tf-047"></a>**TF-047** · ST · Årshjul i PowerPoint<br>AC-047 | Båda täta planerna och mottagare enligt DEP-005 | Öppna PowerPoint och förstora årshjulet | Skalbart diagram, separata bågar och läsbara namn eller nummer för alla 50 arbeten i varje plan. |
+| <a id="tf-048"></a>**TF-048** · ST · Gantt i PowerPoint<br>AC-048 | Gantt med samtidighet och bestämd period, DEP-005 klar | Förstora diagrammet i mottagarens PowerPoint | Skalbar grafik med rätt period, intervall och samtliga aktörspar. |
+| <a id="tf-049"></a>**TF-049** · UAT · Redigerbar fullständig tabell<br>AC-049 | Lång tabell över flera bilder med Q1 valt, DEP-005 klar | Jämför samtliga rader med helplanen och ändra en cell i PowerPoint | Varje aktivitet en gång även utanför Q1. Cellen kan ändras direkt och källplanen är oförändrad. |
+| <a id="tf-050"></a>**TF-050** · ST · Arbeta lokalt utan nät<br>AC-050 | Ren profil, LEV-004 och syntetisk plan med igenkännbar testtext | Upprepa alla sex flöden utan nät. Granska utgående anrop även med nät tillgängligt | Samma plan och exporter. Inga externa överföringar av planinnehåll eller hämtningar som krävs för funktion. |
+| <a id="tf-051"></a>**TF-051** · ST · Gemensam aktivitet i SVG<br>AC-051 | Två aktörer på samma arbete i både angränsande och åtskilda spår | Öppna båda hjulens SVG utan appen | Gemensam båge vid närhet och entydig identitet i båda fallen, ingen extra aktivitet eller felaktig mellanaktör. |
+| <a id="tf-052"></a>**TF-052** · ST · Gemensam aktivitet i PowerPoint<br>AC-052 | Samma två placeringar som TF-051, DEP-005 klar | Öppna hjul och tabell i PowerPoint | Gemensam båge vid närhet. Ett arbete med rätt två aktörer i båda fallen och en enda tabellrad. |
+| <a id="tf-053"></a>**TF-053** · ST · Lokal användning vid utökning<br>AC-053 | LEV-005 inklusive tidigare arbetsflöden i stödd miljö | Upprepa alla flöden och sex exportkombinationer utan nät, kontrollera även anrop med nät | Samma data och exportinnehåll. Inga externa planöverföringar och ingen förlorad lokal funktion. |
+| <a id="tf-054"></a>**TF-054** · IT · Text i JSON<br>AC-054 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Spara och öppna JSON och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-055"></a>**TF-055** · IT · Text vid lokal återläsning<br>AC-055 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Öppna den lokala kopian efter aktivt val och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-056"></a>**TF-056** · IT · Text vid redigering<br>AC-056 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Skriv och redigera namnet i planen och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-057"></a>**TF-057** · IT · Text i årshjulets SVG<br>AC-057 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Öppna årshjulets SVG och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-058"></a>**TF-058** · IT · Text i Gantt i SVG<br>AC-058 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Öppna Gantt i SVG och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-059"></a>**TF-059** · IT · Text i tabell i SVG<br>AC-059 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Öppna tabellen i SVG och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-060"></a>**TF-060** · IT · Text i PowerPoint<br>AC-060 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Öppna alla tre underlagen i PowerPoint och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-061"></a>**TF-061** · IT · Text i SVG med gemensamt arbete<br>AC-061 | Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop | Öppna SVG med en gemensam aktivitet i åtskilda spår och jämför med inmatningen | Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar från namn. |
+| <a id="tf-062"></a>**TF-062** · ST · Månad och kvartal i Gantt<br>AC-062 | 30 mars–2 april, idag 7 maj | Byt mellan mars, april, Q1, Q2 och år i Gantt | Rätt två dagar i varje delperiod, hela intervallet i året. Idag i Q2 och år, ingen dubblett. |
+| <a id="tf-063"></a>**TF-063** · FT · Överlämning mellan spår<br>AC-063 | A i grupp 1 slutar 10 maj och B i grupp 2 börjar 14 maj | Visa och dölj A → B i hjulet | Från A:s slut till B:s start utan att tillskriva passerade spår arbete. Datum och beroende består. |
+| <a id="tf-064"></a>**TF-064** · IT · Paus inom samma spår<br>AC-064 | Förberedelse slutar 10 maj och fortsättning börjar 1 juni i samma spår, plus fristående C | Visa paus i årshjulet och jämför vid återläsning | 11–31 maj är ingen arbetstid för paret. Två ID och rätt riktning. Ingen linje till C. |
+| <a id="tf-065"></a>**TF-065** · IT · Årshjul i SVG med eller utan samband<br>AC-065 | Överlämning mellan spår och paus inom ett spår | Exportera årshjulets SVG fyra gånger. Kombinera synlig och dold vy med båda exportvalen. Öppna varje uttag separat | Linjer från slut till start för båda sambanden exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess rader före och efter. |
+| <a id="tf-066"></a>**TF-066** · IT · Gantt i SVG med eller utan samband<br>AC-066 | Överlämning mellan spår och paus inom ett spår | Exportera Gantt i SVG fyra gånger. Kombinera synlig och dold vy med båda exportvalen. Öppna varje uttag separat | Linjer från slut till start för båda sambanden exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess rader före och efter. |
+| <a id="tf-067"></a>**TF-067** · IT · Årshjul i PowerPoint med eller utan samband<br>AC-067 | Överlämning mellan spår och paus inom ett spår | Exportera årshjulet i PowerPoint fyra gånger. Kombinera synlig och dold vy med båda exportvalen. Öppna varje uttag separat | Linjer från slut till start för båda sambanden exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess rader före och efter. |
+| <a id="tf-068"></a>**TF-068** · IT · Gantt i PowerPoint med eller utan samband<br>AC-068 | Överlämning mellan spår och paus inom ett spår | Exportera Gantt i PowerPoint fyra gånger. Kombinera synlig och dold vy med båda exportvalen. Öppna varje uttag separat | Linjer från slut till start för båda sambanden exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess rader före och efter. |
+| <a id="tf-069"></a>**TF-069** · FT · Överlämning och paus på tidsaxeln<br>AC-069 | Överlämning 10–14 maj mellan spår och paus 10 maj–1 juni inom ett spår | Visa och dölj båda linjerna i Gantt | Rätt ändpunkter. Glappen förlänger inga staplar. Beroenden och datum finns kvar. |
+| <a id="tf-070"></a>**TF-070** · UT · Datumgräns<br>AC-026, AC-030 | En dag 29 februari 2028 samt ett intervall som korsar årsskiftet | Skär mot vald period och flytta lokal dag över midnatt. Upprepa efter vila | En dag förblir synlig, inga förskjutningar eller kopior. Idag följer ny lokal dag. |
+| <a id="tf-071"></a>**TF-071** · IT · Avvisa fel före byte<br>AC-035 | Osparat arbete samt filer med okänd version, saknat fält, dubblett-ID, 31 april och saknad referens | Öppna varje variant separat och därefter en giltig överlappande plan | Varje fel anges och inget byts delvis. Giltigt överlapp godtas efter bekräftelse. |
+| <a id="tf-072"></a>**TF-072** · IT · Annan lokal plan<br>AC-043, AC-044 | DEP-004 och DEP-007 klara, sparad A och öppen B | Aktivera lagring på nytt, avböj ersättning och prova även en nyare lokal kopia | A förblir intakt, inget falskt sparbesked. B kan sparas som fil. Exakt överskrivningsregel följer DEP-007. |
+| <a id="tf-073"></a>**TF-073** · UAT · Förklara en plan<br>AC-026, AC-027, AC-029, AC-033 | Planerare och kollega, tät maj med beroendet A före B | Jämför Q1 och Q2 med idag 7 maj, fördjupa maj enskilt och återgå till översikten. Låt kollegan hitta rätt par i översikten och låt gruppen ange och ändra prioritet | Idag syns i båda lägena med markör endast i Q2. Samma urval efter återgång. Rätt överlapp, aktör och riktning kan återges utan extra lista utanför planen. Gruppens val kan läsas tillbaka. |
+| <a id="tf-074"></a>**TF-074** · UAT · Återuppta eget arbete<br>AC-024, AC-025, AC-034, AC-035 | Planerare med tom plan | Skapa A och B, återöppna via JSON, ändra A och avbryt ett nytt filbyte | Endast avsedd ändring består och planen går att fortsätta använda utan lokal aktivering. |
+| <a id="tf-075"></a>**TF-075** · UAT · Skilja del från beroende<br>AC-040 | A har en del D och föregås av B | Låt användaren visa sammanhanget för A och återgå till översikt | D känns igen som del och B som föregångare. Inget beroende uppstår bara genom hierarkin. |
+| <a id="tf-076"></a>**TF-076** · UAT · Läsa delat årshjul<br>AC-036, AC-065 | En mottagare utan appen och två Q2-uttag | Låt mottagaren identifiera överlämning, paus och samtidighet i bilden med linjer och jämföra bilden utan | Rätt par och riktning i första bilden, samma arbeten men inga linjer i andra. |
+| <a id="tf-077"></a>**TF-077** · UAT · Läsbar helhet efter utökning<br>AC-045, AC-046, AC-047, AC-048, AC-049, AC-051 | Tät plan, årsskifte, gemensamt arbete, valda Q1-diagram och DEP-005 klar | Låt mötesledaren själv ta ut alla tre vyer i båda formaten, öppna samtliga sex uttag externt och jämför med en fryst lista per ID | Båda diagramtyper i båda formaten följer Q1. Båda tabellerna omfattar helplanen. Inga bortfall, extra poster eller felkopplingar. |
+| <a id="tf-078"></a>**TF-078** · IT · Otillåtet djup i sparfil<br>AC-040 | Öppen giltig plan och JSON med del under del | Försök läsa in filen och öppna därefter giltig plan med en nivå | Fel för djupet utan delbyte. Giltigt hierarkidjup kan återläsas. |
+| <a id="tf-079"></a>**TF-079** · IT · Lokal kopia går inte att läsa<br>AC-043, AC-044 | Skadad lokal kopia samt giltig JSON i stödd miljö | Välj öppna, återgå efter felet och läs in JSON | Ingen delvis öppnad plan och ingen automatisk skrivning. Filen återställer arbetet. |
+| <a id="tf-080"></a>**TF-080** · ST · Plan från tom fil till återstart<br>AC-024, AC-034 | Tom plan med lokal lagring av | Skapa samtidiga namnlika arbeten, ladda ned, återöppna och byt aktörer på endast ett | Unika ID och korrekt aktör per aktivitet efter nytt filvarv. Ingen beroendeändring. |
+| <a id="tf-081"></a>**TF-081** · KVAL · Skydd vid avbrott<br>AC-035 | Plan med osparad ändring och sparad jämförelsekopia av tidigare läge | Avbryt ett filbyte och försök sedan läsa en skadad kopia | Alla osparade värden och relationer återstår utan att tidigare fil ändras. |
+| <a id="tf-082"></a>**TF-082** · ST · Samma prioritering i två vyer<br>AC-026, AC-030, AC-033 | Två samtidiga aktiviteter med namnlika aktörer och riktat beroende | Ändra prioritet och växla årshjul, Gantt och tillbaka | Rätt aktivitet har kvar sitt val. Båda vyerna återger samma intervall, aktörer och riktning. |
+| <a id="tf-083"></a>**TF-083** · KVAL · Läsbarhet mellan vyerna<br>AC-027, AC-028, AC-031 | 50 aktiviteter på 5 respektive 10 spår med gemensamt aktörspar | Låt läsare matcha aktiviteter i hjulet mot listan och aktörsparet i Gantt | Inget bortfall i hjulet, inga förväxlade aktörer i någondera vyn. |
+| <a id="tf-084"></a>**TF-084** · KVAL · Läsbar fristående bild<br>AC-036 | Årshjul med 50 aktiviteter på 5 och 10 spår | Öppna SVG på avsedd visningsstorlek och matcha namn utan interaktion | 50 av 50 rätt i vardera årsbilden. Anteckna skärmstorlek och tveksamma hänvisningar enligt DEP-003. |
+
+<a id="validering"></a>
+
+### Validera mot verksamhetens behov
+
+Basvärden saknas. Prova först med användare och upprepa efter första verkliga planeringstillfället. Spara avvikelser per del och bedöm hela målet först när samtliga tillämpliga delar kan observeras. Mätförslagen i respektive MAL är öppna för produktägaren.
+
+| Plan | Behov och mål | Upplägg |
+|---|---|---|
+| VAL-001 | BEH-001 → MAL-001 | Låt en planerare visa dagens läge i varje tillgänglig period, även utanför urvalet. Jämför med kalenderfacit. Komplettera med två år och korta Ganttperioder i LEV-005. |
+| VAL-002 | BEH-002 → MAL-002 | Låt två läsare var för sig ange alla arbeten den 7 maj med rätt spår och aktörer. Jämför per ID och räkna även extra svar. |
+| VAL-003 | BEH-003 → MAL-003 | Pröva riktningen mellan två arbeten i LEV-004. Bedöm hela målet först när även en del kan skiljas från ett beroende i LEV-005. |
+| VAL-004 | BEH-004 → MAL-004 | Låt planeraren återuppta via fil utan lokal aktivering. Utöka med frivillig kopia, återöppning och radering i LEV-005. Jämför plan och beständiga poster. |
+| VAL-005 | BEH-005 → MAL-005 | Använd motfallet i MAL-005. Prova först med hjul och därefter separat med Gantt. Dokumentera gruppens motivering, de fyra svaren och återlästa val per aktivitet. |
+| VAL-006 | BEH-006 → MAL-006 | Ge mottagaren enbart hjul-SVG först. Komplettera med övriga fem uttag i LEV-005. Stäm av samtliga mot källplanen före helhetsbedömning. |
+| VAL-007 | BEH-007 → MAL-007 | Låt samma person ändra ett arbete från tom start och efter återläsning. Jämför de två resultaten med avsedd ändring. |
+| VAL-008 | BEH-008 → MAL-008 | Låt planeraren reda ut en tät månad. Be sedan en kollega peka ut samma arbeten utan muntlig hjälp och jämför namn, tid och spår. |
+
+### Urval för omprov
+
+Följ ändrade krav, kriterier och villkor till berörda prov i både föregående och aktuell revision. Dokumentera motiv även för bortval. Vid osäkerhet om gemensamt format, identitet, datum eller dataskydd breddas urvalet. Vid okänd påverkan prövas samtliga tillämpliga flöden.
+
+- Ändrad textbehandling berör TF-054–061. Ett fel i ett enskilt uttag kräver även kontroll av gemensam textbehandling.
+- Ändrad linjeexport berör TF-065–068. Kontrollera även att plan och tabell är oförändrade.
+- Ändrat datumvillkor berör TF-032, TF-039, TF-063–064, TF-069 och TF-070. Skilj regeln om samma dag från frågan om aktörsvarning.
+- Ändrad sessionsgräns berör TF-043–044, TF-055, TF-072 och TF-079. Upprepa TF-034–035 för att skydda filvägen.
+
+Inga tidigare produktbevis finns att återanvända. Efter framtida ändringar ska bevis granskas mot rätt version, miljö, testfall och berörda revisioner.
+
+[Till kravmatrisen](#plan)
+
+## Behovsvy · härledd ur revision 11
 
 | Källa | Behov | Föreslagen uppföljning |
 |---|---|---|
@@ -385,7 +489,7 @@ Provprofilen är beslutad. Övriga mätgränser är förslag. Basvärden saknas.
 - Båda tvåårsvyerna behövs. Hjul stödjer jämförelse och Gantt visar kontinuitet. Pröva 20 december–10 januari som en enda aktivitet i tabellen.
 - Båda exportformaten krävs för alla tre underlag. Vid trängsel i PowerPoint föreslås flera bilder med upprepade tabellrubriker för att undvika bortfall.
 - Återupptagning kan ske via fil eller efter aktivt val via lokal lagring. Filvägen måste fungera även när lokal lagring saknas. Båda funktionerna ingår.
-- Alla krav saknar ännu Task. Prov och uppgifter följer i P5–P6.
+- Alla krav saknar ännu Task. Se prov under P5. Uppgifter planeras i P6.
 
 ## MAL-005 · prioritera med hjälp av planen
 

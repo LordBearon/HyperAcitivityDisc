@@ -217,3 +217,31 @@ Orkestratorn rättade följande och den oberoende granskaren bekräftade omprove
 - [OWASP · HTML5 Security](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage) stöder avgränsningen att lokal lagring inte är åtkomstskydd och att sparat innehåll behöver valideras.
 
 Kompakt JSON 284 262 UTF-8-byte. Indragen Git-fil 377 553 byte. Tid och tokens ej uppmätta. Inga ändringar i produktkod.
+
+<a id="p5"></a>
+
+## P5 · revision 11 · 22 december 2026
+
+Bas [revision 10](https://github.com/LordBearon/HyperAcitivityDisc/tree/fa9f3da2f670e7a1e363534480d87b4fadff6a07/docs/pilot-01). Ursprungliga objekt och länkar kvarstår. Endast provdesign och valideringsplan har tillkommit i projektkällan. Inga produktbevis, tilldelningar eller beslut har lagts till. Rättelserna nedan gjordes i arbetsutkastet före versionsläggning.
+
+| Dokumentkontroll | Facit | Observerat |
+|---|---|---|
+| Ursprung | 184 objekt och 669 tidigare länkar ska bevaras | Oförändrade. Totalt 253 objekt och 987 länkar |
+| Direkt provtäckning | Varje AC samt AKR, FK, IFK, BR och TK har minst ett planerat prov | 46 av 46 AC och 44 av 44 krav har Verifies till TF. Varje BEH och MAL har Validates till respektive VAL |
+| HTM W02, 31d7bad | Återimport av kopia med samma innehåll, inga tilldelningar | Delivery.parseJson gav identiskt projekt. validate gav noll fel, varningar och frågor. next gav noll uppgifter |
+| Riktat urval | US-014 ska omfatta återläsning, avbrott, text och lokalt arbete | prepare gav TF-034, 035, 050, 054, 071, 074, 080 och 081 |
+| Delat skydd | TK-008 ska nå alla åtta textprov | impact nådde TF-054–061 och ytterligare möjliga följdprov. Se urvalsprincip i [provdesignen](README.md#p5) |
+
+### Oberoende omgranskning
+
+Orkestratorn rättade följande fem fynd. Oberoende granskare bekräftade samtliga rättelser på projektkällan med SHA-256 `34c1c4ece5cc39b96d426135bd9293a02bb31d2e1574abe6870e660cf322e17a`. Kontrollen avser provens utformning inför G1.
+
+- AVV-012 · Hög. En export som alltid inverterar vyn kunde passera båda exemplen. TF-065–068 kräver nu alla fyra kombinationer per uttag och kontroll av tabellens rader.
+- AVV-013 · Hög. TF-043 började efter lagring. Nu ingår aktivering, faktisk ändring, neutral fråga utan innehåll och tre separata sätt att avsluta aktiveringen.
+- AVV-014 · Medel. TF-039 prövar gemensam aktör vid överlämning 10 respektive 11 maj. Datumregeln är beslutad. Förväntad aktörsvarning vid gemensam dag kvarstår som förslag.
+- AVV-015 · Medel. TF-042 kunde tillåta utebliven markering. Dagens datum inom perioden kräver exakt en rätt placerad markering.
+- AVV-016 · Hög. TF-073 omfattar periodjämförelse, dagens datum och återgång. TF-077 kopplar AKR-006 till mötesledarens samtliga sex uttag. TF-076 är ett delprov.
+
+**Metodavvikelse** · W03 utvecklades i separat HTM-gren innan pilotens kravmatris var färdig. Arbetet har stoppats. Ingen del av W03 är införd i denna pilot. W02 används för dokumentkontroll. P5 är ingen utvecklingsorder. MF-05 kvarstår inför P7.
+
+Projektfilen omfattar 505 411 UTF-8-byte med indrag. Tid och tokens ej uppmätta. Ingen produktfunktion eller verksamhetseffekt har verifierats.

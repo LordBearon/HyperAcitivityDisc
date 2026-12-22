@@ -1,17 +1,20 @@
-# HyperActivityDisc · P4 · revision 10 · 22 december 2026
+# HyperActivityDisc · P5 · revision 11 · 22 december 2026
 
-[Förutsättningar](README.md#p4) · [Leveransvy](README.md#plan) · [Projektkälla](project.json) · [Pilotprotokoll](PILOT.md#p4)
+[Kravmatris](README.md#plan) · [Provdesign](README.md#p5) · [Validering](README.md#validering) · [Projektkälla](project.json) · [Pilotprotokoll](PILOT.md#p5)
 
-V16–V21 är införda. V18 är delegerat till orkestratorn. LEV-004 innehåller helår i Gantt, beroenden, datumvarningar, överlämningar och pauser. Senare Ganttperioder och delaktiviteter ligger i LEV-005. Exportvalet för samband gäller respektive diagram när det levereras.
+Målet är att kunna förbereda och förklara planen och prioritera tillsammans. LEV-004 omfattar US-010–015. Senare arbete ligger i LEV-005. 46 kriterier har enskilda prov, 15 prov kompletterar dem och 8 verksamhetsvalideringar är planerade. Inga produktprov är körda.
 
-## Inför P5
+## Kvar att förankra med produktägaren
 
-Utforma testfall före Tasks. Utgå från AC-024–069. Prioritera återläsning utan dataförlust, aktörskoppling vid samtidighet, datumgränser, separat exportval och ny aktivering vid öppning, omladdning och planbyte. Pröva diagram med och utan linjer i båda formaten. Bedöm MF-05 före G1.
+- V22 · IFK-002 om validering och bekräftelse före byte av osparad plan.
+- V23 · IFK-003 om lokal behandling utan nät, inklusive export.
+- V24 · BR-002 om utsnitt över periodgräns och en post i helplanen.
+- Senare, före US-023, behöver aktörsvarning vid en enda gemensam kalenderdag preciseras. BES-021 avgör redan att en uttrycklig överlämning samma dag inte ger datumvarning.
 
-## Kvar att förankra
+## Inför P6
 
-- Gemensam planmodell DEP-001 och ställningstagande till IFK-002, IFK-003 och BR-002. Inget tekniskt alternativ är godkänt som arkitekturbeslut.
-- DEP-003 är mjukt. Avsedd skärmstorlek och tätaste realistiska exempel är öppna.
-- DEP-004–007 gäller avgränsade senare flöden. Bestäm lagringsmiljö, PowerPoint-mottagare, gemensamt aktörsval och skydd mot överskrivning av annan lokal plan. V21 avgör redan när aktiveringen upphör.
+Planera efter provdesignen. Första föreslagna flöde är EP-004 / US-010. Behåll problem med sparande, aktörskoppling och felaktig prioritering synliga i planen. Inga Tasks finns ännu och ingen tilldelning är gjord.
 
-G1 ej bedömd. Inga Tasks, implementationer eller produktbevis. Manuell tilldelning och separat utvecklingsorder gäller.
+DEP-001 är ett öppet hårt villkor i alla tre Epics. Kontrollera gemensam identitet, datum, aktörskoppling och utökning mot samma exempel i hjul, Gantt, JSON och tabell. Inget arkitekturalternativ är godkänt. DEP-003 är mjukt. DEP-004–007 gäller senare avgränsade flöden. Bedöm MF-05 före G1.
+
+G1 är ej bedömd. PILOT-01 och metodkort v0.3 gäller oförändrade. Endast kravarbete, dokumentation och planering. Utveckling kräver separat uttryckligt beslut.
