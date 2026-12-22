@@ -894,7 +894,7 @@
   type: T
   title: Årshjul
   summary: Visa helår och kvartal med månadsfokus, parallella bågar och entydiga hänvisningar.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-011
