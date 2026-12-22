@@ -4,27 +4,27 @@
   type: AVV
   title: Nekad nedladdning släpper importskydd
   summary: PR 8 vid 016c3e4. Nekad nedladdning släpper importskydd. Omprov i T-015.
-  status: open
+  status: closed
   blocks:
   - TF-035
 - id: AVV-002
   type: AVV
   title: Lång dragning byter år
   summary: PR 8 vid 016c3e4. Lång dragning byter år. Omprov i T-015.
-  status: open
+  status: closed
   blocks:
   - TF-085
 - id: AVV-003
   type: AVV
   title: Referenser kolliderar vid periodgräns
   summary: PR 8 vid 016c3e4. Referenser kolliderar vid periodgräns. Omprov i T-015.
-  status: open
+  status: closed
   blocks:
   - TF-028
 - id: AVV-004
   type: AVV
   title: Tätt hjul blir oläsligt
   summary: PR 8 vid 016c3e4. Tätt hjul blir oläsligt. Omprov i T-015.
-  status: open
+  status: closed
   blocks:
   - TF-029
