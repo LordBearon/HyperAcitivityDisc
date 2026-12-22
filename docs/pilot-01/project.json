@@ -3,7 +3,7 @@
   "id": "b066a4e4-5516-4bee-849a-64403322f4de",
   "name": "HyperActivityDisc",
   "version": 1,
-  "updatedAt": "2026-12-22T16:48:18.453Z",
+  "updatedAt": "2026-12-22T16:49:40.484Z",
   "stages": [
     {
       "id": "source",
@@ -599,12 +599,12 @@
       "stageId": "fk",
       "code": "FK-006",
       "title": "Beroenden",
-      "description": "Visa föregångare och efterföljare. Markera när aktiviteter med ett uttryckligt beroende överlappar eller ligger i fel ordning, även om de har olika aktörer. Markeringen är oberoende av aktörsvarningens inställning.",
+      "description": "Visa föregångare och efterföljare. Markera när aktiviteter med ett uttryckligt beroende ligger i fel ordning eller efterföljaren börjar före föregångarens slutdag, även om de har olika aktörer. Markeringen är oberoende av aktörsvarningens inställning. Byte på slutdagen ger ingen datumvarning.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "Härlett krav · för granskning",
-      "rev": 3
+      "rev": 10
     },
     {
       "id": "12e5189e-581b-4204-a961-b76db8db7420",
@@ -638,13 +638,13 @@
       "stageId": "fk",
       "code": "FK-009",
       "title": "Välja och ta bort lokal kopia",
-      "description": "Användaren kan slå på lokalt sparande för den aktuella sessionen. Efter aktivering och en ändring ska den senast lokalt sparade planen kunna öppnas vid nästa start. Vid ny session är automatiskt sparande avstängt. Om en kopia finns erbjuds öppna eller radera utan att namn eller innehåll visas innan öppning. Att öppna kopian återaktiverar inte sparandet. Efter radering kan kopian inte öppnas eller erbjudas vid nästa start. En tidigare nedladdad fil påverkas inte.",
+      "description": "Användaren kan slå på lokalt sparande för den aktuella sessionen. Efter aktivering och en ändring ska den senast lokalt sparade planen kunna öppnas vid nästa start. Vid öppning, omladdning och planbyte är automatiskt sparande avstängt. Om en kopia finns erbjuds öppna eller radera utan att namn eller innehåll visas innan öppning. Att öppna kopian återaktiverar inte sparandet. Efter radering kan kopian inte öppnas eller erbjudas vid nästa start. En tidigare nedladdad fil påverkas inte.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "Härlett krav · för granskning",
-      "rev": 7,
-      "motive": "Användaren styr åtkomst och lagring. localStorage anges i SRC-002, sessionsval och radering i SRC-012. Definition av sessionsgräns återstår."
+      "rev": 10,
+      "motive": "Användaren styr åtkomst och lagring. localStorage anges i SRC-002, sessionsval och radering i SRC-012 och sessionsgräns i BES-022."
     },
     {
       "id": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
@@ -860,12 +860,12 @@
       "stageId": "bes",
       "code": "BES-008",
       "title": "V8 · Tillåt överlapp inom spår",
-      "description": "Flera aktiviteter i samma spår får pågå samtidigt. Spåret medför inget krav på tidsföljd. Gränsfallet med byte samma dag vid ett uttryckligt beroende är ännu öppet.",
+      "description": "Flera aktiviteter i samma spår får pågå samtidigt. Spåret medför inget krav på tidsföljd. För uttrycklig överlämning gäller BES-021.",
       "status": "Approved",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "Produktbeslut · 2026-12-22",
-      "rev": 4
+      "rev": 10
     },
     {
       "id": "8ef6e5ae-87eb-4cc3-8e26-c39f8076157f",
@@ -1482,12 +1482,12 @@
       "stageId": "ac",
       "code": "AC-032",
       "title": "Följa ett beroende",
-      "description": "Ange att A ska föregå B. Välj först A, sedan B. Rätt efterföljare respektive föregångare och riktning visas. Vid överlapp eller helt omvänd ordning syns en datumavvikelse även med olika aktörer. Korrekt åtskilda datum ger ingen avvikelse.",
+      "description": "Ange att A ska föregå B. Välj först A, sedan B. Rätt efterföljare respektive föregångare och riktning visas. Vid start före föregångarens slutdag eller helt omvänd ordning syns en datumavvikelse även med olika aktörer. Korrekt åtskilda datum ger ingen avvikelse. Slutar A den 10 maj accepteras B:s start den 10 eller 11 maj. Start den 9 maj ger en rådgivande varning.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P3 · förslag",
-      "rev": 8,
+      "rev": 10,
       "order": 3200
     },
     {
@@ -1524,12 +1524,12 @@
       "stageId": "ac",
       "code": "AC-034",
       "title": "Återläsa och redigera",
-      "description": "Med lokal lagring avstängd, ladda ned JSON och läs in i ny session. Jämför namn, datum, spår, aktörer, alla fyra prioritetsvärden och beroenderiktning med originalet. Ändra A, spara igen och öppna på nytt. Ändringen består och B är oförändrad. Ingen beständig webbläsarkopia har skapats.",
+      "description": "Med lokal lagring avstängd, ladda ned JSON och läs in i ny session. Jämför namn, datum, spår, aktörer, alla fyra prioritetsvärden och beroenderiktning med originalet. Ändra A, spara igen och öppna på nytt. Ändringen består och B är oförändrad. Ingen beständig webbläsarkopia har skapats. Kontrollera särskilt förberedelse och fortsättning med paus inom ett spår.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P3 · förslag",
-      "rev": 8,
+      "rev": 10,
       "order": 3400
     },
     {
@@ -1650,12 +1650,12 @@
       "stageId": "ac",
       "code": "AC-039",
       "title": "Skilja två typer av varning",
-      "description": "Visa och dölj samtidighetsvarning för X på två överlappande aktiviteter i olika spår utan beroende. Lägg till ett beroende. När aktörsvarningen stängs av är datumavvikelsen kvar. I samma spår syns båda bågarna oavsett inställning. Enbart gemensamt spår ger ingen varning. Sparande tillåts.",
+      "description": "Visa och dölj samtidighetsvarning för X på två överlappande aktiviteter i olika spår utan beroende. Lägg till ett beroende där efterföljaren börjar före föregångarens slutdag. När aktörsvarningen stängs av är datumavvikelsen kvar. I samma spår syns båda bågarna oavsett inställning. Enbart gemensamt spår ger ingen varning. Sparande tillåts.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P3 · förslag",
-      "rev": 8,
+      "rev": 10,
       "order": 3900
     },
     {
@@ -1748,12 +1748,12 @@
       "stageId": "ac",
       "code": "AC-043",
       "title": "Öppna med nytt aktivt val",
-      "description": "Aktivera lagring, ändra planen och starta en ny session. Före öppning visas en neutral fråga utan namn eller innehåll. Öppning ger senaste sparade versionen. Ändra igen utan att aktivera. Nästa start visar efter öppning den tidigare sparade versionen.",
+      "description": "Aktivera lagring, ändra planen och starta en ny session. Före öppning visas en neutral fråga utan namn eller innehåll. Öppning ger senaste sparade versionen. Ändra igen utan att aktivera. Nästa start visar efter öppning den tidigare sparade versionen. Upprepa vid omladdning och byte från plan A till B. Redigering i B får inte ersätta sparad A utan nytt val.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P3 · förslag",
-      "rev": 8,
+      "rev": 10,
       "order": 4300
     },
     {
@@ -1982,12 +1982,12 @@
       "stageId": "tk",
       "code": "TK-005",
       "title": "Avgränsa lokal lagring",
-      "description": "Håll aktiveringen skild från planen. Läs inget planinnehåll i gränssnittet före öppningsval. Validera lokal kopia på samma sätt som JSON. Vid nekad åtkomst eller skrivfel behåll planen i minnet, markera osparat och erbjud JSON. Bekräfta radering först efter kontroll av den egna kopian. Rör inga andra lagringsposter.",
+      "description": "Håll aktiveringen skild från planen. Återställ till av vid öppning, omladdning och genomfört planbyte. Läs inget planinnehåll i gränssnittet före öppningsval. Validera lokal kopia på samma sätt som JSON. Vid nekad åtkomst eller skrivfel behåll planen i minnet, markera osparat och erbjud JSON. Bekräfta radering först efter kontroll av den egna kopian. Rör inga andra lagringsposter.",
       "status": "Draft",
       "priority": "High",
       "owner": "Orkestrator",
       "reference": "P4 · förslag",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "d0cdf0c2-0fe2-4e6d-82f0-3c5fb590420e",
@@ -2060,12 +2060,12 @@
       "stageId": "adr",
       "code": "ADR-003",
       "title": "Samma datumregler överallt",
-      "description": "Föreslår inkluderande start- och slutdag vid visning. En endagsaktivitet syns en dag. För uttryckliga beroenden föreslås byte samma dag utan varning. Strikt åtskilda dagar är alternativet. Regeln för byte kräver produktbeslut.",
+      "description": "Föreslår inkluderande kalenderdagar vid visning. En endagsaktivitet syns en dag. Jämför start- och slutdag separat för datumvarningen enligt V20 så att samma dag accepteras.",
       "status": "Draft",
       "priority": "High",
       "owner": "Orkestrator",
       "reference": "P4 · förslag",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "c337a6d2-400a-45ef-bfa4-023a9ed73420",
@@ -2073,12 +2073,12 @@
       "stageId": "adr",
       "code": "ADR-004",
       "title": "Session och återstart",
-      "description": "Föreslår nytt aktivt val vid varje öppning eller omladdning. Tidigare kopia kan erbjudas neutralt men får inte automatiskt öppnas eller skrivas över. Alternativet är samtycke för flikens livslängd. Vid upptäckt av nyare lokal kopia avbryt överskrivning och erbjud JSON.",
+      "description": "Föreslår aktivering i arbetsminnet, skild från planfil och lokal kopia. Följ V21. Tidigare kopia får inte öppnas eller ersättas automatiskt vid planbyte. Vid upptäckt av nyare kopia avbryt överskrivning och erbjud JSON.",
       "status": "Draft",
       "priority": "High",
       "owner": "Orkestrator",
       "reference": "P4 · förslag",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "4165db50-c608-44ae-b68d-7fe0061c7484",
@@ -2193,12 +2193,12 @@
       "stageId": "dep",
       "code": "DEP-002",
       "title": "Datumgräns för beroende",
-      "description": "Avgör om ett byte samma kalenderdag ger avvikelse och dokumentera två gränsfall innan varningsregeln byggs. Överlapp i ett spår är fortsatt tillåtet.",
-      "status": "Draft",
+      "description": "Beslutsvillkoret om byte samma dag är uppfyllt genom BES-021 och gränsfallen i AC-032. Detta avser enbart regeln.",
+      "status": "Verified",
       "priority": "High",
       "owner": "Produktägare",
-      "reference": "P4 · förslag",
-      "rev": 9,
+      "reference": "SRC-017, BES-021, AC-032 · beslutskontroll",
+      "rev": 10,
       "boundary": "internal",
       "strength": "hard",
       "condition": "Datumgräns för beroende"
@@ -2273,12 +2273,12 @@
       "stageId": "dep",
       "code": "DEP-007",
       "title": "Sessionsval",
-      "description": "Fastställ när aktiveringen upphör och hur befintlig lokal kopia hanteras när en annan plan öppnas. Bekräfta gränsen med ett återstartsfall.",
+      "description": "Sessionsgränsen är beslutad i BES-022. Precisera hur användaren varnas innan en redan sparad annan plan ersätts vid aktivt återval. Återstart och planbyte ingår i AC-043.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P4 · förslag",
-      "rev": 9,
+      "rev": 10,
       "boundary": "internal",
       "strength": "hard",
       "condition": "Sessionsval"
@@ -2354,12 +2354,12 @@
       "stageId": "fk",
       "code": "FK-019",
       "title": "Visa slut till start",
-      "description": "Visa och dölj en riktad förbindelse för två uttryckligen kopplade aktiviteter. Förbindelsen löper från den första aktivitetens slut till den andras start. Ett glapp förblir en paus utan tillagd arbetstid eller extra aktivitet. Enbart gemensam aktör eller närhet i tid skapar ingen linje.",
+      "description": "Visa och dölj en riktad förbindelse i årshjul och Gantt för två uttryckligen kopplade aktiviteter. Förbindelsen löper från den första aktivitetens slut till den andras start. Ett glapp förblir en paus utan tillagd arbetstid eller extra aktivitet. Enbart gemensam aktör eller närhet i tid skapar ingen linje.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "V17 · härlett krav",
-      "rev": 9
+      "rev": 10
     },
     {
       "id": "ff2f18fd-f62f-484d-b1ab-015c61b91661",
@@ -2493,12 +2493,12 @@
       "stageId": "ac",
       "code": "AC-063",
       "title": "Överlämning mellan spår",
-      "description": "A i grupp 1 slutar 10 maj och B i grupp 2 börjar 14 maj. Visa sambandet A → B. Följ linjen från A:s slut till B:s start utan att tillskriva ett passerat spår arbete. Dölj linjen och kontrollera att datum och beroende består.",
+      "description": "A i grupp 1 slutar 10 maj och B i grupp 2 börjar 14 maj. Visa sambandet A → B i årshjulet. Följ linjen från A:s slut till B:s start utan att tillskriva ett passerat spår arbete. Dölj linjen och kontrollera att datum och beroende består.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P4 · förslag",
-      "rev": 9,
+      "rev": 10,
       "order": 6300
     },
     {
@@ -2507,13 +2507,148 @@
       "stageId": "ac",
       "code": "AC-064",
       "title": "Paus inom samma spår",
-      "description": "En förberedelse slutar 10 maj. Fortsättningen börjar 1 juni i samma spår. Linjen visar samband men gör inte 11–31 maj till arbetstid. Två aktiviteter kvarstår efter JSON-återläsning med rätt riktning. En fristående aktivitet får ingen automatisk linje.",
+      "description": "En förberedelse slutar 10 maj. Fortsättningen börjar 1 juni i samma spår. I årshjulet visar linjen samband men gör inte 11–31 maj till arbetstid. Båda aktiviteterna behåller sin identitet och riktning. En fristående aktivitet får ingen automatisk linje.",
       "status": "Draft",
       "priority": "High",
       "owner": "Produktägare",
       "reference": "P4 · förslag",
-      "rev": 9,
+      "rev": 10,
       "order": 6400
+    },
+    {
+      "id": "41950f13-2c56-47a8-b453-9d7b0896117d",
+      "kind": "SRC",
+      "stageId": "source",
+      "code": "SRC-017",
+      "title": "Val för samband, datum och lagring",
+      "description": "V19 linjer i årshjul och Gantt med eget val vid export. V20 byte samma dag utan datumvarning. V21 nytt lagringsval vid öppning, omladdning och planbyte.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Källreferat · 2026-12-22",
+      "rev": 10
+    },
+    {
+      "id": "1774ab0d-38f3-4162-928a-81d37778f9db",
+      "kind": "BES",
+      "stageId": "bes",
+      "code": "BES-020",
+      "title": "V19 · Eget exportval",
+      "description": "Visa överlämningar och pauser i årshjul och Gantt. Vid export av diagram ska användaren kunna ta med eller utelämna linjer oberoende av aktuell visning.",
+      "status": "Approved",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Produktbeslut · 2026-12-22",
+      "rev": 10
+    },
+    {
+      "id": "829f7fd1-f228-4452-9dad-f43c42422b47",
+      "kind": "BES",
+      "stageId": "bes",
+      "code": "BES-021",
+      "title": "V20 · Överlämning samma dag",
+      "description": "När efterföljaren börjar samma kalenderdag som föregångaren slutar visas ingen datumvarning. Tidigare start ger datumvarning. Valet påverkar inte om en aktör deltar samtidigt.",
+      "status": "Approved",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Produktbeslut · 2026-12-22",
+      "rev": 10
+    },
+    {
+      "id": "1927a145-8372-44c5-b94b-7a46a305030d",
+      "kind": "BES",
+      "stageId": "bes",
+      "code": "BES-022",
+      "title": "V21 · Nytt lagringsval",
+      "description": "Automatiskt lokalt sparande ska vara avstängt vid öppning, efter omladdning och efter byte till annan plan. Den sparade kopian kan öppnas eller raderas. Återaktivering kräver nytt aktivt val.",
+      "status": "Approved",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Produktbeslut · 2026-12-22",
+      "rev": 10
+    },
+    {
+      "id": "75c2e128-927e-4069-b334-e33d39415836",
+      "kind": "FK",
+      "stageId": "fk",
+      "code": "FK-020",
+      "title": "Välja linjer vid export",
+      "description": "Välj separat för diagramuttaget om sambandslinjer ska ingå. Innehållet i planen, vyvalet och tabellens rader påverkas inte.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "V19 · härlett krav",
+      "rev": 10
+    },
+    {
+      "id": "9285c14d-124b-4022-9efb-c6360b9c4346",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-065",
+      "title": "Årshjul i SVG med eller utan samband",
+      "description": "Exportera med linjer när vyn döljer dem och utan linjer när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum, vy och antal aktiviteter är oförändrade.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P4 · förslag",
+      "rev": 10,
+      "order": 6500
+    },
+    {
+      "id": "0f685f03-6cf4-4409-a680-fb3a0421346e",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-066",
+      "title": "Gantt i SVG med eller utan samband",
+      "description": "Exportera med linjer när vyn döljer dem och utan linjer när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum, vy och antal aktiviteter är oförändrade.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P4 · förslag",
+      "rev": 10,
+      "order": 6600
+    },
+    {
+      "id": "9d583a03-4d23-4955-94bf-ba9756e94f21",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-067",
+      "title": "Årshjul i PowerPoint med eller utan samband",
+      "description": "Exportera med linjer när vyn döljer dem och utan linjer när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum, vy och antal aktiviteter är oförändrade.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P4 · förslag",
+      "rev": 10,
+      "order": 6700
+    },
+    {
+      "id": "8783ad8c-38d1-4b13-b91b-b0d5ade5e547",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-068",
+      "title": "Gantt i PowerPoint med eller utan samband",
+      "description": "Exportera med linjer när vyn döljer dem och utan linjer när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum, vy och antal aktiviteter är oförändrade.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P4 · förslag",
+      "rev": 10,
+      "order": 6800
+    },
+    {
+      "id": "45e26831-ee99-4c41-a43f-ae418538e65a",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-069",
+      "title": "Överlämning och paus på tidsaxeln",
+      "description": "Visa från slut 10 maj till start 14 maj mellan spår och till start 1 juni för en fortsättning inom ett spår. Kontrollera båda i Gantt. Glappet visas utan att staplarna förlängs. Dölj linjer och kontrollera att datum och beroenden kvarstår.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P4 · förslag",
+      "rev": 10,
+      "order": 6900
     }
   ],
   "edges": [
@@ -7548,6 +7683,326 @@
       "type": "Derives",
       "note": "",
       "rev": 9
+    },
+    {
+      "id": "ce23e5b4-ecd5-4411-949f-eedec5c2bfb5",
+      "sourceId": "41950f13-2c56-47a8-b453-9d7b0896117d",
+      "targetId": "1774ab0d-38f3-4162-928a-81d37778f9db",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "d01618f9-a680-475f-a632-f5131dc95bd5",
+      "sourceId": "1774ab0d-38f3-4162-928a-81d37778f9db",
+      "targetId": "e2aa5111-2f0c-442e-8335-7c7069649036",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "1d771743-9df9-41ad-bf16-50f21426958f",
+      "sourceId": "41950f13-2c56-47a8-b453-9d7b0896117d",
+      "targetId": "829f7fd1-f228-4452-9dad-f43c42422b47",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "96cd668d-e5a9-4dfe-8bc6-490ac4fb506b",
+      "sourceId": "829f7fd1-f228-4452-9dad-f43c42422b47",
+      "targetId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "4540c44d-461b-4911-a799-5b56a097fe1f",
+      "sourceId": "829f7fd1-f228-4452-9dad-f43c42422b47",
+      "targetId": "3384070a-96f8-487f-9db7-0431e8651617",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "6370e485-2cb5-42f3-bc71-9bb3f9df3aca",
+      "sourceId": "41950f13-2c56-47a8-b453-9d7b0896117d",
+      "targetId": "1927a145-8372-44c5-b94b-7a46a305030d",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "57a2b693-6ce0-4942-b0f8-01f9896cee57",
+      "sourceId": "1927a145-8372-44c5-b94b-7a46a305030d",
+      "targetId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "242f92a1-c58b-4617-8191-a55bc7a8c807",
+      "sourceId": "1927a145-8372-44c5-b94b-7a46a305030d",
+      "targetId": "b87988af-e0d0-46d2-a152-c9452de49362",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "28fa0ee9-4db1-4574-affa-8d9199d92394",
+      "sourceId": "1927a145-8372-44c5-b94b-7a46a305030d",
+      "targetId": "9cc3d558-cbfd-4f6d-805d-3f90f79c4f27",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "2e30de09-4969-4a69-9d6e-7bdd32308302",
+      "sourceId": "1774ab0d-38f3-4162-928a-81d37778f9db",
+      "targetId": "75c2e128-927e-4069-b334-e33d39415836",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "0535ed42-a01e-4de9-abd8-5501fb79264d",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "75c2e128-927e-4069-b334-e33d39415836",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "986879c5-981e-4fd7-8a3a-3e5a4f786f1d",
+      "sourceId": "e2aa5111-2f0c-442e-8335-7c7069649036",
+      "targetId": "75c2e128-927e-4069-b334-e33d39415836",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "a904e2e7-05a4-4c79-a5d0-a06ce5687422",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "6dae1eb2-86f5-4c5e-bd23-18c68b63ef2c",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "39322eb9-d31d-423b-859b-7d62d5224ca3",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "9285c14d-124b-4022-9efb-c6360b9c4346",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "5c37ee65-5ea7-4842-88d6-bd223f0e81be",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "9285c14d-124b-4022-9efb-c6360b9c4346",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "c3c95a48-b438-4a1c-8cf1-34c58f19335a",
+      "sourceId": "6dae1eb2-86f5-4c5e-bd23-18c68b63ef2c",
+      "targetId": "9285c14d-124b-4022-9efb-c6360b9c4346",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "355a9941-9e92-4f67-9b3c-5ff0457dd07d",
+      "sourceId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "targetId": "9285c14d-124b-4022-9efb-c6360b9c4346",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "55c8ee42-c0ef-45df-a349-a335dc5e62f5",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "cba2de7d-9f3b-48f0-923d-3b63f5828d03",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "0f685f03-6cf4-4409-a680-fb3a0421346e",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "c46875a1-4b35-48fa-a8f2-7467f255a58c",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "0f685f03-6cf4-4409-a680-fb3a0421346e",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "edd1c6c2-7a57-456b-a0d2-f44964f1c317",
+      "sourceId": "6dae1eb2-86f5-4c5e-bd23-18c68b63ef2c",
+      "targetId": "0f685f03-6cf4-4409-a680-fb3a0421346e",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "83558fde-3729-4555-9199-3ffb6399a120",
+      "sourceId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "targetId": "0f685f03-6cf4-4409-a680-fb3a0421346e",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "6ea2e890-9b68-4e1d-a329-fabf43126b54",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "e6b77135-387e-4672-8958-507f05a9ca3e",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "9d583a03-4d23-4955-94bf-ba9756e94f21",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "e467d088-7c9e-46f1-9ca5-59120e55976c",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "9d583a03-4d23-4955-94bf-ba9756e94f21",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "fbac6ed9-fd49-48de-9432-926376c050b4",
+      "sourceId": "6dae1eb2-86f5-4c5e-bd23-18c68b63ef2c",
+      "targetId": "9d583a03-4d23-4955-94bf-ba9756e94f21",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "d91d0452-f87d-4f5b-8336-fe8d4cd1773c",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "9d583a03-4d23-4955-94bf-ba9756e94f21",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "85ad0979-2f7a-4294-a445-48a6994c26c8",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "9517ddfa-de85-40a9-9927-384d336bc1b7",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "8783ad8c-38d1-4b13-b91b-b0d5ade5e547",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "73278f4d-ec91-44b0-9089-4297bed206e6",
+      "sourceId": "75c2e128-927e-4069-b334-e33d39415836",
+      "targetId": "8783ad8c-38d1-4b13-b91b-b0d5ade5e547",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "52450163-2c1b-47bc-af60-60c1ddfcc479",
+      "sourceId": "6dae1eb2-86f5-4c5e-bd23-18c68b63ef2c",
+      "targetId": "8783ad8c-38d1-4b13-b91b-b0d5ade5e547",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "855ba9e8-cc4d-407f-bcd3-acdf818f66c0",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "8783ad8c-38d1-4b13-b91b-b0d5ade5e547",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "2c6dc317-b7e0-450d-b728-e680ed314dc9",
+      "sourceId": "e2aa5111-2f0c-442e-8335-7c7069649036",
+      "targetId": "45e26831-ee99-4c41-a43f-ae418538e65a",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "09fd50e4-52c8-4b15-a623-781d5f5ac320",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "45e26831-ee99-4c41-a43f-ae418538e65a",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "cc74886b-70b4-4634-8ead-d449388fc6aa",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "45e26831-ee99-4c41-a43f-ae418538e65a",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "8730f9fc-23e1-4434-a07d-4d142eabe060",
+      "sourceId": "e2aa5111-2f0c-442e-8335-7c7069649036",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "8e9ddba5-30c1-468a-8f59-a068fe28995a",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "a804698a-c25f-4b27-9dba-0b1115a5f6d6",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "3384070a-96f8-487f-9db7-0431e8651617",
+      "type": "Depends on",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "8397e23b-842e-423d-a7a6-48d90298ce27",
+      "sourceId": "e2aa5111-2f0c-442e-8335-7c7069649036",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
+    },
+    {
+      "id": "a0aecac9-58de-47f9-9d78-5175f2c06b6a",
+      "sourceId": "e2aa5111-2f0c-442e-8335-7c7069649036",
+      "targetId": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "type": "Derives",
+      "note": "",
+      "rev": 10
     }
   ],
   "layout": {
@@ -8247,11 +8702,51 @@
       "5d66a641-9b1b-455f-bb9e-314fbdd4219d": {
         "x": 3626,
         "y": 8904
+      },
+      "41950f13-2c56-47a8-b453-9d7b0896117d": {
+        "x": 26,
+        "y": 3624
+      },
+      "1774ab0d-38f3-4162-928a-81d37778f9db": {
+        "x": 1106,
+        "y": 4284
+      },
+      "829f7fd1-f228-4452-9dad-f43c42422b47": {
+        "x": 1106,
+        "y": 4504
+      },
+      "1927a145-8372-44c5-b94b-7a46a305030d": {
+        "x": 1106,
+        "y": 4724
+      },
+      "75c2e128-927e-4069-b334-e33d39415836": {
+        "x": 1826,
+        "y": 4284
+      },
+      "9285c14d-124b-4022-9efb-c6360b9c4346": {
+        "x": 3626,
+        "y": 9124
+      },
+      "0f685f03-6cf4-4409-a680-fb3a0421346e": {
+        "x": 3626,
+        "y": 9344
+      },
+      "9d583a03-4d23-4955-94bf-ba9756e94f21": {
+        "x": 3626,
+        "y": 9564
+      },
+      "8783ad8c-38d1-4b13-b91b-b0d5ade5e547": {
+        "x": 3626,
+        "y": 9784
+      },
+      "45e26831-ee99-4c41-a43f-ae418538e65a": {
+        "x": 3626,
+        "y": 10004
       }
     }
   },
   "profile": "requirements",
-  "revision": 9,
+  "revision": 10,
   "usedCodes": [
     "SRC-001",
     "SRC-002",
@@ -8464,7 +8959,17 @@
     "AC-061",
     "AC-062",
     "AC-063",
-    "AC-064"
+    "AC-064",
+    "SRC-017",
+    "BES-020",
+    "BES-021",
+    "BES-022",
+    "FK-020",
+    "AC-065",
+    "AC-066",
+    "AC-067",
+    "AC-068",
+    "AC-069"
   ],
   "groups": [],
   "baselines": [
