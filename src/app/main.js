@@ -1,4 +1,5 @@
 import { editActivity, editName } from "../vyer/editor.js";
+import { wheel } from "../vyer/wheel.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -103,6 +104,12 @@ export function mountApp(root) {
     const toolbar = el("nav",{className:"row"},tabs,el("div",{className:"row years"},
       button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
     const canvas = el("section",{className:"canvas"});
+    if (view.mode==="Årshjul") {
+      toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
+        .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
+      if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
+      canvas.append(wheel(plan,view,style,edit,show));
+    }
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),

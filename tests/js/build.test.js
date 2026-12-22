@@ -21,7 +21,7 @@ test("buildBundle produces deterministic byte-identical offline HTML", () => {
   const first = buildBundle({ rootDir: ROOT });
   const second = buildBundle({ rootDir: ROOT });
 
-  assert.equal(first.moduleCount, 7);
+  assert.equal(first.moduleCount, 9);
   assert.equal(sha256(first.html), sha256(second.html));
   assert.equal(readFileSync(first.outAbs, "utf8"), second.html);
 });
@@ -33,7 +33,7 @@ test("built HTML has strict offline CSP and zero external network dependencies",
   assert.match(html, /default-src 'none'/i);
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.doesNotMatch(html, /<link[^>]+href=/i);
-  assert.doesNotMatch(html, /https?:\/\//i);
+  assert.doesNotMatch(html.replaceAll('http://www.w3.org/2000/svg', ''), /https?:\/\//i);
 });
 
 test("bundled inline script executes cleanly in dark mode with local auto-save off", () => {

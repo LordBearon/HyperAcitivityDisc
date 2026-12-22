@@ -1,0 +1,73 @@
+// Annual wheel renderer shared with standalone exports.
+import { layout, plot, svg, months } from "./layout.js";
+
+export function wheel(plan,view,style,edit,show) {
+  const data = layout(plan,view);
+  const {rows,ticks,tracks,today} = data;
+  const lanes = rows || 4;
+  const step = Math.max(24,240/lanes);
+  const outer = 128+step*lanes;
+  const c = outer+72;
+  const chart = plot(c*2,c*2,style);
+  chart.classList.add("wheel");
+  chart.style.minWidth = Math.max(380,c*1.48)+"px";
+  const point = (r,t)=>[c+r*Math.sin(2*Math.PI*t),c-r*Math.cos(2*Math.PI*t)];
+  function arc(r,start,end,color,width) {
+    const mid = (start+end)/2;
+    const curve = " A "+r+" "+r+" 0 0 1 ";
+    return svg("path",{d:"M "+point(r,start)+curve+point(r,mid)+curve+point(r,end),
+      stroke:color,"stroke-width":width,fill:"none"});
+  }
+  function spoke(t,inner,edge,stroke,width=1) {
+    const [x1,y1] = point(inner,t);
+    const [x2,y2] = point(edge,t);
+    chart.append(svg("line",{x1,y1,x2,y2,stroke,"stroke-width":width}));
+  }
+  const radius = row => outer-(row+.5)*step;
+  for (let i=0;i<lanes;i++) {
+    chart.append(arc(radius(i),0,1,style.band,step-3));
+  }
+  for (const t of tracks) {
+    chart.append(arc(radius(t.first)-(t.size-1)*step/2,0,1,style.colors[t.index%style.colors.length],
+      step*t.size-3));
+    chart.lastChild.setAttribute("opacity",.08);
+  }
+  for (const tick of ticks) {
+    const {start,end,month,name} = tick;
+    const color = style.colors[Math.floor((month-1)/3)%style.colors.length];
+    chart.append(arc(outer+9,start+.001,end-.001,color,5));
+    spoke(start,128,outer,style.grid,2);
+    for (let n=1;n<Math.round((end-start)*data.count);n++) {
+      spoke(start+n/data.count,outer-6,outer,style.muted);
+    }
+    const [x,y] = point(outer+38,(start+end)/2);
+    const label = svg("text",{x,y:y+6,"font-weight":600,"font-size":19},name);
+    if (show && ticks.length>1) {
+      label.setAttribute("class","month");
+      label.onclick = ()=>show({month});
+    }
+    chart.append(label);
+  }
+  if (today>=0 && today<1) {
+    spoke(today,118,outer+14,"#ff7b71",2);
+    const [cx,cy] = point(outer+14,today);
+    chart.append(svg("circle",{cx,cy,r:5,fill:"#ff7b71"}));
+  }
+  const period = view.month ? months[view.month-1] : view.quarter ? "Kvartal "+view.quarter : "Helår";
+  chart.append(svg("text",{x:c,y:c-35,fill:style.muted,"letter-spacing":3},period.toUpperCase()),
+    svg("text",{x:c,y:c+18,"font-size":50,"font-weight":700},view.year),
+    svg("text",{x:c,y:c+50,fill:style.muted},data.visible.length+" aktiviteter"));
+  for (const t of tracks) for (const item of t.items) {
+    const r = radius(item.row);
+    const color = style.colors[t.index%style.colors.length];
+    const g = svg("g",{"data-number":item.number});
+    const body = arc(r,item.start,item.end,color,Math.min(38,step-5));
+    const [x,y] = point(r,Math.max(item.start+.012,(item.start+item.end)/2));
+    g.append(svg("title",{},item.a.title+" · "+t.track.name),body,
+      svg("circle",{cx:x,cy:y,r:10,fill:color}),
+      svg("text",{x,y:y+5,fill:"#12161f","font-weight":700,"font-size":14},item.number));
+    if (edit) g.onclick = ()=>edit(item.a);
+    chart.append(g);
+  }
+  return chart;
+}
