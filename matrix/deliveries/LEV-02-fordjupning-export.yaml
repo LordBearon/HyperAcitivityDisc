@@ -16,7 +16,7 @@
   title: Följa en gemensam aktivitet mellan aktörer
   summary: Planeraren granskar en aktivitet med två aktörer och växlar perspektiv. Vid återgång ska en gemensam
     aktivitet fortfarande kunna skiljas från två samtidiga arbeten.
-  status: ready
+  status: in_progress
   delivery: LEV-02
   ui: true
   belongs_to:
@@ -912,7 +912,7 @@
   type: T
   title: Gemensam båge och aktörsfokus
   summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n.
-  status: ready
+  status: done
   delivery: LEV-02
   implements: [US-016, FK-018]
   test_refs: [TF-037, TF-053]
