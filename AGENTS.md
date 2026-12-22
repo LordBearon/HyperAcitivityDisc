@@ -1,6 +1,6 @@
 # AGENTS.md — HyperActivityDisc
 
-Detta repository styrs enligt metodspecifikation v0.6.3 (`docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md`).
+Detta repository styrs enligt metodspecifikation v0.6.4 ([metod](docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md)).
 
 Starta varje ny session med:
 1. `python tools/work.py status` — se aktuellt läge, öppna beslut och körbara uppgifter.
@@ -10,10 +10,14 @@ All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/wo
 
 ## Kompletterande stöd vid kodutveckling (DevToolbox)
 
-Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](references/README.md)) används enbart som tekniskt och visuellt stöd i kodarbetet och **ersätter aldrig** `matrix/`, `tools/work.py` eller metodspecifikation v0.6.3:
+Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](references/README.md)) används enbart som tekniskt och visuellt stöd i kodarbetet och **ersätter aldrig** `matrix/`, `tools/work.py` eller metodspecifikation v0.6.4:
 
 - **Kodstruktur och konsolidering:** [references/code-architecture.md](references/code-architecture.md) — separera rena domänregler (datum, beroenden, validering) från UI, gör klocka/slump explicit för deterministiska tester och undvik duplicerade regler.
 - **Körning och offline-verifiering:** [references/execution-and-verification.md](references/execution-and-verification.md) — felhantering per orsak, samlade kontroller före push samt strikt åtskillnad mellan HTTP-test och faktisk `file://` offline-körning.
 - **UI, tema och interaktion:** [.agents/skills/design-skill/SKILL.md](.agents/skills/design-skill/SKILL.md) (inkl. `references/ux-principles.md`) — för årshjul, Gantt, direktmanipulering, mörkt/ljust tema och färg-/typsnittsbank (`ui: true`).
 - **Oberoende granskning:** [.agents/skills/independent-review/SKILL.md](.agents/skills/independent-review/SKILL.md) — komplement till `python tools/work.py slice <ID> --profile review` för att fånga försvagade tester, scope-glidning och overifierade PASS-påståenden.
 
+
+## Styrning
+
+Kör `python tools/work.py report` för gemensam plan, status och evidens. Läs [migreringsbesluten](docs/migrering-064.md). Följ G0–G5. Ny produktkod kräver komplett plan och aktivt mandat. För granskning av staplade grenar används PR:ens verkliga bas. Kontrollera delade moduler, kombinationsfall och öppna avvikelser. Registrera aldrig godkännande åt produktägaren.

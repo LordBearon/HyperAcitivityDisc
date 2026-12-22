@@ -21,7 +21,7 @@ test("buildBundle produces deterministic byte-identical offline HTML", () => {
   const first = buildBundle({ rootDir: ROOT });
   const second = buildBundle({ rootDir: ROOT });
 
-  assert.equal(first.moduleCount, 5);
+  assert.equal(first.moduleCount, 7);
   assert.equal(sha256(first.html), sha256(second.html));
   assert.equal(readFileSync(first.outAbs, "utf8"), second.html);
 });
@@ -73,4 +73,10 @@ test("src/plan runs as a pure domain module without browser globals", () => {
   assert.deepEqual(plan.tracks, []);
   assert.deepEqual(plan.activities, []);
   assert.deepEqual(plan.dependencies, []);
+});
+
+import { validatePlanDocument, createEmptyPlan } from "../../src/plan/schema.js";
+test("bootstrap and application start with the same valid plan", () => {
+  assert.deepEqual(createEmptyPlanShell(), createEmptyPlan());
+  assert.equal(validatePlanDocument(createEmptyPlanShell()).ok, true);
 });

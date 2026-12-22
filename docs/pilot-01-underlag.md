@@ -3,11 +3,11 @@
 Detta dokument bevarar källreferat (`SRC`), mätbara mål (`MAL`), mellanliggande användarkrav (`AKR`),
 detaljerade utdrag för förkortade matrisnoder samt öppna förankringspunkter från den tidigare
 HTM-matrisen (`docs/pilot-01/project.json`, revision 11). Den normativa krav- och leveransmodellen
-ligger nu i `matrix/*.yaml` enligt `docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md`.
+ligger nu i `matrix/*.yaml` enligt [metod v0.6.4](AI-driven_krav-_och_leveransstyrning_v0.6.4.md).
 
 ## Förankrade beslut efter migrering (tidigare öppna i STATUS.md)
 
-Samtliga punkter från tidigare `STATUS.md` har nu beslutats av produktägaren och registrerats i `matrix/03-arkitektur.yaml`:
+Följande historiska beslut finns i [arkitekturmatrisen](../matrix/03-arkitektur.yaml). Se aktuella beroenden där innan arbete påbörjas.
 
 - **V22 · `IFK-002` (`BES-023`):** Godkänd — fullständig förhandsvalidering före byte + uttrycklig bekräftelse vid osparade ändringar.
 - **V23 · `IFK-003` (`BES-024`):** Godkänd — 100 % offline-drift inkl. SVG- och PowerPoint-export utan externa anrop.

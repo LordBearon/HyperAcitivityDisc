@@ -1,5 +1,4 @@
-# Leveransskiva LEV-00: Grundplatta (bootstrap: true)
-
+# Grundplatta. Produktlogik återförd till LEV-01.
 - id: LEV-00
   type: LEV
   title: Bootstrap · Grundplatta och verifieringsmiljö
@@ -12,7 +11,8 @@
   type: T
   title: Grundstruktur, offline-HTML-bygge och testramverk
   summary: Sätt upp package.json, modulstruktur under src/ (plan, vyer, lagring, export), deterministiskt byggskript
-    till en fristående offline-HTML-fil (dist/hyperactivitydisc.html), linter och Node-testkörning utan externa nätanrop.
+    till en fristående offline-HTML-fil (dist/hyperactivitydisc.html), linter och Node-testkörning utan externa
+    nätanrop.
   status: done
   delivery: LEV-00
   implements:
@@ -29,74 +29,17 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   verify_cmd: npm run build && npm test
-- id: T-002
-  type: T
-  title: Planens datakontrakt, JSON-schema v1 och referensfixture (DEP-001)
-  summary: Fastställ versionsmärkt JSON-kontrakt (schemaVersion 1) för spår, aktiviteter, aktörer, prioritet, beroenden,
-    delaktiviteter och tema/typsnitt, samt validerare och referensfixture som verifierar och möjliggör stängning av
-    DEP-001.
-  status: done
-  delivery: LEV-00
-  implements:
-  - ARK-002
-  depends_on:
-  - target: T-001
-    hardness: hard
-  write_scope:
-  - src/plan/**
-  - tests/js/plan/**
-  - docs/plan-schema-v1.md
-  read_refs:
-  - references/code-architecture.md
-  - matrix/03-arkitektur.yaml
-  verify_cmd: npm test
-- id: T-003
-  type: T
-  title: Rena kalenderdagsregler och testbar klocka
-  summary: Implementera rena funktioner för inkluderande kalenderdatum utan klockslag, periodskärning, beroendevarning
-    enligt BES-021 och explicit klockinjektion med enhetstester (inkl. skottdagen 2028-02-29 och årsskifte för TF-070).
-  status: done
-  delivery: LEV-00
-  implements:
-  - ARK-003
-  - TK-003
-  depends_on:
-  - target: T-001
-    hardness: hard
-  write_scope:
-  - src/plan/dates.js
-  - tests/js/plan/dates.test.js
-  read_refs:
-  - references/code-architecture.md
-  verify_cmd: npm test
+  kind: scaffold
 - id: EV-001
   type: EV
-  title: Verifiering av T-001 (PR #5, 48ad99c)
-  summary: npm run build && npm test PASS (5 moduler, deterministisk dist/hyperactivitydisc.html, lint 8 filer, 4/4
-    JS-tester), work.py check-scope T-001 OK, 17/17 Python-tester OK. Direkt file://-öppning i webbläsare kvarstår
-    som NOT RUN.
+  title: Verifiering av T-001 (PR
+  summary: npm run build && npm test PASS (5 moduler, deterministisk dist/hyperactivitydisc.html, lint 8 filer,
+    4/4 JS-tester), work.py check-scope T-001 OK, 17/17 Python-tester OK. Direkt file://-öppning i webbläsare
+    kvarstår som NOT RUN.
   status: verified
   delivery: LEV-00
   evidences:
   - T-001
-- id: EV-002
-  type: EV
-  title: Verifiering av T-002 (PR #6, 68367b5)
-  summary: npm run build && npm test PASS på sammanslagen kandidat (lint, 23/23 JS-tester inkl. schema-roundtrip,
-    referensfixture, negativa importfall och skottdag), work.py validate OK (191 noder), work.py check-scope T-002 OK,
-    17/17 Python-tester OK, CI verify grön. DEP-001 verifierad mot JSON-kontraktet och referensfixturen; jämförelse av
-    exemplet i hjul, Gantt och tabell görs när respektive vy byggs.
-  status: verified
-  delivery: LEV-00
-  evidences:
-  - T-002
-- id: EV-003
-  type: EV
-  title: Verifiering av T-003 (PR #7, 1ad67bf)
-  summary: npm run build && npm test PASS på sammanslagen kandidat (kalenderdagsregler, periodskärning, injicerad klocka,
-    BES-021- och BES-026-varningar, skottdag 2028-02-29), CI verify grön. check-scope T-003 flaggade endast
-    .github/workflows/verify.yml, identisk med main och utan nettoförändring vid merge.
-  status: verified
-  delivery: LEV-00
-  evidences:
-  - T-003
+  revision: 48ad99c
+  result: pass
+  review_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/5

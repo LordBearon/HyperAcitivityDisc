@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.3).
+"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.4).
 
-Supports all 9 core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md §4:
-  status, contract, context, plan, next, slice, impact, check-scope, validate
+Supports the core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md §4:
+  status, contract, context, plan, next, slice, impact, check-scope, validate, report, measure
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from typing import Any
 import yaml
 
 # ---------------------------------------------------------------------------
-# Normative relation schema & status state machine (v0.6.3 §3.3, §3.4, §3.5)
+# Normative relation schema & status state machine (v0.6.4 §3.3, §3.4, §3.5)
 # ---------------------------------------------------------------------------
 
 VALID_NODE_TYPES = {
@@ -42,11 +42,14 @@ RELATION_SCHEMA: dict[str, tuple[set[str], set[str]]] = {
     "evidences": ({"EV"}, {"TF", "T"}),
     "accepts": ({"ACC"}, {"LEV", "EP", "US"}),
     "amends": ({"CR"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "BES", "TF"}),
+    "resolves": ({"T"}, {"AVV"}),
+    "retests": ({"EV"}, {"AVV"}),
+    "test_refs": ({"T"}, {"TF"}),
     "blocks": ({"AVV"}, {"T", "TF", "US", "EP"}),
 }
 
 ALLOWED_STATUSES: dict[str, set[str]] = {
-    "LEV": {"draft", "active", "done"},
+    "LEV": {"draft", "ready", "active", "in_review", "awaiting_acceptance", "accepted", "blocked", "done"},
     "BEH": {"draft", "approved", "rejected"},
     "FK": {"draft", "approved", "rejected"},
     "IFK": {"draft", "approved", "rejected"},
@@ -56,7 +59,7 @@ ALLOWED_STATUSES: dict[str, set[str]] = {
     "EP": {"draft", "ready", "in_progress", "done", "rejected"},
     "US": {"draft", "ready", "in_progress", "done", "rejected"},
     "TF": {"draft", "ready", "in_progress", "done", "rejected"},
-    "T": {"draft", "ready", "in_progress", "done", "blocked", "rejected"},
+    "T": {"draft", "ready", "implemented", "in_review", "in_progress", "done", "blocked", "rejected"},
     "DEP": {"open", "verified", "rejected"},
     "RISK": {"open", "mitigated", "accepted", "closed"},
     "AVV": {"open", "closed"},
@@ -73,7 +76,7 @@ OPEN_AVV_STATUSES = {"open"}
 CONTRACT_START = "<!-- AGENT-CONTRACT:START -->"
 CONTRACT_END = "<!-- AGENT-CONTRACT:END -->"
 
-BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.3 §2.1)
+BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.4 §2.1)
 
 Varje arkitekturförslag (`ARK`, `TK`, `RISK`, `BES`) måste uttryckligen besvara dessa 6 punkter (och ge 2–3 alternativ i klartext för väsentliga vägval):
 
@@ -128,7 +131,7 @@ class MatrixGraph:
         return dict(self.config.get("token_budgets", {}))
 
     def method_doc_path(self) -> Path:
-        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md")
+        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md")
         return self.root / rel
 
 
@@ -365,12 +368,18 @@ def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
                                 if bnode and bnode.get("type") == "BES" and not is_done(bnode) and not is_rejected(bnode):
                                     blockers.add(fk_bes.source)
 
+    _collect_node_hard_deps_and_avv(nid)
+    if ntype == "T":
+        for fid in linked(graph,nid,'test_refs'):
+            blockers.update(active_blockers(graph,fid))
+        if node['status'] != 'done':
+            blockers.difference_update(linked(graph,nid,'resolves'))
     blockers.discard(nid)
     return sorted(blockers)
 
 
 def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
-    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.3 §4.3."""
+    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.4 §4.3."""
     node = graph.nodes[tid]
     reasons: list[str] = []
 
@@ -441,6 +450,11 @@ def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
 def runnable_tasks(graph: MatrixGraph) -> list[tuple[str, str, list[str]]]:
     """Return sorted list of (T-ID, tier, reasons) for ready, unclaimed tasks in active deliveries with no blockers."""
     act_levs = active_deliveries(graph)
+    if graph.nodes:
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            if cmd_validate(graph, None):
+                return []
     claimed_branches = active_task_branches(graph.root)
     results: list[tuple[str, str, list[str]]] = []
     for nid in sorted(graph.nodes):
@@ -533,6 +547,7 @@ def cmd_status(graph: MatrixGraph, _args: argparse.Namespace) -> int:
         "",
         "## Leveranser (LEV)",
     ]
+    lines.append("Baslinje: " + graph.config.get("baseline","pending") + " · se work.py report")
     levs = sorted(
         (n for n in graph.nodes.values() if n.get("type") == "LEV"),
         key=lambda x: (x.get("order", 999), x["id"]),
@@ -957,7 +972,7 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
         }
         if scoped:
             direct_tfs_set = scoped
-    direct_tfs = sorted(direct_tfs_set)
+    direct_tfs = sorted(direct_tfs_set | linked(graph,nid,"test_refs"))
 
     # Indirectly relevant non-rejected TKs discovered via:
     # 1) delivery-scoped TF intersection (TF --verifies--> TK)
@@ -1019,6 +1034,12 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
     })
 
     inh_blockers = inherited_blockers(graph, nid)
+    if node.get("type") == "T":
+        consumers = module_users(graph,nid)
+        if consumers:
+            b2.append("Delade moduler · kontrollera även " + ", ".join(consumers))
+        if inh_blockers:
+            b2.append("P0 · blockerare: " + ", ".join(inh_blockers))
     related_risks_set = {
         e.target for src in [nid, *effective_targets, *direct_tfs]
         for e in graph.out_edges.get(src, [])
@@ -1161,6 +1182,10 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
         print(f"FEL: Okänt ID '{start_id}'.", file=sys.stderr)
         return 1
 
+    if graph.nodes[start_id]["type"] == "T":
+        print("Kontrollera även:", ", ".join(module_users(graph,start_id)) or "–")
+    for tid in sorted(incoming(graph,start_id,"test_refs")):
+        print("Testreferens",tid,"blockerare",", ".join(inherited_blockers(graph,tid)) or "–")
     # Downstream traversal (core BFS):
     # - incoming edges where child points UP to parent: derives, satisfies, implements, verifies, validates,
     #   evidences, accepts, depends_on, belongs_to, mitigates
@@ -1184,6 +1209,12 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
             if e.relation in forward_impact_relations and e.target in graph.nodes and e.target not in visited:
                 visited[e.target] = dist + 1
                 queue.append(e.target)
+
+    if graph.nodes[start_id]['type']=='TF':
+        for tid in incoming(graph,start_id,'test_refs'):
+            visited.setdefault(tid,1)
+            for ev in incoming(graph,tid,'evidences'):
+                visited.setdefault(ev,2)
 
     # Non-transitive 1-hop RISK.affects pointing to start_id (avoids bouncing through RISK to unrelated subgraphs)
     for e in graph.in_edges.get(start_id, []):
@@ -1358,6 +1389,182 @@ def cmd_check_scope(graph: MatrixGraph, args: argparse.Namespace) -> int:
         return 1
 
     print(f"OK: {tid} klarade check-scope ({len(changed_files)} ändrade filer inom write_scope, inga spikes/-importer).")
+    return 0
+
+
+def linked(g, obj, rel):
+    return {e.target for e in g.out_edges.get(obj, []) if e.relation == rel}
+
+
+def incoming(g, obj, rel):
+    return {e.source for e in g.in_edges.get(obj, []) if e.relation == rel
+            and not is_rejected(g.nodes.get(e.source))}
+
+
+def portfolio(g, kind, delivery=None):
+    return sorted(k for k, n in g.nodes.items() if n['type'] == kind and
+                  not is_rejected(n) and (delivery is None or n.get('delivery') == delivery))
+
+
+def baseline_gaps(g):
+    gaps = []
+    for kind in ('BEH', 'FK', 'IFK', 'ARK', 'TK', 'EP', 'RISK', 'TF', 'US', 'T'):
+        if not portfolio(g, kind):
+            gaps.append('saknar ' + kind)
+    for uid in portfolio(g, 'US'):
+        us = g.nodes[uid]
+        lid = us.get('delivery')
+        tasks = incoming(g, uid, 'implements') & set(portfolio(g, 'T', lid))
+        cases = incoming(g, uid, 'validates') & set(portfolio(g, 'TF', lid))
+        refs = {f for t in tasks for f in linked(g, t, 'test_refs')}
+        if not (lid and us.get('ac') and us.get('belongs_to') and tasks and cases & refs):
+            gaps.append(uid + ' saknar komplett EP/AC/T/TF-kedja')
+    for tid in portfolio(g, 'T'):
+        task = g.nodes[tid]
+        if not all(task.get(x) for x in ('implements','write_scope','read_refs','verify_cmd')):
+            gaps.append(tid + ' saknar genomförandeplan')
+        if not is_bootstrap_delivery(g.nodes.get(task.get('delivery'))) and not linked(g, tid, 'test_refs'):
+            gaps.append(tid + ' saknar testfall')
+    return gaps
+
+
+def gates(g):
+    errors = []
+    active = active_deliveries(g)
+    if len(active) > 1:
+        errors.append('G1: flera aktiva byggmandat')
+    products = [k for k in portfolio(g,'LEV') if not is_bootstrap_delivery(g.nodes[k])]
+    if any(g.nodes[k]['status'] != 'draft' for k in products) or g.config.get('baseline') == 'approved':
+        errors.extend('G0: ' + x for x in baseline_gaps(g))
+    for k in portfolio(g,'LEV'):
+        lev = g.nodes[k]
+        phase = lev['status']
+        tasks, stories, cases = [portfolio(g, t, k) for t in ('T','US','TF')]
+        boot = is_bootstrap_delivery(lev)
+        if boot and (k != 'LEV-00' or stories or any(g.nodes[t].get('kind') != 'scaffold' for t in tasks)):
+            errors.append(k + ' G0: otillåtet bootstrap-undantag')
+        if not boot and phase == 'active' and (g.config.get('baseline') != 'approved' or not g.config.get('baseline_ref')):
+            errors.append(k + ' G1: aktiv leverans saknar godkänd baslinje')
+        if phase != 'draft' and (not tasks or (not boot and not (stories and cases))):
+            errors.append(k + ' G1: ofullständig leverans')
+        if phase in ('awaiting_acceptance','accepted','done'):
+            pending = [i for i in tasks+stories+cases if not is_done(g.nodes[i]) or inherited_blockers(g,i)]
+            if pending:
+                errors.append(k + ' G4: kvarstår ' + ', '.join(pending))
+        if not boot and phase in ('accepted','done'):
+            if not any(g.nodes[i]['status']=='approved' and g.nodes[i].get('decision_ref')
+                       for i in incoming(g,k,'accepts')):
+                errors.append(k + ' G4: saknar produktägarens ACC med beslutsreferens')
+            if phase == 'done' and not lev.get('release_ref'):
+                errors.append(k + ' G5: saknar release_ref')
+    for tid in portfolio(g,'T'):
+        t = g.nodes[tid]
+        if not is_bootstrap_delivery(g.nodes.get(t.get('delivery'))):
+            if t['status'] in ('ready','in_progress') and t.get('delivery') in active:
+                if g.config.get('baseline') != 'approved' or not g.config.get('baseline_ref'):
+                    errors.append(tid+' G1: baslinjen väntar på beslut')
+            for f in linked(g,tid,'test_refs'):
+                if is_rejected(g.nodes.get(f)) or g.nodes.get(f,{}).get('delivery') != t.get('delivery'):
+                    errors.append(tid+' G1: fel testomfattning '+f)
+    for oid in portfolio(g,'T') + portfolio(g,'TF') + portfolio(g,'US'):
+        n = g.nodes[oid]
+        if n['type'] in ('US','TF','T') and g.nodes.get(n.get('delivery'),{}).get('type') != 'LEV':
+            errors.append(oid + ' G0: saknar giltig leverans')
+        if n['status'] != 'done':
+            continue
+        if inherited_blockers(g,oid):
+            errors.append(oid+' G2: blockerad')
+        if n['type']=='T':
+            for fid in linked(g,oid,'test_refs'):
+                if not any(g.nodes[e].get('result')=='pass' and g.nodes[e].get('status')=='verified'
+                           and g.nodes[e].get('revision') and g.nodes[e].get('review_ref')
+                           and g.nodes[e].get('delivery') == n.get('delivery')
+                           for e in incoming(g,fid,'evidences')):
+                    errors.append(oid+' G2: saknar verifierat utfall för '+fid)
+        if n['type']=='US':
+            tasks = incoming(g,oid,'implements') & set(portfolio(g,'T'))
+            cases = incoming(g,oid,'validates')
+            if not tasks or not cases or not all(is_done(g.nodes[i]) for i in tasks|cases):
+                errors.append(oid+' G3: saknar avslutade Tasks eller prov')
+        else:
+            evidence = [g.nodes[e] for e in incoming(g,oid,'evidences')]
+            if not any(e['status']=='verified' and e.get('revision') and e.get('result')=='pass'
+                       and e.get('review_ref') and e.get('delivery')==n.get('delivery') for e in evidence):
+                errors.append(oid+' G2: saknar godkänd EV med revision och granskning')
+    for eid in portfolio(g,'EV'):
+        ev = g.nodes[eid]
+        if ev['status']=='verified' and not (linked(g,eid,'evidences') and ev.get('revision')
+                                              and ev.get('result') in ('partial','pass','fail')):
+            errors.append(eid+' G2: ofullständig evidens')
+    for aid in portfolio(g,'AVV'):
+        if g.nodes[aid]['status']=='closed':
+            fixes = incoming(g,aid,'resolves')
+            if not any(g.nodes[e]['status']=='verified' and g.nodes[e].get('revision')
+                       and g.nodes[e].get('result') in ('partial','pass')
+                       and linked(g,e,'evidences') & fixes
+                       and (linked(g,aid,'blocks') & set(portfolio(g,'TF'))) <= linked(g,e,'evidences')
+                       for e in incoming(g,aid,'retests')):
+                errors.append(aid+' G2: saknar rättning och länkat omprov')
+    return errors
+
+
+def module_users(g, tid):
+    """Expand imports in reverse, never import or execute the application."""
+    files = sorted((g.root/'src').rglob('*.js'))
+    targets = {p.resolve() for p in files if any(glob_matches(p.relative_to(g.root).as_posix(), x)
+               for x in g.nodes[tid].get('write_scope',[]))}
+    consumers = defaultdict(set)
+    for path in files:
+        for name in re.findall(r"""(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+\.js)['"]""",path.read_text()):
+            consumers[(path.parent/name).resolve()].add(path.resolve())
+    seen = set(targets)
+    queue = list(targets)
+    while queue:
+        for user in consumers[queue.pop()]-seen:
+            seen.add(user)
+            queue.append(user)
+    return sorted(str(p.relative_to(g.root.resolve())) for p in seen-targets)
+
+
+def cmd_report(g, args):
+    print('# Leveransöversikt\n')
+    print('Baslinje:',g.config.get('baseline','pending'),'·',len(g.nodes),'objekt\n')
+    for lid in sorted(portfolio(g,'LEV'), key=lambda k:g.nodes[k]['order']):
+        print('##',lid,g.nodes[lid]['status'],'\n')
+        for kind in ('US','T','TF'):
+            ids = portfolio(g,kind,lid)
+            print('-',kind, sum(is_done(g.nodes[i]) for i in ids),'av',len(ids),'klara')
+        print('\n| Epic | Story | Task | Status | Testfall | EV (status/utfall) | Blockerare |')
+        print('|---|---|---|---|---|---|---|')
+        for tid in portfolio(g,'T',lid):
+            us = linked(g,tid,'implements') & set(portfolio(g,'US'))
+            epics = {e for u in us for e in linked(g,u,'belongs_to')}
+            evs = incoming(g,tid,'evidences')
+            for case in linked(g,tid,'test_refs'):
+                evs.update(incoming(g,case,'evidences'))
+            proof = [f"{e} ({g.nodes[e]['status']}/{g.nodes[e].get('result','–')})" for e in sorted(evs)]
+            print('| '+' | '.join(', '.join(sorted(ids)) or '–' for ids in
+                  (epics,us,[tid],[g.nodes[tid]['status']],linked(g,tid,'test_refs'),proof,inherited_blockers(g,tid)))+' |')
+        print()
+    return 0
+
+
+def cmd_measure(g, args):
+    import io, contextlib
+    try:
+        import tiktoken
+        enc = tiktoken.get_encoding(args.encoding)
+    except ImportError:
+        print('Installera tiktoken för exakta tokenantal. Ingen uppskattning registrerad.')
+        return 1
+    for profile in ('lean','deep','review'):
+        stream = io.StringIO()
+        with contextlib.redirect_stdout(stream):
+            code = cmd_slice(g,argparse.Namespace(id=args.id,profile=profile,base=args.base))
+        if code:
+            return code
+        s = stream.getvalue()
+        print(args.id,profile,len(s.encode()),'byte',len(enc.encode_ordinary(s)),args.encoding,'tokens')
     return 0
 
 
@@ -1620,6 +1827,8 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
                     f"{rsk_id} (RISK, {rsk.get('severity')}): saknar kopplat testfall (TF) via verifies/mitigates."
                 )
 
+    if not errors:
+        errors.extend(gates(graph))
     if warnings:
         print("VARNINGAR:")
         for w in warnings:
@@ -1642,7 +1851,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="work.py",
-        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.3).",
+        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.4).",
     )
     parser.add_argument(
         "--root",
@@ -1652,6 +1861,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    sub.add_parser("report", help="Generera samlad läsvy i Markdown")
+    measure = sub.add_parser("measure", help="Mät faktiska kontexttokens med tiktoken")
+    measure.add_argument("id")
+    measure.add_argument("--encoding",default="o200k_base")
+    measure.add_argument("--base",default="origin/main")
     sub.add_parser("status", help="Kompakt Markdown-översikt (~300–500 tokens).")
     sub.add_parser("contract", help="Extrahera agentkontraktet (§7) ur metodspecifikationen.")
 
@@ -1693,6 +1907,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     handlers = {
+        "report": cmd_report, "measure": cmd_measure,
         "status": cmd_status,
         "contract": cmd_contract,
         "context": cmd_context,
