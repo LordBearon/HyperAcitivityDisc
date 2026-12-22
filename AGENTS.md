@@ -7,3 +7,13 @@ Starta varje ny session med:
 2. `python tools/work.py slice <ID> --profile <lean|deep|review>` (inkluderar agentkontraktet §7 i Block 1) — kör `python tools/work.py contract` endast om sessionen inte använder `slice`.
 
 All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/work.py`.
+
+## Kompletterande stöd vid kodutveckling (DevToolbox)
+
+Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](references/README.md)) används enbart som tekniskt och visuellt stöd i kodarbetet och **ersätter aldrig** `matrix/`, `tools/work.py` eller metodspecifikation v0.6.3:
+
+- **Kodstruktur och konsolidering:** [references/code-architecture.md](references/code-architecture.md) — separera rena domänregler (datum, beroenden, validering) från UI, gör klocka/slump explicit för deterministiska tester och undvik duplicerade regler.
+- **Körning och offline-verifiering:** [references/execution-and-verification.md](references/execution-and-verification.md) — felhantering per orsak, samlade kontroller före push samt strikt åtskillnad mellan HTTP-test och faktisk `file://` offline-körning.
+- **UI, tema och interaktion:** [.agents/skills/design-skill/SKILL.md](.agents/skills/design-skill/SKILL.md) (inkl. `references/ux-principles.md`) — för årshjul, Gantt, direktmanipulering, mörkt/ljust tema och färg-/typsnittsbank (`ui: true`).
+- **Oberoende granskning:** [.agents/skills/independent-review/SKILL.md](.agents/skills/independent-review/SKILL.md) — komplement till `python tools/work.py slice <ID> --profile review` för att fånga försvagade tester, scope-glidning och overifierade PASS-påståenden.
+

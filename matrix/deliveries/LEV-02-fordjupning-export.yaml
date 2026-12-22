@@ -552,7 +552,7 @@
 - id: TF-053
   type: TF
   title: Lokal användning vid utökning
-  summary: LEV-005 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
+  summary: LEV-02 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
     utan nät, kontrollera även anrop med nät. Samma data och exportinnehåll. Inga externa planöverföringar och ingen
     förlorad lokal funktion.
   status: draft
@@ -807,7 +807,7 @@
   type: TF
   title: 'Verksamhetsvalidering: Rätt period och datum'
   summary: Låt en planerare visa dagens läge i varje tillgänglig period, även utanför urvalet. Jämför med kalenderfacit.
-    Komplettera med två år och korta Ganttperioder i LEV-005. Bedöm enligt MAL-001 och dess mätmetod.
+    Komplettera med två år och korta Ganttperioder i LEV-02. Bedöm enligt MAL-001 och dess mätmetod.
   status: draft
   delivery: LEV-02
   level: VAL
@@ -832,8 +832,8 @@
 - id: TF-VAL-003
   type: TF
   title: 'Verksamhetsvalidering: Rätt tolkning av samband'
-  summary: Pröva riktningen mellan två arbeten i LEV-004. Bedöm hela målet först när även en del kan skiljas från
-    ett beroende i LEV-005. Bedöm enligt MAL-003 och dess mätmetod.
+  summary: Pröva riktningen mellan två arbeten i LEV-01. Bedöm hela målet först när även en del kan skiljas från
+    ett beroende i LEV-02. Bedöm enligt MAL-003 och dess mätmetod.
   status: draft
   delivery: LEV-02
   level: VAL
@@ -846,7 +846,7 @@
   type: TF
   title: 'Verksamhetsvalidering: Återuppta utan ofrivillig lagring'
   summary: Låt planeraren återuppta via fil utan lokal aktivering. Utöka med frivillig kopia, återöppning och radering
-    i LEV-005. Jämför plan och beständiga poster. Bedöm enligt MAL-004 och dess mätmetod.
+    i LEV-02. Jämför plan och beständiga poster. Bedöm enligt MAL-004 och dess mätmetod.
   status: draft
   delivery: LEV-02
   level: VAL
@@ -871,7 +871,7 @@
 - id: TF-VAL-006
   type: TF
   title: 'Verksamhetsvalidering: Användbara mötesunderlag'
-  summary: Ge mottagaren enbart hjul-SVG först. Komplettera med övriga fem uttag i LEV-005. Stäm av samtliga mot
+  summary: Ge mottagaren enbart hjul-SVG först. Komplettera med övriga fem uttag i LEV-02. Stäm av samtliga mot
     källplanen före helhetsbedömning. Bedöm enligt MAL-006 och dess mätmetod.
   status: draft
   delivery: LEV-02
