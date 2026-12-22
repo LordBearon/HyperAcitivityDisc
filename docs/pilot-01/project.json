@@ -3,7 +3,7 @@
   "id": "b066a4e4-5516-4bee-849a-64403322f4de",
   "name": "HyperActivityDisc",
   "version": 1,
-  "updatedAt": "2026-12-22T16:17:43.326Z",
+  "updatedAt": "2026-12-22T16:28:47.155Z",
   "stages": [
     {
       "id": "source",
@@ -44,6 +44,26 @@
       "prefix": "BR",
       "label": "Regler",
       "id": "br"
+    },
+    {
+      "prefix": "EP",
+      "label": "Epics",
+      "id": "ep"
+    },
+    {
+      "prefix": "US",
+      "label": "Stories",
+      "id": "us"
+    },
+    {
+      "prefix": "AC",
+      "label": "Acceptanskriterier",
+      "id": "ac"
+    },
+    {
+      "prefix": "LEV",
+      "label": "Leveranser",
+      "id": "lev"
     }
   ],
   "nodes": [
@@ -1169,6 +1189,720 @@
       "owner": "Produktägare",
       "reference": "Härlett krav · för granskning",
       "rev": 7
+    },
+    {
+      "id": "0afe223a-cd4e-4196-b11d-7f1219ff7cd5",
+      "kind": "EP",
+      "stageId": "ep",
+      "code": "EP-004",
+      "title": "Förvalta en egen plan",
+      "description": "Planeraren kan skapa, strukturera och återuppta samma plan.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 400
+    },
+    {
+      "id": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "kind": "EP",
+      "stageId": "ep",
+      "code": "EP-005",
+      "title": "Förstå och prioritera",
+      "description": "Gruppen kan jämföra tid, aktörer och samband och registrera sitt val.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 500
+    },
+    {
+      "id": "6adfc35e-79da-4958-bf3e-64488ecf92ec",
+      "kind": "EP",
+      "stageId": "ep",
+      "code": "EP-006",
+      "title": "Kommunicera utanför verktyget",
+      "description": "Mottagaren kan läsa underlaget och redigera PowerPoint-tabellen.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 600
+    },
+    {
+      "id": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "kind": "LEV",
+      "stageId": "lev",
+      "code": "LEV-004",
+      "title": "Egen plan och gemensam genomgång",
+      "description": "Ett användbart första flöde enligt V15. Innehållet per krav framgår av kriterierna i denna del.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 400
+    },
+    {
+      "id": "cd62f401-1549-4666-a655-509eab9466ef",
+      "kind": "LEV",
+      "stageId": "lev",
+      "code": "LEV-005",
+      "title": "Fördjupning och fler presentationsformat",
+      "description": "Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 500
+    },
+    {
+      "id": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-053",
+      "title": "Lokal användning vid utökning",
+      "description": "Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även tidigare lokala flöden efter utökning.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 5300
+    },
+    {
+      "id": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-050",
+      "title": "Arbeta lokalt utan nät",
+      "description": "Förslag enligt IFK-003. Upprepa varje tillämpligt flöde i aktuell del utan nätanslutning. Samma planinnehåll och exporter ska kunna tas fram. Ingen planinformation överförs till externa tjänster.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 5000
+    },
+    {
+      "id": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-010",
+      "title": "Bygga en redigerbar plan",
+      "description": "Planeraren öppnar filen, namnger spår och placerar aktiviteter i dem. Om en ändring avbryts kan arbetet fortsätta från senast bekräftade uppgifter.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 100
+    },
+    {
+      "id": "41c3389b-958d-45e3-8239-c0b75aa14f4b",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-024",
+      "title": "Starta med tom plan",
+      "description": "Öppna en enda fil i webbläsaren utan installation. Skapa två fritt namngivna spår och två samtidiga aktiviteter i samma spår. Båda kan väljas var för sig.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 2400
+    },
+    {
+      "id": "88a1ddfd-1cad-4175-9ebf-61a5fe4bb6c5",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-025",
+      "title": "Ändra en aktivitet",
+      "description": "Ange flera aktörer utan rolltvång. Ändra datum och aktör på A, avbryt och kontrollera att A och B är oförändrade. Bekräfta sedan ändringen. Endast A ändras.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 2500
+    },
+    {
+      "id": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-011",
+      "title": "Förklara en tät månad i årshjulet",
+      "description": "Planeraren går från helår till kvartal och fördjupar en månad. När etiketter trängs följer läsaren hänvisningarna eller öppnar månadens detaljer och återgår till samma urval.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 200
+    },
+    {
+      "id": "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-026",
+      "title": "År och kvartal",
+      "description": "Växla mellan helår och varje kvartal. 30 mars–2 april visas med rätt utsnitt i Q1 och Q2 och en gång i året. Med idag 7 maj syns markeringen i Q2. I Q1 framgår datumet utan felplacerad markering.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 2600
+    },
+    {
+      "id": "9f5044b9-0fdb-4092-9591-0a011bf1f157",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-027",
+      "title": "Skilja samtidiga bågar",
+      "description": "A 1–10 maj och B 5–15 maj visar parallella bågar 5–10 maj i samma aktörsspår utan extra spår. Den 7 maj kan båda identifieras med rätt namn, datum, spår, gemensam aktör X och var sin ytterligare aktör. Två omkastade aktörer ger två fel.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 2700
+    },
+    {
+      "id": "6fbd54e6-f488-46e0-80e5-f7d82bf2aebd",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-028",
+      "title": "Läsa utan klick",
+      "description": "Med 50 aktiviteter på först 5 och sedan 10 spår kan alla identifieras utan klick. När namnet inte ryms leder ett unikt nummer till rätt fullständigt namn i listan.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 2800
+    },
+    {
+      "id": "57b6b234-19e2-4a10-ab21-8685e5a81011",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-029",
+      "title": "Fördjupa och återgå",
+      "description": "Fokusera en tät maj via varje erbjuden väg, månadsklick eller zoom. För båda provstorlekarna går varje särad aktivitet att följa till rätt ursprungsbåge. Stäng fördjupningen. År, urval, datum och aktörer är oförändrade.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 2900
+    },
+    {
+      "id": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-012",
+      "title": "Kontrollera planen längs en tidsaxel",
+      "description": "Gruppen följer en aktivitet från hjulet till Gantt. Vid byte till en period utan träff kan den återgå till föregående period och hitta samma aktivitet.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 300
+    },
+    {
+      "id": "6f576683-5198-456d-9036-a2697cca971f",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-030",
+      "title": "Byta tidsskala",
+      "description": "Välj år, kvartal och månad. 30 mars–2 april har rätt synligt utsnitt och oförändrade grunddatum. Markera dagens position endast i en period som innehåller den. Vid tom period går det att återgå utan dataförlust.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3000
+    },
+    {
+      "id": "10e6a8fe-aaa3-4505-b84d-6be569994b28",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-031",
+      "title": "Läsa samtidighet i Gantt",
+      "description": "För A 1–10 maj och B 5–15 maj i samma spår med gemensam aktör X och var sin ytterligare aktör ska namn, tidsintervall, spår och aktörer gå att särskilja även i Gantt. Ett byte mellan vyerna får inte byta aktörerna eller skapa extra aktiviteter.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3100
+    },
+    {
+      "id": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-013",
+      "title": "Avgöra vad som behöver ske först",
+      "description": "Gruppen jämför två samtidiga aktiviteter, granskar en angiven förutsättning och registrerar sitt val. Gruppen kan behålla datumen även när ordningen behöver diskuteras.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 400
+    },
+    {
+      "id": "c9ec06e4-7977-4812-b8e0-e2ae22e39452",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-032",
+      "title": "Följa ett beroende",
+      "description": "Ange att A ska föregå B. Välj först A, sedan B. Rätt efterföljare respektive föregångare och riktning visas. Vid överlapp eller helt omvänd ordning syns en datumavvikelse även med olika aktörer. Korrekt åtskilda datum ger ingen avvikelse.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3200
+    },
+    {
+      "id": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-033",
+      "title": "Sätta och ompröva prioritet",
+      "description": "A 1–10 maj och B 5–15 maj delar aktör X och har var sin ytterligare aktör. A ska föregå B. Bekräfta att X visas på båda, att övriga aktörer hör till rätt aktivitet och att överlappet är 5–10 maj. När gruppen anger var sin prioritet syns rätt värde på rätt aktivitet. Prova Hög, Normal, Låg och återgång till Ej angiven. Normal förblir skilt från Ej angiven. Avbryt en ändring utan att förlora tidigare val. Inga datum flyttas och sparande tillåts.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3300
+    },
+    {
+      "id": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-014",
+      "title": "Fortsätta arbetet från en JSON-fil",
+      "description": "Planeraren sparar, öppnar i en ny session och fortsätter redigera. Avbruten eller misslyckad inläsning ska lämna den pågående planen användbar.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 500
+    },
+    {
+      "id": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-034",
+      "title": "Återläsa och redigera",
+      "description": "Med lokal lagring avstängd, ladda ned JSON och läs in i ny session. Jämför namn, datum, spår, aktörer, alla fyra prioritetsvärden och beroenderiktning med originalet. Ändra A, spara igen och öppna på nytt. Ändringen består och B är oförändrad. Ingen beständig webbläsarkopia har skapats.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3400
+    },
+    {
+      "id": "5e34cc62-7cf9-4b73-acfa-aed5d0b50eff",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-035",
+      "title": "Återhämta avbruten import",
+      "description": "Med en osparad ändring, avbryt filval, välj en trasig fil och avböj ersättning med en giltig plan i separata försök. Efter varje försök är ändringen kvar. En giltig plan kan därefter läsas in efter bekräftelse.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3500
+    },
+    {
+      "id": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-015",
+      "title": "Dela ett läsbart årshjul",
+      "description": "Planeraren tar med översikten som SVG. Om exporten avbryts kan användaren försöka igen från samma urval.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 600
+    },
+    {
+      "id": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-036",
+      "title": "Fristående årshjul i SVG",
+      "description": "Öppna SVG utanför appen för helår och för valt kvartal. Vid 50 aktiviteter på 5 respektive 10 spår kan varje synlig aktivitet identifieras. Parallella bågar och hänvisningar till namn kan läsas utan klick. Avbruten export ändrar varken urval eller plan.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3600
+    },
+    {
+      "id": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-016",
+      "title": "Följa en gemensam aktivitet mellan aktörer",
+      "description": "Planeraren granskar en aktivitet med två aktörer och växlar perspektiv. Vid återgång ska en gemensam aktivitet fortfarande kunna skiljas från två samtidiga arbeten.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 700
+    },
+    {
+      "id": "cf83efa6-d5e3-4b08-a45b-4784b69ac728",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-037",
+      "title": "Gemensam båge och växling",
+      "description": "För två intilliggande aktörsspår visas en sammanhängande båge. I åtskilda spår kan användaren växla mellan berörda aktörer utan att tilldela mellanliggande aktörer aktiviteten. Samma ID och datum består. En annan samtidig aktivitet förblir urskiljbar. Återgång lämnar ursprunglig spårordning intakt.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3700
+    },
+    {
+      "id": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-022",
+      "title": "Anpassa aktörshanteringen för hela planen",
+      "description": "Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver förankras före G1.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 710
+    },
+    {
+      "id": "58137d1e-697c-4556-bf2d-78e20f92792d",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-038",
+      "title": "Gemensamt aktörsval",
+      "description": "Ändra en gemensam inställning för aktörshantering. Den slår igenom för två befintliga och en ny aktivitet utan separata omval. Återställ inställningen utan att förlora aktörskopplingar.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3800
+    },
+    {
+      "id": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-023",
+      "title": "Undersöka samtidig medverkan",
+      "description": "Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen och fortsätta utan att flytta aktiviteter.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 720
+    },
+    {
+      "id": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-039",
+      "title": "Skilja två typer av varning",
+      "description": "Visa och dölj samtidighetsvarning för X på två överlappande aktiviteter i olika spår utan beroende. Lägg till ett beroende. När aktörsvarningen stängs av är datumavvikelsen kvar. I samma spår syns båda bågarna oavsett inställning. Enbart gemensamt spår ger ingen varning. Sparande tillåts.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 3900
+    },
+    {
+      "id": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-017",
+      "title": "Bryta ut arbetet under en huvudaktivitet",
+      "description": "Planeraren visar och döljer delaktiviteter och öppnar samma struktur efter ett avbrott. Delar ska gå att skilja från förutsättningar.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 800
+    },
+    {
+      "id": "d043a56a-6735-409a-8b1b-f63690b6f3d8",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-040",
+      "title": "En nivå med bibehållna samband",
+      "description": "Lägg två delar under A och ett separat beroende till B. Fäll ihop och öppna igen. Delarna syns under A utan att få inbördes beroende. En del kan inte själv få en del. Spara till JSON och återläs. Förälder, delar, datum och riktning mot B består.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4000
+    },
+    {
+      "id": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-018",
+      "title": "Jämföra år och följa ett årsskifte",
+      "description": "Gruppen jämför två årshjul och följer ett förlopp över årsskiftet i Gantt. Vid återgång till ett år finns hela aktiviteten kvar.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 900
+    },
+    {
+      "id": "525fe064-4606-4b78-9006-02f829ce28d7",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-041",
+      "title": "Två årshjul",
+      "description": "20 december–10 januari syns i båda årens hjul med rätt utsnitt. Bara hjulet som innehåller idag markerar dagens position. Återgång skapar ingen kopia.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4100
+    },
+    {
+      "id": "0053a802-10fd-4c72-b9b7-78e1ea7cf525",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-042",
+      "title": "Sammanhängande 24 månader",
+      "description": "Aktiviteten 20 december–10 januari visas som ett obrutet intervall på en sammanhängande 24-månadersaxel. Dagens datum har högst en tidsposition. Återgång till månad ändrar inte aktivitetens datum.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4200
+    },
+    {
+      "id": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-019",
+      "title": "Styra en lokal kopia",
+      "description": "Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller radera kopian. Om lagring inte fungerar återstår JSON.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 1000
+    },
+    {
+      "id": "51e70b80-39fe-4907-b6e2-79ae4afadb48",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-043",
+      "title": "Öppna med nytt aktivt val",
+      "description": "Aktivera lagring, ändra planen och starta en ny session. Före öppning visas en neutral fråga utan namn eller innehåll. Öppning ger senaste sparade versionen. Ändra igen utan att aktivera. Nästa start visar efter öppning den tidigare sparade versionen.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4300
+    },
+    {
+      "id": "d01d1968-008f-4c76-866e-320df34e5c36",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-044",
+      "title": "Radera eller välj filvägen",
+      "description": "Radera utan att öppna. Lokal kopia saknas och erbjuds inte igen. Tidigare JSON kan fortfarande läsas. Vid otillgänglig lagring visas inget falskt sparbesked och aktuell plan kan laddas ned.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4400
+    },
+    {
+      "id": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-020",
+      "title": "Dela tidsplanen som SVG",
+      "description": "Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 1100
+    },
+    {
+      "id": "a6df8f5f-70c0-43ba-a224-51547c5b620e",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-045",
+      "title": "Gantt i SVG",
+      "description": "Öppna Gantt-SVG utanför appen. Vald period, intervall och aktörskopplingar stämmer med Gantt, även för samtidiga aktiviteter. Ny export efter avbrott ger samma innehåll.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4500
+    },
+    {
+      "id": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-024",
+      "title": "Lämna ut en komplett aktivitetslista",
+      "description": "Planeraren granskar en period men behöver ge mottagaren hela listan. Efter avbrutet uttag kan tabellen exporteras på nytt med samma period vald.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 1110
+    },
+    {
+      "id": "66af7906-455f-4756-841a-57d083aa0965",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-046",
+      "title": "Tabell i SVG",
+      "description": "Exportera tabellen med Q1 valt. I SVG finns även aktiviteter utanför Q1. Varje aktivitet, inklusive delaktiviteter, gemensamt arbete och intervall över årsskifte, finns exakt en gång.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4600
+    },
+    {
+      "id": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-025",
+      "title": "Dela ett hjul med gemensamma aktiviteter",
+      "description": "När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till appen. Växla mellan intilliggande och åtskilda spår och exportera på nytt.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 1120
+    },
+    {
+      "id": "0219ade8-0deb-4f6f-8808-fc75d9da1af1",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-051",
+      "title": "Gemensam aktivitet i SVG",
+      "description": "Öppna exporter för båda spårplaceringarna. Vid intilliggande spår framgår en sammanhängande båge. I båda fallen identifieras ett arbete med två korrekta aktörer, utan koppling till mellanliggande spår. Ingen aktivitet räknas dubbelt.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 5100
+    },
+    {
+      "id": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "kind": "US",
+      "stageId": "us",
+      "code": "US-021",
+      "title": "Presentera och bearbeta i PowerPoint",
+      "description": "Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell får fortsätta på fler bilder utan att aktiviteter försvinner. Avbruten export kan göras om.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 1200
+    },
+    {
+      "id": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-047",
+      "title": "Årshjul i PowerPoint",
+      "description": "Öppna i PowerPoint. Förstora hjulet som skalbar bild. Vid 50 aktiviteter på 5 respektive 10 spår kan separata bågar och alla namn eller hänvisningar avläsas utan interaktion.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4700
+    },
+    {
+      "id": "9230997a-2879-42b2-878e-39b724c8a470",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-048",
+      "title": "Gantt i PowerPoint",
+      "description": "Förstora Gantt som skalbar bild i PowerPoint. Intervall, samtidighet och kopplingar till aktörer motsvarar vald period.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4800
+    },
+    {
+      "id": "e9277833-c763-4c26-a3bd-b9ba4d984e17",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-049",
+      "title": "Redigerbar fullständig tabell",
+      "description": "Ändra en tabellcell direkt i PowerPoint. Jämför hela tabellen mot källan även när den kräver flera bilder. Varje aktivitet förekommer en gång oavsett valt kvartal. Ändringen påverkar inte appens plan.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 4900
+    },
+    {
+      "id": "937af652-7bea-4715-b995-d0a241d08db8",
+      "kind": "AC",
+      "stageId": "ac",
+      "code": "AC-052",
+      "title": "Gemensam aktivitet i PowerPoint",
+      "description": "Kontrollera hjulet med två intilliggande och sedan åtskilda aktörsspår. En gemensam båge vid intilliggande spår och entydig koppling till båda aktörerna vid båda placeringarna. Ingen extra aktivitet eller felaktigt tilldelad aktör i tabellen.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "P3 · förslag",
+      "rev": 8,
+      "order": 5200
     }
   ],
   "edges": [
@@ -2363,6 +3097,2238 @@
       "type": "Derives",
       "note": "",
       "rev": 7
+    },
+    {
+      "id": "1044bdbf-17a4-4e3e-a984-3fadcaeb0f0d",
+      "sourceId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "872c64e0-d552-419e-8c86-b7eae301d96c",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "164ba87d-4999-4695-8625-d8824d50e8cd",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8c21dc1e-9218-40c0-a41f-5b6c17d02521",
+      "sourceId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "1d820732-5110-4ee7-9e07-c5888468e84a",
+      "sourceId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "713c924a-2287-42b2-a240-53df5c8ca780",
+      "sourceId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6eab545a-04ec-4605-9c03-49b73b6336ba",
+      "sourceId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f9f03672-a1af-4c07-8a32-5b7bd1b5ae1c",
+      "sourceId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "3a0369e2-cda9-483f-8ab7-8fe91748707e",
+      "sourceId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "68f74433-add3-4b4c-98d4-e8c597318755",
+      "sourceId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d7bd3d73-a781-41da-adba-a11146324d3b",
+      "sourceId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7cb65bf9-0f5d-4adc-b718-16e0a3d8d9fd",
+      "sourceId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "28776704-c1c6-432c-8195-c9349f931457",
+      "sourceId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "1b2342d9-192b-40a4-8d5b-48b86d46ee53",
+      "sourceId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "77c96df4-9c14-40fb-a48d-e5113f7018b4",
+      "sourceId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "5c039b6f-a4ff-4edb-9ef7-253f178b930b",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7264cbc9-6c2a-4f52-8434-8f6603e93284",
+      "sourceId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "targetId": "0afe223a-cd4e-4196-b11d-7f1219ff7cd5",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "934d891c-9a62-4ac8-b004-a9673efb627e",
+      "sourceId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8aeb1aa7-f708-41f2-88ca-bfa0bb53ec14",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ca8af2a4-ab17-45df-8d3b-fa6f10ab61ac",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "eeef6e7a-341c-46fd-acf6-1d04aa633555",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c9524d90-460d-4d6e-8f7f-25309af1a950",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "87bc49d6-8e0e-4a98-9bd6-5b9b5536b2fd",
+      "sourceId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "targetId": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "02530caa-d1a3-4652-8688-9288bc9155b3",
+      "sourceId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bb69dc04-9226-4c92-bd70-3be346ff7ad7",
+      "sourceId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "targetId": "0afe223a-cd4e-4196-b11d-7f1219ff7cd5",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e5e699c0-2cfb-4cbd-9555-2ec068542ac9",
+      "sourceId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a5fb0169-8127-4b2a-909e-990cffb9f6db",
+      "sourceId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "targetId": "6adfc35e-79da-4958-bf3e-64488ecf92ec",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c66acee2-06d2-4e28-a77e-9bd4d0301afd",
+      "sourceId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "11f8072c-1f0c-48eb-b5ef-a72f688ca83a",
+      "sourceId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "targetId": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "443acc1c-ad87-481b-9334-63b140f56ed6",
+      "sourceId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "607590b9-c810-48ac-b485-14afd20aa3fd",
+      "sourceId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "targetId": "0afe223a-cd4e-4196-b11d-7f1219ff7cd5",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "013a5ace-bf64-46ad-a458-46894958777f",
+      "sourceId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f85a05a9-0d9d-447e-97bb-298a1d349f79",
+      "sourceId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "targetId": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d0db96ea-1c34-4704-a137-4fc360a6d93e",
+      "sourceId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "1302d01d-ffcb-4d37-bb25-22b03cc2326a",
+      "sourceId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "targetId": "0afe223a-cd4e-4196-b11d-7f1219ff7cd5",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "feef024c-7509-437a-ad64-79845938f680",
+      "sourceId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b4eebff7-7fe7-4045-86d2-602c58150767",
+      "sourceId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "targetId": "3816bbae-1ea0-493c-9b3d-100d01714960",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ec5e3b70-33a5-4086-8d9d-57dbb6b686f0",
+      "sourceId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4f09e88d-d587-4fa8-a8d6-06e34b0c4ed4",
+      "sourceId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "targetId": "0afe223a-cd4e-4196-b11d-7f1219ff7cd5",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f0ebaa5a-2e0d-40eb-a2f7-6a402bfee9ee",
+      "sourceId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0de57e43-4866-47f1-af3a-351ee8836fc9",
+      "sourceId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "targetId": "6adfc35e-79da-4958-bf3e-64488ecf92ec",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "37c53450-9c43-4e74-9b6b-cd9d2bcc7ece",
+      "sourceId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "38184827-b52e-4aac-a510-eefa146964dc",
+      "sourceId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "targetId": "6adfc35e-79da-4958-bf3e-64488ecf92ec",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c0c38dd1-fd77-4bc4-9e21-acc300fd65eb",
+      "sourceId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "210f4967-8241-4a2b-8dc6-889547ae1e38",
+      "sourceId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "targetId": "6adfc35e-79da-4958-bf3e-64488ecf92ec",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "14ec156e-6b0c-4643-859d-eb19cab75f07",
+      "sourceId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "460108a0-577b-4c06-ab01-95b285d2a14b",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "6adfc35e-79da-4958-bf3e-64488ecf92ec",
+      "type": "Belongs to",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7417ea80-4f09-42ed-ad30-22addc87608c",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "cd62f401-1549-4666-a655-509eab9466ef",
+      "type": "Implements",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "42fa8905-a915-4e96-9a0d-8b35743b98fe",
+      "sourceId": "4ef89ddc-5ff8-41ae-a81f-1845b9320e3a",
+      "targetId": "379dc4eb-41ad-4fa6-a014-2872f854caf6",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "09de1266-524b-4b80-9459-113d4285880d",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d2d609f4-2312-4edb-8fa2-514a2f073227",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9ef81251-cc93-4016-b649-2756b14bce70",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "195e4056-b9ca-4b6b-9801-d55b5e80194a",
+      "sourceId": "28fcfaa4-51f1-417c-a097-c6677b7a6c7e",
+      "targetId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "32f00c9b-9b57-404b-a1d3-94a0953c0041",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ff251f7e-f8f2-4aa8-8158-674a1d3d6d5e",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "19d74d78-1f56-4d9d-abfd-6841bf984520",
+      "sourceId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "targetId": "41c3389b-958d-45e3-8239-c0b75aa14f4b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c3d12c32-7ace-44f6-b0cc-70c2c6353227",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "41c3389b-958d-45e3-8239-c0b75aa14f4b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d822c434-f5d2-4414-aba1-3973cf362f19",
+      "sourceId": "28fcfaa4-51f1-417c-a097-c6677b7a6c7e",
+      "targetId": "41c3389b-958d-45e3-8239-c0b75aa14f4b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "82369463-2533-4080-b841-47454af19ff4",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "41c3389b-958d-45e3-8239-c0b75aa14f4b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "40608962-1fae-4d6e-bd90-7b5cf73f55d4",
+      "sourceId": "1f583bbf-b5b5-4c02-9a78-c74ba8b98606",
+      "targetId": "88a1ddfd-1cad-4175-9ebf-61a5fe4bb6c5",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "51368eaa-4a43-42a7-aca1-6f48288103db",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "88a1ddfd-1cad-4175-9ebf-61a5fe4bb6c5",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "428799fb-10d3-4eed-9062-5cf610802b8d",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "88a1ddfd-1cad-4175-9ebf-61a5fe4bb6c5",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "68b82ad0-4090-477c-b6a2-b5af6f52b1b8",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f35f0a67-20b7-4af5-828e-f24f12c25ea3",
+      "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4359e15d-5f25-4ba8-8873-d88bae355bd6",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bfb84b68-d607-4776-b348-df59dbad6711",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8181c252-85bc-428b-80c2-0549d653fb93",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "70e5cec4-6ece-468c-bbc5-6701dd221589",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b1c1d341-ab51-4156-8bde-f2b23ba6a34b",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8f5a166c-1d93-4910-9eee-547bbe0de284",
+      "sourceId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ca60aa88-139b-4734-96b3-a9275b6ee67d",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b15acc98-46a0-43fb-9ace-fdad2fb72110",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "dd67f2c4-e20a-4ef5-97d0-e964bdf612d8",
+      "sourceId": "605cc58c-6ee1-4076-be61-6fef45448a50",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c87973f0-4963-4f41-88ee-40c181757118",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7e0d767a-bca5-4e5e-bb16-b59d37514ffc",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "710bd289-8043-45d5-b3d1-f6ca4aadaefa",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b5f6f24e-3011-4219-8831-b71b8ed67873",
+      "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+      "targetId": "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8366088d-cdd1-44b5-be0e-fa230690cee2",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f8e8c6d1-725a-4f2a-9f17-1ee6b0e55e7d",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "869cb3d0-e998-47fe-be0d-9a561057ed0a",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "9f5044b9-0fdb-4092-9591-0a011bf1f157",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0a19fd9b-1172-4afa-b91c-2db1b3744051",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "9f5044b9-0fdb-4092-9591-0a011bf1f157",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9474093c-5800-4e1b-a3b9-1916750e0c33",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "9f5044b9-0fdb-4092-9591-0a011bf1f157",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7ee869ad-a2f5-47e3-99ba-c688cb56d028",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "9f5044b9-0fdb-4092-9591-0a011bf1f157",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7350b4f9-310b-409d-93dc-6851e14da73c",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "6fbd54e6-f488-46e0-80e5-f7d82bf2aebd",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6cf77913-32cd-4e35-b9a8-ad573b3f980b",
+      "sourceId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+      "targetId": "6fbd54e6-f488-46e0-80e5-f7d82bf2aebd",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a5ed28f1-1f9d-4847-a2dc-ebc592d6e367",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "6fbd54e6-f488-46e0-80e5-f7d82bf2aebd",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "301331f7-242e-414f-8acb-5e8cefa845da",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "6fbd54e6-f488-46e0-80e5-f7d82bf2aebd",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8ab6ae72-f68f-459e-97f8-0cfbc76dbdfb",
+      "sourceId": "359e98cd-510b-45a4-9fc8-5f271d2a448b",
+      "targetId": "57b6b234-19e2-4a10-ab21-8685e5a81011",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "91cbe93f-11bd-4f29-9d98-48764ddc6353",
+      "sourceId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+      "targetId": "57b6b234-19e2-4a10-ab21-8685e5a81011",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a3e8e26b-224d-417e-a1b1-b0d1c1c24f82",
+      "sourceId": "605cc58c-6ee1-4076-be61-6fef45448a50",
+      "targetId": "57b6b234-19e2-4a10-ab21-8685e5a81011",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8a71d886-67d5-494a-901f-8652dacc84c3",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "57b6b234-19e2-4a10-ab21-8685e5a81011",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b8b41749-2cc7-4390-a8ae-b36153579dd3",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "11673b83-5818-4296-9af6-df914ac06dab",
+      "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e9613578-6d3c-4a87-87d6-e29d7080ca8a",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a91bd3cb-a448-4922-9722-2903da22125b",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b1d1c267-b109-404b-9127-a9d596c5f8cb",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "be544dc8-572d-41e1-83d8-adaef836baf3",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a5de2842-6b08-44c2-800f-46649aea7947",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f0ae53b7-6444-4c6f-977a-3aa92a67e9d2",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "6f576683-5198-456d-9036-a2697cca971f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b4400459-6a88-4da0-89a4-c4ea15e1edd8",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "6f576683-5198-456d-9036-a2697cca971f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "70237a5f-9786-41eb-b64b-0867e2a1dadb",
+      "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+      "targetId": "6f576683-5198-456d-9036-a2697cca971f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a4e735ca-efec-4f88-b438-097e9f0d1f7f",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "6f576683-5198-456d-9036-a2697cca971f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f553a8c7-62a2-4a18-9178-85c166cf6bf1",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "6f576683-5198-456d-9036-a2697cca971f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b1f84a52-856f-45b7-84e7-92d34c91f805",
+      "sourceId": "1acf8a1f-c9f8-4949-94f6-a6b0f128373e",
+      "targetId": "10e6a8fe-aaa3-4505-b84d-6be569994b28",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8d96977b-2734-48b5-8f86-01db5c9450ec",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "10e6a8fe-aaa3-4505-b84d-6be569994b28",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0620766b-1972-41ed-9d58-30e85db00a8d",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "10e6a8fe-aaa3-4505-b84d-6be569994b28",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "da6f4ad7-ec8d-4819-9f1b-0083d8db6939",
+      "sourceId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b2b4eeea-e24a-486f-b88f-b119ae7f42b5",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e5ef8b4f-e744-4c64-aedd-048e7ac24ca3",
+      "sourceId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "14d5eb57-30da-4f4c-b5c2-0e94f4fab926",
+      "sourceId": "8bcd5bf8-c83a-4e37-b524-c02b05bfde88",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2846fd76-b00b-4144-845e-e49d220ef3f3",
+      "sourceId": "12e5189e-581b-4204-a961-b76db8db7420",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "81fafd03-1050-4e64-9895-f17beabd59f1",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "dd5d364d-8fbe-4d7a-b2dd-4a9f05b522f7",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "df54637c-7fdb-46cc-8f2a-ea121d26a8e3",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2fe4a293-1802-4556-a15a-98281d53a63b",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6b29e462-fadf-47b9-8ca6-30dee058a50e",
+      "sourceId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "targetId": "c9ec06e4-7977-4812-b8e0-e2ae22e39452",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "68a1331a-20e9-484e-935c-b31bee4916d3",
+      "sourceId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+      "targetId": "c9ec06e4-7977-4812-b8e0-e2ae22e39452",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ef8ce4c5-69b5-41f4-9192-51510baa66cb",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "c9ec06e4-7977-4812-b8e0-e2ae22e39452",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d21ee34f-7cdd-4f62-8a14-beee02aa2629",
+      "sourceId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+      "targetId": "c9ec06e4-7977-4812-b8e0-e2ae22e39452",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2cd599c9-df51-46ee-81b0-a70ac10bfc3c",
+      "sourceId": "32fc8abe-9055-42c1-9479-420be0b46b86",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6d49d124-517b-4cb2-a331-49271463ff70",
+      "sourceId": "8bcd5bf8-c83a-4e37-b524-c02b05bfde88",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a634ad11-0a4f-48e6-beb0-b6a0ba13a03a",
+      "sourceId": "12e5189e-581b-4204-a961-b76db8db7420",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "da3f37a3-43af-4265-a415-5887883e8ac3",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4530e818-0ce3-4425-9f4d-163332650600",
+      "sourceId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "edcb7866-337b-475f-98b8-54f2b9e54a2a",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "662d511c-20ca-4711-bf3b-84e9bc57d8dc",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b989f743-f3c0-4d99-b5f1-2efcaa996bee",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "7ce30aad-0190-405c-9c79-17de35a69b4c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "14fd057f-7edf-42bc-a777-d94853ac1e74",
+      "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2ea4e69c-031b-4545-b41a-634148614216",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "97093e0a-66d7-40fc-99c9-9650a3664230",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bd58ef50-8a30-4f95-b085-81bccd5e571e",
+      "sourceId": "b87988af-e0d0-46d2-a152-c9452de49362",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a9b32602-0989-4a69-b795-8dcd9109ee27",
+      "sourceId": "65d5130f-a342-42ec-9237-44e1439de286",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f0344b00-ada0-48b2-b898-40c83b97815f",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "fb13dce0-5e85-4da6-a3f3-77a7fadd243b",
+      "sourceId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "targetId": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6cdfcd58-872d-4eee-94e9-eb31864cf487",
+      "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+      "targetId": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "99c3a3fd-7e3b-47b3-86b5-30bd05df104d",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f0652dc3-b888-4a9d-af34-7bca907cb5f5",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0da4b9c9-6003-4778-a5f9-2e87571cb2ee",
+      "sourceId": "b87988af-e0d0-46d2-a152-c9452de49362",
+      "targetId": "afdf60a7-e82b-4953-8758-5a668b12814c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "66bd4714-a1d4-4a64-b2cc-9001d8923e84",
+      "sourceId": "dc595da2-7d2e-409b-950a-680dd7a1f7c4",
+      "targetId": "5e34cc62-7cf9-4b73-acfa-aed5d0b50eff",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6bf6382b-7118-4032-a9c5-1d9add9f035b",
+      "sourceId": "65d5130f-a342-42ec-9237-44e1439de286",
+      "targetId": "5e34cc62-7cf9-4b73-acfa-aed5d0b50eff",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2d6666c1-e50d-434a-af9a-5788474adb5f",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "5e34cc62-7cf9-4b73-acfa-aed5d0b50eff",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8cf335c7-ba3e-4d40-b8b5-6346720c78c5",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "95541a65-dced-4d76-b856-c47bdd40d0f7",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "094c451b-298a-4ab6-9895-8b4621e540ea",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c7469e3e-6ebc-434b-8196-8a8f66c12a20",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "19b0daa6-4beb-4b9f-b02e-e76af5aced95",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c58e8493-723d-4f71-b4a1-c1b2469abecc",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "48f9816a-ba2b-4c3c-a025-ecbafbc736c4",
+      "sourceId": "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3",
+      "targetId": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "fe5eaa15-fdab-4d69-a504-36806234b394",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4d55efc4-d927-491c-884d-732ed108fd7f",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "3ae59ebd-5162-47d1-b0c0-1f07bff5e10d",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d92568fa-0f47-4269-b891-4d182adc9953",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d886c5fc-8d74-4917-98ea-e4842cb3a4a9",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6941c093-7fcd-4dc0-b770-7a28934cbdb5",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4c8eada6-8b4a-490e-802b-2e9b6ec350a3",
+      "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+      "targetId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6468554d-2883-4792-a4bf-a4d089212422",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "faa17403-8a0d-4fb8-86d9-b33e354351b3",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "74f87ce7-5ccb-4892-9c16-5a1aecbf2679",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b613b0e1-87ae-4130-adfa-44aa6ba1632d",
+      "sourceId": "6bc2cea7-04ef-4ad6-9c33-e85084961fa9",
+      "targetId": "cf83efa6-d5e3-4b08-a45b-4784b69ac728",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7acf9f98-ef57-4699-85fe-f0fefc335863",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "cf83efa6-d5e3-4b08-a45b-4784b69ac728",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e839661c-f472-4953-8673-708d15c19f47",
+      "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+      "targetId": "cf83efa6-d5e3-4b08-a45b-4784b69ac728",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "5dbeb7c0-3c90-4e99-99b5-ad6caffc10d5",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "cf83efa6-d5e3-4b08-a45b-4784b69ac728",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "cf5160e7-ae38-4e76-a37a-75047cd8ba1c",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "cf83efa6-d5e3-4b08-a45b-4784b69ac728",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "83e8c4c2-9449-417d-a741-edacfbffed7c",
+      "sourceId": "2bb0365a-1a59-4ae9-9724-6bc9fc111687",
+      "targetId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "12076d2c-c0ff-4d79-aff0-641dda9d8e5f",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6def747c-b246-463b-94ae-971ef550e7f7",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c98c7c3b-74c5-4981-9a34-1f22e2a11ae4",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "dbce6546-6da9-4d63-bd67-224ad7d5636d",
+      "sourceId": "a250559d-585b-4549-b930-d25070f1dd4f",
+      "targetId": "58137d1e-697c-4556-bf2d-78e20f92792d",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9916472e-e87e-4fc2-a40d-831cd18f2ca7",
+      "sourceId": "2bb0365a-1a59-4ae9-9724-6bc9fc111687",
+      "targetId": "58137d1e-697c-4556-bf2d-78e20f92792d",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9fcef615-5e71-43e7-b88d-9f6e7ab64368",
+      "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+      "targetId": "58137d1e-697c-4556-bf2d-78e20f92792d",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "386bafbb-2022-4a27-b33a-15d977db18f8",
+      "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+      "targetId": "58137d1e-697c-4556-bf2d-78e20f92792d",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c4b07f7f-f69d-4c5e-9cba-4be747ef524f",
+      "sourceId": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+      "targetId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "86d981df-b22b-4488-a40a-ca79c536f28b",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "fca56e98-eaf5-4ea9-bcff-a67a68ae7601",
+      "sourceId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+      "targetId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "259f027c-e7ce-4bc5-9239-13efa8e77a31",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ea5d22a8-a496-4d1a-b1a7-c78902686cd3",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "00b9cfd4-77d7-4a65-8275-274ea2eef7fa",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "97838667-50fa-4675-bfba-c9b7bc86621f",
+      "sourceId": "6184b85f-239a-4fbb-962c-1bccf03d6697",
+      "targetId": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0f18983e-0302-42c4-8a8f-43606c8740eb",
+      "sourceId": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+      "targetId": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4bd832b2-af53-4347-a748-84f4c1146012",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8465160b-f09e-40fb-9c1a-8ceca1911a04",
+      "sourceId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+      "targetId": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c2f0bdc3-1d83-4164-be22-cf3a6d8edec2",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "79a4da59-846a-4e34-bc46-03e65006f545",
+      "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+      "targetId": "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9cce8bc7-567a-42b9-852a-d5aa8680d155",
+      "sourceId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+      "targetId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d8105dcd-a7dc-4a39-b691-afc2d84f53ab",
+      "sourceId": "f5ab5567-fdc3-451b-9e82-6dbdd1b345fb",
+      "targetId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9c5e30fd-00d5-4253-86c0-9cdae684a617",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0b507160-085d-4983-9ff8-acfd230c5b7d",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bdc69b2f-f514-4e1f-81e9-f50b70214a34",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "78ee3a7d-7309-415e-89d0-7d39f3d4c67f",
+      "sourceId": "dff1c691-1505-4cf5-a8a2-4ae992d7c797",
+      "targetId": "d043a56a-6735-409a-8b1b-f63690b6f3d8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "91f93f2a-2789-4f64-b91e-1236639787a3",
+      "sourceId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+      "targetId": "d043a56a-6735-409a-8b1b-f63690b6f3d8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7109ece3-4b54-4fb4-ad13-c55e821f4a7c",
+      "sourceId": "f5ab5567-fdc3-451b-9e82-6dbdd1b345fb",
+      "targetId": "d043a56a-6735-409a-8b1b-f63690b6f3d8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "aed485e6-4493-4e5f-a1cf-b4d83dfb71e5",
+      "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+      "targetId": "d043a56a-6735-409a-8b1b-f63690b6f3d8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bdcd1d9c-f0cc-49dc-98ae-a4cb6737098f",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "d043a56a-6735-409a-8b1b-f63690b6f3d8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "fc52fb90-d9d4-423b-a931-b20ceb33dbd3",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d33d1b4c-b229-4669-9baa-af92e6133bee",
+      "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+      "targetId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "650c8772-6bd5-40be-ad65-e823b8542c03",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f67f7dbf-da2a-4776-9dd8-bfbb290491a6",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "22f30132-2dca-4c5d-b173-aeac2a4c1ef8",
+      "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+      "targetId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9585a6d6-3508-4e17-802d-361819a9ac95",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c72922e1-2500-46c3-9953-8b45c9580ba5",
+      "sourceId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "targetId": "525fe064-4606-4b78-9006-02f829ce28d7",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "003d526c-c6cd-49ea-9537-257ccce30d2c",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "525fe064-4606-4b78-9006-02f829ce28d7",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b72b3990-e617-4ee6-ae31-e2d2d62509f2",
+      "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+      "targetId": "525fe064-4606-4b78-9006-02f829ce28d7",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "1daf6aaf-2106-4320-9329-7610bec63e69",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "525fe064-4606-4b78-9006-02f829ce28d7",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "1d74a8e9-104b-4aa5-bc2d-e8072e18fadb",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "525fe064-4606-4b78-9006-02f829ce28d7",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e88423a4-e3a4-40b3-9e49-abe4a1d1a670",
+      "sourceId": "4c686a6e-3683-408e-915c-3d032d4bcd48",
+      "targetId": "0053a802-10fd-4c72-b9b7-78e1ea7cf525",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "43054090-4183-4df5-9cf2-73ccfb7fa304",
+      "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+      "targetId": "0053a802-10fd-4c72-b9b7-78e1ea7cf525",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c5293415-7ec3-4a7d-846d-0fbd7a411be6",
+      "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+      "targetId": "0053a802-10fd-4c72-b9b7-78e1ea7cf525",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "18cc4b6d-a6e0-4995-9bed-dd0341d0fb03",
+      "sourceId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+      "targetId": "0053a802-10fd-4c72-b9b7-78e1ea7cf525",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "778d1499-3a21-4901-9db7-fe88c19691df",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "0053a802-10fd-4c72-b9b7-78e1ea7cf525",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "754daed8-8092-4c36-8797-68b1f32b55ee",
+      "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+      "targetId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "78abf00c-5a35-4769-a17a-ff25ca05d01f",
+      "sourceId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+      "targetId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "1aff34ea-cf76-4034-94c5-891a8b225eea",
+      "sourceId": "b87988af-e0d0-46d2-a152-c9452de49362",
+      "targetId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bdb300d6-1971-47d4-b9df-80b34a0f9b01",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c81fc145-430b-4d06-83bf-2bdc312d9e80",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6775320f-5f25-47a0-92ef-38f9fc162164",
+      "sourceId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "targetId": "51e70b80-39fe-4907-b6e2-79ae4afadb48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8ae69672-1932-4381-b686-a3df4585db69",
+      "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+      "targetId": "51e70b80-39fe-4907-b6e2-79ae4afadb48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d1be487c-5620-4090-82c7-fe4c88fb0fcf",
+      "sourceId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+      "targetId": "51e70b80-39fe-4907-b6e2-79ae4afadb48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "74f0ea23-57fd-4f28-9190-066c45ee0b59",
+      "sourceId": "b87988af-e0d0-46d2-a152-c9452de49362",
+      "targetId": "51e70b80-39fe-4907-b6e2-79ae4afadb48",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2bb4bbe4-34d1-4f16-b4db-f2b0b1179c56",
+      "sourceId": "3639198e-01bc-4bbe-86bc-8554a8993b98",
+      "targetId": "d01d1968-008f-4c76-866e-320df34e5c36",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ad23ab46-dfc3-4759-b137-a53d3ea9ca16",
+      "sourceId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+      "targetId": "d01d1968-008f-4c76-866e-320df34e5c36",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0cc109c0-d516-4c0a-a1c5-7ca604357b08",
+      "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+      "targetId": "d01d1968-008f-4c76-866e-320df34e5c36",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "fd696ba8-71f1-4ee9-8f64-bc8369753d62",
+      "sourceId": "b87988af-e0d0-46d2-a152-c9452de49362",
+      "targetId": "d01d1968-008f-4c76-866e-320df34e5c36",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8d4d30a1-a15c-452e-b4da-b21de3ee91a6",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "08012282-d427-4ca8-bac7-0b3fd80a02ab",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d0f7c716-4eed-4b8a-af13-195b9b36ec8a",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ebe01d1e-dfc9-4c2b-be5a-e59288df941d",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0a266c7b-ff8b-4cad-a0c4-d3b2f03eb71a",
+      "sourceId": "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0",
+      "targetId": "a6df8f5f-70c0-43ba-a224-51547c5b620e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6861ccd9-ee73-484b-972b-b955ae08b66b",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "a6df8f5f-70c0-43ba-a224-51547c5b620e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "08463b05-5698-470c-b834-496d7f5e8ca3",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "a6df8f5f-70c0-43ba-a224-51547c5b620e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "a9db9055-1257-4493-abf9-f5f45d7b5201",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "a6df8f5f-70c0-43ba-a224-51547c5b620e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "83f9b345-6be2-477e-9a80-b38aaacb60c0",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e0da0609-6cc7-402f-b8c6-09fbf03bd756",
+      "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+      "targetId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "aa57d7ed-4353-4fc6-9989-c67c7a533992",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8cef019d-3324-4715-af99-c3069517170f",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b121fdc4-ee3c-4977-8425-ba25884b1903",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "155ecfcf-62c8-42fa-8b15-2376fe7be152",
+      "sourceId": "9daf496b-bc49-4c06-a25a-15f09ff990c9",
+      "targetId": "66af7906-455f-4756-841a-57d083aa0965",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e834d2df-d273-43ce-91c2-04147ff96908",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "66af7906-455f-4756-841a-57d083aa0965",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8f7b0691-d17c-408c-8d0e-4c5b0b5f1df0",
+      "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+      "targetId": "66af7906-455f-4756-841a-57d083aa0965",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9261eaf4-3df8-4604-8379-95a88e8aad7c",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "66af7906-455f-4756-841a-57d083aa0965",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9df32e46-ca4c-4308-8d31-31361aa7e93c",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "66af7906-455f-4756-841a-57d083aa0965",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2df139e0-94fc-48bb-b9c1-15df8ba8c0a1",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4d48269e-4ce3-4873-a7f3-e16f60f921ec",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "43fdd2a3-83ed-4132-88f7-2e469bbb8f1b",
+      "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+      "targetId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "cdf9d11d-f815-40cd-8f53-dd6a504f09bb",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "0c68c251-901c-4230-958c-0197b1f0dd1f",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c5e0c1c7-25ae-4958-ba2d-0c3a8aa23823",
+      "sourceId": "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e",
+      "targetId": "0219ade8-0deb-4f6f-8808-fc75d9da1af1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "9f7b3e9b-8986-4f5f-a57c-e5fc7d76cdca",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "0219ade8-0deb-4f6f-8808-fc75d9da1af1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "ee2c4611-d666-4900-9fd1-b9977e396c4b",
+      "sourceId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+      "targetId": "0219ade8-0deb-4f6f-8808-fc75d9da1af1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7a574148-427b-4752-894c-4c4abec308d3",
+      "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+      "targetId": "0219ade8-0deb-4f6f-8808-fc75d9da1af1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "b49d1c03-3197-4cfc-bbea-fcf1133f2f4e",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "0219ade8-0deb-4f6f-8808-fc75d9da1af1",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "2e5f298d-d642-409c-ada3-de8254c909ad",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "96543fbe-bd1f-470a-93c6-943d4748d44b",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "110780d0-4995-44e0-88c1-e8ecddcdef07",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "171cf5cf-09bf-441c-8c51-cb53def6754d",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "299c5854-8613-4a6d-b4bf-ce11df466ed0",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e4000b4d-3948-4fd7-8dd8-3b3e8cbe9927",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4a56ff1d-844f-454f-99ec-97f32ada330d",
+      "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "34de5e05-4bba-4fe9-86f7-bc3e49573d4b",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bc08d5fb-ca06-4578-9e63-0f0d21850c24",
+      "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "4027596b-36e8-4a76-b318-600642ea7866",
+      "sourceId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+      "targetId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "65733d32-6f8d-4b9d-81ed-1b77800e4fd5",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "c2cf06aa-5827-4798-b0ff-13e085f734ec",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7cf43dfd-f1a4-4c82-ba2e-c8a22b6da776",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "389e89fe-1ee1-4ba6-aeb8-f62ae06d4897",
+      "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+      "targetId": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "72254603-8f1f-44e0-97b2-d848794c314c",
+      "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+      "targetId": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "f22267fc-40cd-4513-a734-b866748d047f",
+      "sourceId": "ef640606-5307-4a01-9102-77899faa7656",
+      "targetId": "2df3efde-1f5c-44a5-a8fc-d8591eb32c13",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "93c9f6db-1408-4a56-8c57-a3b286cded59",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "9230997a-2879-42b2-878e-39b724c8a470",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "8578bcf2-da59-4a86-ad80-27201bff5e1c",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "9230997a-2879-42b2-878e-39b724c8a470",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "e6b722b9-e868-4470-a6e9-30766b8b1c63",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "9230997a-2879-42b2-878e-39b724c8a470",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "6c51931a-1193-4d67-a32f-aa50c15fe946",
+      "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+      "targetId": "9230997a-2879-42b2-878e-39b724c8a470",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "48a6676b-735d-43fa-951b-2c1c6e642681",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "e9277833-c763-4c26-a3bd-b9ba4d984e17",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "138a5cdb-87c4-467e-b4db-9a18694dcc2f",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "e9277833-c763-4c26-a3bd-b9ba4d984e17",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "370c6be1-db20-414f-8ee9-c2b37e4b57c8",
+      "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+      "targetId": "e9277833-c763-4c26-a3bd-b9ba4d984e17",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "50876277-cc3d-48a8-96a6-6283f39441bd",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "e9277833-c763-4c26-a3bd-b9ba4d984e17",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "40ed6689-7f6f-491d-8779-8eb5ae5edb2c",
+      "sourceId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+      "targetId": "e9277833-c763-4c26-a3bd-b9ba4d984e17",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "7a6a323f-b8be-4cb6-bcb3-7060ba59e5c8",
+      "sourceId": "fc1bcbac-a80d-461d-8c4c-110829fb6b27",
+      "targetId": "937af652-7bea-4715-b995-d0a241d08db8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "14d85a01-00b1-462c-901d-3aa32216701b",
+      "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+      "targetId": "937af652-7bea-4715-b995-d0a241d08db8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "bf5f790b-3bc3-46e6-a6d6-7be95e408d06",
+      "sourceId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+      "targetId": "937af652-7bea-4715-b995-d0a241d08db8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
+    },
+    {
+      "id": "d9290a9a-568a-4754-81d5-751c9d412855",
+      "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+      "targetId": "937af652-7bea-4715-b995-d0a241d08db8",
+      "type": "Derives",
+      "note": "",
+      "rev": 8
     }
   ],
   "layout": {
@@ -2686,11 +5652,215 @@
       "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce": {
         "x": 1826,
         "y": 3844
+      },
+      "0afe223a-cd4e-4196-b11d-7f1219ff7cd5": {
+        "x": 2906,
+        "y": 104
+      },
+      "3816bbae-1ea0-493c-9b3d-100d01714960": {
+        "x": 2906,
+        "y": 324
+      },
+      "6adfc35e-79da-4958-bf3e-64488ecf92ec": {
+        "x": 2906,
+        "y": 544
+      },
+      "379dc4eb-41ad-4fa6-a014-2872f854caf6": {
+        "x": 3986,
+        "y": 104
+      },
+      "cd62f401-1549-4666-a655-509eab9466ef": {
+        "x": 3986,
+        "y": 324
+      },
+      "b88f7909-b6f8-4b66-91eb-bdcd8a7ceb84": {
+        "x": 3626,
+        "y": 104
+      },
+      "63a18efa-fed6-4d76-8bdc-fb80a6a1bca1": {
+        "x": 3626,
+        "y": 324
+      },
+      "1f583bbf-b5b5-4c02-9a78-c74ba8b98606": {
+        "x": 3266,
+        "y": 104
+      },
+      "41c3389b-958d-45e3-8239-c0b75aa14f4b": {
+        "x": 3626,
+        "y": 544
+      },
+      "88a1ddfd-1cad-4175-9ebf-61a5fe4bb6c5": {
+        "x": 3626,
+        "y": 764
+      },
+      "359e98cd-510b-45a4-9fc8-5f271d2a448b": {
+        "x": 3266,
+        "y": 324
+      },
+      "a7911e6b-1ea1-42eb-9011-e9fad5c0cb39": {
+        "x": 3626,
+        "y": 984
+      },
+      "9f5044b9-0fdb-4092-9591-0a011bf1f157": {
+        "x": 3626,
+        "y": 1204
+      },
+      "6fbd54e6-f488-46e0-80e5-f7d82bf2aebd": {
+        "x": 3626,
+        "y": 1424
+      },
+      "57b6b234-19e2-4a10-ab21-8685e5a81011": {
+        "x": 3626,
+        "y": 1644
+      },
+      "1acf8a1f-c9f8-4949-94f6-a6b0f128373e": {
+        "x": 3266,
+        "y": 544
+      },
+      "6f576683-5198-456d-9036-a2697cca971f": {
+        "x": 3626,
+        "y": 1864
+      },
+      "10e6a8fe-aaa3-4505-b84d-6be569994b28": {
+        "x": 3626,
+        "y": 2084
+      },
+      "32fc8abe-9055-42c1-9479-420be0b46b86": {
+        "x": 3266,
+        "y": 764
+      },
+      "c9ec06e4-7977-4812-b8e0-e2ae22e39452": {
+        "x": 3626,
+        "y": 2304
+      },
+      "7ce30aad-0190-405c-9c79-17de35a69b4c": {
+        "x": 3626,
+        "y": 2524
+      },
+      "dc595da2-7d2e-409b-950a-680dd7a1f7c4": {
+        "x": 3266,
+        "y": 984
+      },
+      "afdf60a7-e82b-4953-8758-5a668b12814c": {
+        "x": 3626,
+        "y": 2744
+      },
+      "5e34cc62-7cf9-4b73-acfa-aed5d0b50eff": {
+        "x": 3626,
+        "y": 2964
+      },
+      "f6dee7da-bbdf-4be1-bb89-3c43db2e79d3": {
+        "x": 3266,
+        "y": 1204
+      },
+      "bdc2386b-6f71-4155-a2c9-ffae4bfdca9c": {
+        "x": 3626,
+        "y": 3184
+      },
+      "6bc2cea7-04ef-4ad6-9c33-e85084961fa9": {
+        "x": 3266,
+        "y": 1424
+      },
+      "cf83efa6-d5e3-4b08-a45b-4784b69ac728": {
+        "x": 3626,
+        "y": 3404
+      },
+      "a250559d-585b-4549-b930-d25070f1dd4f": {
+        "x": 3266,
+        "y": 1644
+      },
+      "58137d1e-697c-4556-bf2d-78e20f92792d": {
+        "x": 3626,
+        "y": 3624
+      },
+      "6184b85f-239a-4fbb-962c-1bccf03d6697": {
+        "x": 3266,
+        "y": 1864
+      },
+      "fb01acab-ab7f-4100-9f3a-d1cf858b9cd9": {
+        "x": 3626,
+        "y": 3844
+      },
+      "dff1c691-1505-4cf5-a8a2-4ae992d7c797": {
+        "x": 3266,
+        "y": 2084
+      },
+      "d043a56a-6735-409a-8b1b-f63690b6f3d8": {
+        "x": 3626,
+        "y": 4064
+      },
+      "4c686a6e-3683-408e-915c-3d032d4bcd48": {
+        "x": 3266,
+        "y": 2304
+      },
+      "525fe064-4606-4b78-9006-02f829ce28d7": {
+        "x": 3626,
+        "y": 4284
+      },
+      "0053a802-10fd-4c72-b9b7-78e1ea7cf525": {
+        "x": 3626,
+        "y": 4504
+      },
+      "3639198e-01bc-4bbe-86bc-8554a8993b98": {
+        "x": 3266,
+        "y": 2524
+      },
+      "51e70b80-39fe-4907-b6e2-79ae4afadb48": {
+        "x": 3626,
+        "y": 4724
+      },
+      "d01d1968-008f-4c76-866e-320df34e5c36": {
+        "x": 3626,
+        "y": 4944
+      },
+      "a3081985-d7fc-49df-86e2-6e0ae6b8ebb0": {
+        "x": 3266,
+        "y": 2744
+      },
+      "a6df8f5f-70c0-43ba-a224-51547c5b620e": {
+        "x": 3626,
+        "y": 5164
+      },
+      "9daf496b-bc49-4c06-a25a-15f09ff990c9": {
+        "x": 3266,
+        "y": 2964
+      },
+      "66af7906-455f-4756-841a-57d083aa0965": {
+        "x": 3626,
+        "y": 5384
+      },
+      "2fb74e0e-8ed6-4ea7-a9bc-cf64c6da261e": {
+        "x": 3266,
+        "y": 3184
+      },
+      "0219ade8-0deb-4f6f-8808-fc75d9da1af1": {
+        "x": 3626,
+        "y": 5604
+      },
+      "fc1bcbac-a80d-461d-8c4c-110829fb6b27": {
+        "x": 3266,
+        "y": 3404
+      },
+      "2df3efde-1f5c-44a5-a8fc-d8591eb32c13": {
+        "x": 3626,
+        "y": 5824
+      },
+      "9230997a-2879-42b2-878e-39b724c8a470": {
+        "x": 3626,
+        "y": 6044
+      },
+      "e9277833-c763-4c26-a3bd-b9ba4d984e17": {
+        "x": 3626,
+        "y": 6264
+      },
+      "937af652-7bea-4715-b995-d0a241d08db8": {
+        "x": 3626,
+        "y": 6484
       }
     }
   },
   "profile": "requirements",
-  "revision": 7,
+  "revision": 8,
   "usedCodes": [
     "SRC-001",
     "SRC-002",
@@ -2809,9 +5979,2384 @@
     "BES-014",
     "BES-015",
     "BES-016",
-    "FK-018"
+    "FK-018",
+    "EP-004",
+    "EP-005",
+    "EP-006",
+    "LEV-004",
+    "LEV-005",
+    "AC-053",
+    "AC-050",
+    "US-010",
+    "AC-024",
+    "AC-025",
+    "US-011",
+    "AC-026",
+    "AC-027",
+    "AC-028",
+    "AC-029",
+    "US-012",
+    "AC-030",
+    "AC-031",
+    "US-013",
+    "AC-032",
+    "AC-033",
+    "US-014",
+    "AC-034",
+    "AC-035",
+    "US-015",
+    "AC-036",
+    "US-016",
+    "AC-037",
+    "US-022",
+    "AC-038",
+    "US-023",
+    "AC-039",
+    "US-017",
+    "AC-040",
+    "US-018",
+    "AC-041",
+    "AC-042",
+    "US-019",
+    "AC-043",
+    "AC-044",
+    "US-020",
+    "AC-045",
+    "US-024",
+    "AC-046",
+    "US-025",
+    "AC-051",
+    "US-021",
+    "AC-047",
+    "AC-048",
+    "AC-049",
+    "AC-052"
   ],
   "groups": [],
-  "baselines": [],
+  "baselines": [
+    {
+      "revision": 7,
+      "nodes": [
+        {
+          "id": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-001",
+          "title": "Produktidé 22 december 2026",
+          "description": "HyperActivityDisc ska presentera aktiviteter i årshjul för helår, enskilda Q1–Q4 och upp till två år samtidigt. Visa aktuellt datum, parallella spår och aktörer. Bryt ut beroenden och delaktiviteter. Gantt för år, kvartal och månader.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 1
+        },
+        {
+          "id": "20677ee5-283b-40f1-9dcb-50e4c4f1d20e",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-002",
+          "title": "Användning och sparande",
+          "description": "En enda fil öppnas i webbläsare utan installation. Återställ tidigare arbete från nedladdad fil, exempelvis JSON. Lagring i localStorage endast efter eget val.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 1
+        },
+        {
+          "id": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-003",
+          "title": "Projektets startpunkt",
+          "description": "README.md på fbcc8269c61fe65ce8e994753294206b73d27069 bekräftar årshjulsplanering med flera spår i installationsfri enfilsapp.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 1
+        },
+        {
+          "id": "b1985432-29cd-4f01-a7ae-bc2c58b51c64",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-004",
+          "title": "Arbetsgruppens prioritering och export",
+          "description": "Arbetsgruppen behöver visualisera planen som stöd för prioritering. Årshjul, tabell med samtliga aktiviteter och Gantt ska alla kunna exporteras som SVG och PowerPoint.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 1
+        },
+        {
+          "id": "827d561f-4e5c-4bf3-8ee4-f865ffb9d727",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-005",
+          "title": "Redigering och spår",
+          "description": "Skapa och redigera i appen samt läsa in sparad plan. Spår namnges fritt. Aktörer knyts till aktiviteterna.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 1
+        },
+        {
+          "id": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-001",
+          "title": "Orientera sig i tid",
+          "description": "Se vad som händer under en vald period och var dagens datum ligger i förhållande till den. Perspektiven omfattar både årshjul och Gantt.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-002",
+          "title": "Förstå samtidighet och ansvar",
+          "description": "Skilja samtidiga aktiviteter i fritt namngivna spår och se aktörerna på respektive aktivitet. Ett spår är inte liktydigt med en aktör.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "10515aef-4a46-41bc-95f6-699ce4f1e50f",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-003",
+          "title": "Förklara en aktivitets sammanhang",
+          "description": "Ur översikten kunna urskilja vad som ingår i en aktivitet och vad den är beroende av. Del av och beroende av är olika frågor.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "90855122-7587-4805-bd5c-c7dcae181556",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-004",
+          "title": "Behålla kontroll över planen",
+          "description": "Öppna verktyget utan installation, återuppta arbete från en egen fil och själv avgöra om webbläsaren får lagra planen beständigt.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-005",
+          "title": "Prioritera tillsammans",
+          "description": "Arbetsgruppen behöver kunna motivera vad som bör ske först utifrån en gemensam bild av tid, samtidighet och samband. Själva beslutet ligger hos gruppen.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "248770d9-111f-42da-a53e-9fd158dbeaf4",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-006",
+          "title": "Ta med planen till mötet",
+          "description": "Ta ut årshjul, en tabell över samtliga aktiviteter och Gantt i såväl SVG som PowerPoint för användning utanför appen.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "603ceb3f-6cf5-46dc-a583-a9e181c41209",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-007",
+          "title": "Underhålla arbetsgruppens plan",
+          "description": "Skapa en plan från tomt läge, ändra aktiviteter och fortsätta i en återläst plan utan extern redigering.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Behovstolkning · P1",
+          "rev": 1
+        },
+        {
+          "id": "77ab50b4-53ee-490a-a8c8-756fe68b0385",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-001",
+          "title": "Rätt period och datum",
+          "description": "Jämför deltagarens svar med facit för helår, varje kvartal, två år i hjulet och år, kvartal, månad i Gantt. Föreslagen nivå är rätt period och korrekt placering av idag i samtliga fall, även när idag ligger utanför perioden.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 1,
+          "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+        },
+        {
+          "id": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-002",
+          "title": "Inga missade parallella aktiviteter",
+          "description": "Jämför varje pågående aktivitets kombination av aktivitets-ID, spår och aktör med facit för vald dag. Räkna saknade, extra och felkopplade relationer. Förslag är noll fel. Två aktiviteter vars aktörer bytt plats ska ge två felkopplade aktiviteter.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 1,
+          "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+        },
+        {
+          "id": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-003",
+          "title": "Rätt tolkning av samband",
+          "description": "Visa en aktivitet som har både en delaktivitet och ett externt förvillkor i planen. Låt deltagaren identifiera båda och ange riktningen. Förslag är två korrekta svar utan sammanblandning.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 1,
+          "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+        },
+        {
+          "id": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-004",
+          "title": "Återuppta utan ofrivillig lagring",
+          "description": "Öppna filen utan installation, spara en plan, stäng och återläs i ny session. Jämför innehåll och kontrollera appens beständiga lagring före och efter aktivt val. Förslag är noll förlorade uppgifter och noll beständiga planposter utan medgivande.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 1,
+          "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+        },
+        {
+          "id": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-005",
+          "title": "Motivera vad som ska ske först",
+          "description": "Gruppen kan välja vad som behöver ske först, förklara hur samtidighet och en gemensam aktör påverkar valet och respektera ett uttryckligt beroende. En registrerad prioritet ensam visar inte att målet nåtts.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 7,
+          "method": "Förslag till validering vid första grupprovet och efter första egna planeringsperioden. Basvärde okänt. A 1–10 maj och B 5–15 maj delar aktör X. A måste föregå B. Be gruppen ange ordning, överlapp, berörd aktör och följd för B. Facit är A före B, 5–10 maj, X och att B:s start behöver omprövas. Kräv fyra rätt av fyra och kontrollera att gruppens egna prioriteringar kan anges och återges för rätt aktivitet. Byt beroenderiktning i ett motfall. Ordningen ska då vändas. Mät tid och extra underlag separat. Ingen automatisk datumflytt eller bestämd prioritetsskala ingår i facit.",
+          "hadGoalLogic": {
+            "version": 1,
+            "mode": "AND",
+            "members": [
+              {
+                "mode": "OR",
+                "members": [
+                  "FK-001",
+                  "FK-002"
+                ]
+              },
+              "FK-004",
+              "FK-006",
+              "FK-007",
+              "IFK-004"
+            ],
+            "paths": {
+              "FK-001": [
+                "0204725b-763f-41e5-9bcb-59eacea0091e",
+                "5db2a7a9-2751-401c-9f3c-c97f2cd8dc13"
+              ],
+              "FK-002": [
+                "0204725b-763f-41e5-9bcb-59eacea0091e",
+                "08582e7d-b2e0-4cf3-a278-18d7acdffbd1"
+              ],
+              "FK-004": [
+                "03410d58-a8a0-4e04-81e3-717a63c244ed",
+                "371f5a52-51da-4463-b6d5-4abd8a92b7fc"
+              ],
+              "FK-006": [
+                "206dcae3-018a-47fb-a4e5-32096c36e88c",
+                "5a92f008-3e41-471a-8283-fc947c1862b1"
+              ],
+              "FK-007": [
+                "ba127039-56aa-4030-9588-cc9f109d3091",
+                "4e0eb39a-253b-434e-87bc-4e6c5073bbf1"
+              ],
+              "IFK-004": [
+                "03410d58-a8a0-4e04-81e3-717a63c244ed",
+                "2137d45a-6e9c-458b-9e34-f6f61f1a4053"
+              ]
+            },
+            "context": "Förmågor för ett enskilt prioriteringsprov. Båda tidsvyerna ingår i produkten. Strukturell täckning styrker inte måluppfyllelse."
+          }
+        },
+        {
+          "id": "66cd4248-1b1c-45a9-bc6f-72afbef12985",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-006",
+          "title": "Användbara mötesunderlag",
+          "description": "Öppna alla sex kombinationer av vy och format utanför appen. Jämför datum, etiketter och aktiviteter med källplanen vid avsedd visningsstorlek. Föreslagen nivå är sex läsbara utfall utan bortfall. Tabellen ska omfatta hela planen även om hjulet visar ett kvartal.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 1,
+          "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+        },
+        {
+          "id": "67204148-58e5-42ac-a49b-8dc6aacf6a1e",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-007",
+          "title": "Redigera från två startlägen",
+          "description": "Låt en deltagare skapa och ändra en aktivitet från tom plan och sedan ändra den efter återläsning. Kontrollera namn, datum, spår och aktörer mot avsett resultat i båda fallen. Förslag är två korrekta utfall utan externt verktyg.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Mätförslag · P1",
+          "rev": 1,
+          "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+        },
+        {
+          "id": "5645d472-df9b-40b1-b49e-a26fab9c2859",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-006",
+          "title": "Beslutsrunda 1",
+          "description": "Produktägaren valde V1 B, V2 B och V3 C den 22 december 2026.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 2
+        },
+        {
+          "id": "92a47c98-d7bf-4802-a8c1-c31e0adc3253",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-001",
+          "title": "V1 B · Manuell prioritering",
+          "description": "Gruppen ska själv kunna ange prioritet per aktivitet vid visuell jämförelse. Automatisk konfliktanalys av resurser ingår inte i detta beslut.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 2
+        },
+        {
+          "id": "e8272913-16d4-43b3-82cb-2d9c946da79a",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-002",
+          "title": "V2 B · Redigerbar tabell",
+          "description": "Exportera hjul och Gantt som skalbara bilder i PowerPoint och aktivitetstabellen som redigerbar tabell. Helt redigerbara diagramformer krävs inte.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 2
+        },
+        {
+          "id": "6847ee31-b0e7-4086-ae5b-b628e694a1bd",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-003",
+          "title": "V3 C · Jämförelse och kontinuitet",
+          "description": "Två årshjul för jämförelse och ett sammanhängande Gantt över 24 månader för förlopp över årsskiftet.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 2
+        },
+        {
+          "id": "19960927-dee8-4592-917f-f127074f6c83",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-001",
+          "title": "Växla tidsperspektiv",
+          "description": "Arbetsgruppen ska kunna jämföra perioder och sätta dagens datum i relation till planen.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-002",
+          "title": "Se samtidighet",
+          "description": "Gruppen ska kunna skilja överlappande aktiviteter och deras aktörer åt även inom ett spår.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-003",
+          "title": "Följa samband",
+          "description": "Gruppen ska kunna bryta ut delaktiviteter och beroenden och förstå deras olika betydelse.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-004",
+          "title": "Återuppta på egna villkor",
+          "description": "Planeraren ska kunna använda och återställa planen utan installation eller krav på beständig webbläsarlagring.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "8bcd5bf8-c83a-4e37-b524-c02b05bfde88",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-005",
+          "title": "Dokumentera prioritering",
+          "description": "Gruppen ska kunna jämföra aktiviteter och registrera sitt prioriteringsbeslut på respektive aktivitet.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-006",
+          "title": "Använda underlag utanför appen",
+          "description": "Mötesledaren ska kunna ta med samtliga tre representationer till SVG och PowerPoint.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "52258335-8af5-48d5-970e-6f641c598ae9",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-007",
+          "title": "Förvalta planen",
+          "description": "Planeraren ska kunna skapa och ändra aktiviteter direkt i en tom eller återläst plan.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-001",
+          "title": "Årshjul",
+          "description": "Visa helår, valfritt enskilt kalenderkvartal Q1–Q4 och två jämförbara årshjul samtidigt.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-002",
+          "title": "Gantt",
+          "description": "Visa månad, kvartal, helår och 24 månader på en sammanhängande tidsaxel.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-003",
+          "title": "Dagens datum",
+          "description": "Visa aktuellt datum i hjul och Gantt. Markera dagens position när den omfattas av perioden.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-004",
+          "title": "Aktiviteter och spår",
+          "description": "Skapa och redigera aktiviteter med tid, fritt namngivet spår och möjlighet till flera aktörer utan obligatoriskt rollval. Tillåt samtidiga aktiviteter inom samma spår.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 4
+        },
+        {
+          "id": "f5ab5567-fdc3-451b-9e82-6dbdd1b345fb",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-005",
+          "title": "Delaktiviteter",
+          "description": "Visa en huvudaktivitets direkta delaktiviteter separat med kopplingen till huvudaktiviteten bevarad. Tillåt endast en nivå under huvudaktiviteten.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 3
+        },
+        {
+          "id": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-006",
+          "title": "Beroenden",
+          "description": "Visa föregångare och efterföljare. Markera när aktiviteter med ett uttryckligt beroende överlappar eller ligger i fel ordning, även om de har olika aktörer. Markeringen är oberoende av aktörsvarningens inställning.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 3
+        },
+        {
+          "id": "12e5189e-581b-4204-a961-b76db8db7420",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-007",
+          "title": "Prioritet",
+          "description": "Ange, ändra och visa Hög, Normal, Låg eller Ej angiven per aktivitet. Det ska gå att återgå till Ej angiven utan att värdet ersätts med Normal.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 4
+        },
+        {
+          "id": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-008",
+          "title": "Sparfil",
+          "description": "Ladda ned och återläs hela planen som JSON med datum, spår, aktörer, prioritet, delaktiviteter och beroenden. Filvägen kräver ingen lokal lagring.",
+          "status": "Draft",
+          "priority": "Critical",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6
+        },
+        {
+          "id": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-009",
+          "title": "Välja och ta bort lokal kopia",
+          "description": "Användaren kan slå på lokalt sparande för den aktuella sessionen. Efter aktivering och en ändring ska den senast lokalt sparade planen kunna öppnas vid nästa start. Vid ny session är automatiskt sparande avstängt. Om en kopia finns erbjuds öppna eller radera utan att namn eller innehåll visas innan öppning. Att öppna kopian återaktiverar inte sparandet. Efter radering kan kopian inte öppnas eller erbjudas vid nästa start. En tidigare nedladdad fil påverkas inte.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 7,
+          "motive": "Användaren styr åtkomst och lagring. localStorage anges i SRC-002, sessionsval och radering i SRC-012. Definition av sessionsgräns återstår."
+        },
+        {
+          "id": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-010",
+          "title": "Komplett aktivitetstabell",
+          "description": "Sammanställ samtliga aktiviteter i planen som tabell för export.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-011",
+          "title": "SVG",
+          "description": "Exportera årshjul, Gantt och komplett aktivitetstabell som skalbar grafik i SVG-format.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 7
+        },
+        {
+          "id": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-012",
+          "title": "PowerPoint",
+          "description": "Exportera till PowerPoint med årshjul och Gantt som skalbara bilder och samtliga aktiviteter i redigerbara tabellceller.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 7
+        },
+        {
+          "id": "28fcfaa4-51f1-417c-a097-c6677b7a6c7e",
+          "kind": "IFK",
+          "stageId": "ifk",
+          "code": "IFK-001",
+          "title": "Installationsfri användning",
+          "description": "En enda applikationsfil ska kunna öppnas i webbläsare utan installation.",
+          "status": "Draft",
+          "priority": "Critical",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "b87988af-e0d0-46d2-a152-c9452de49362",
+          "kind": "BR",
+          "stageId": "br",
+          "code": "BR-001",
+          "title": "Aktivt val för lagring",
+          "description": "Utan uttryckligt val får appen inte beständigt lagra planen i webbläsaren. Nedladdning ska kunna användas oberoende av detta val.",
+          "status": "Draft",
+          "priority": "Critical",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 2
+        },
+        {
+          "id": "65d5130f-a342-42ec-9237-44e1439de286",
+          "kind": "IFK",
+          "stageId": "ifk",
+          "code": "IFK-002",
+          "title": "Bevara pågående arbete",
+          "description": "Förslag. Vid avbruten eller ogiltig import ska den öppna planen förbli oförändrad. Ersättning av osparat arbete kräver bekräftelse.",
+          "status": "Draft",
+          "priority": "Critical",
+          "owner": "Produktägare",
+          "reference": "Förslag · ej beslutat",
+          "rev": 2
+        },
+        {
+          "id": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+          "kind": "IFK",
+          "stageId": "ifk",
+          "code": "IFK-003",
+          "title": "Lokal behandling",
+          "description": "Förslag. Alla funktioner inklusive export fungerar utan nätverk. Inget planinnehåll skickas till extern tjänst.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Förslag · ej beslutat",
+          "rev": 2
+        },
+        {
+          "id": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+          "kind": "BR",
+          "stageId": "br",
+          "code": "BR-002",
+          "title": "En aktivitet över periodgräns",
+          "description": "Förslag. Visa överlappande del i varje berörd period utan att ändra ursprungsdatum eller skapa extra poster i helplanens tabell.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Förslag · ej beslutat",
+          "rev": 2
+        },
+        {
+          "id": "7898c85a-08b3-4313-af9f-55a412ed6bbb",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-007",
+          "title": "Beslutsrunda 2",
+          "description": "V4–V6. Verktyget är främst visuellt. Uppmärksamma överlapp och fel ordning vid beroenden. En nivå delaktiviteter. Separat valbar varning när en aktör deltar i samtidiga aktiviteter eftersom längre projekt kan pågå parallellt.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 3
+        },
+        {
+          "id": "9b3489dd-fd32-4f63-a99b-a5d5223764b0",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-004",
+          "title": "V4 · Visa avvikande datum",
+          "description": "Markera överlapp eller omvänd ordning vid ett angivet beroende. Gruppen bedömer själv om planen behöver ändras. Ingen automatisk omplanering eller blockering på grund av markeringen.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 3
+        },
+        {
+          "id": "25e48f3c-d971-421e-bfc4-527ca5936b4f",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-005",
+          "title": "V5 · En nivå",
+          "description": "En huvudaktivitet kan ha flera direkta delaktiviteter. Dessa kan inte i sin tur ha egna delaktiviteter.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 3
+        },
+        {
+          "id": "44db9f76-3314-4a79-9e02-693e85e82a05",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-006",
+          "title": "V6 · Valbar aktörsvarning",
+          "description": "Låt användaren visa eller dölja en separat varning om samma aktör deltar i samtidiga aktiviteter. Parallella projekt är tillåtna. Varningen innebär ingen bedömning av kapacitet.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 3
+        },
+        {
+          "id": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-013",
+          "title": "Samtidighet för en aktör",
+          "description": "När visningen är på, peka ut gemensam aktör och berörda samtidiga aktiviteter även över olika spår. Avstängning döljer endast aktörsvarningen. Ett beroende krävs inte.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 3
+        },
+        {
+          "id": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+          "kind": "BR",
+          "stageId": "br",
+          "code": "BR-003",
+          "title": "Varningar är rådgivande",
+          "description": "Varken en datumvarning eller en aktörsvarning får flytta datum eller hindra användaren från att spara. Ett gemensamt spår räcker inte för att utlösa någon av varningarna.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 3
+        },
+        {
+          "id": "0e5a62e0-6ae3-44e3-8af0-e98072743913",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-008",
+          "title": "Beslutsrunda 3",
+          "description": "V7–V9. Håll aktörshanteringen enkel med få klick och en gemensam inställning. Aktiviteter i samma spår kan behöva överlappa. Prioritet hög, normal, låg eller ej angiven.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 4
+        },
+        {
+          "id": "b146dbcc-e086-4df0-9c65-955a4815fc9d",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-007",
+          "title": "V7 · Gemensam inställning",
+          "description": "Flera aktörer ska kunna anges utan obligatoriska rollval per aktivitet. Hantera gemensamt arbetssätt via meny eller inställningar. Exakta rollalternativ är öppna.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 4
+        },
+        {
+          "id": "a57cb5f6-0eec-43a8-829c-bb4d135b2acc",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-008",
+          "title": "V8 · Tillåt överlapp inom spår",
+          "description": "Flera aktiviteter i samma spår får pågå samtidigt. Spåret medför inget krav på tidsföljd. Gränsfallet med byte samma dag vid ett uttryckligt beroende är ännu öppet.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 4
+        },
+        {
+          "id": "8ef6e5ae-87eb-4cc3-8e26-c39f8076157f",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-009",
+          "title": "V9 · Fyra prioritetsval",
+          "description": "Använd Hög, Normal, Låg eller Ej angiven. Ej angiven är skilt från Normal.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 4
+        },
+        {
+          "id": "2bb0365a-1a59-4ae9-9724-6bc9fc111687",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-014",
+          "title": "Gemensamt aktörsval",
+          "description": "En inställning för aktörshantering ska slå igenom för planens aktiviteter utan att användaren behöver göra om valet på varje aktivitet. Exakt innehåll behöver preciseras.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 4
+        },
+        {
+          "id": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "kind": "IFK",
+          "stageId": "ifk",
+          "code": "IFK-004",
+          "title": "Identifiera samtidiga aktiviteter",
+          "description": "I både årshjul och Gantt ska varje överlappande aktivitet kunna identifieras med rätt namn, tidsintervall, spår och aktörskopplingar. Ingen aktivitet får försvinna eller förväxlas med en annan.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 7,
+          "method": "Föreslaget läsprov med 5 respektive 10 spår och 50 aktiviteter. Lägg A 1–10 maj och B 5–15 maj i samma spår med gemensam aktör X och var sin ytterligare aktör. Jämför varje uppgift för samtliga aktiviteter i överlappet med facit i båda vyer. Noll uteblivna eller felkopplade aktiviteter. Ett byte av de ytterligare aktörerna ger två fel. Skärmstorlek och största samtidighet är öppna."
+        },
+        {
+          "id": "f1f995e3-22e0-477c-8bf6-7cbcd48381e8",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-009",
+          "title": "Precisering av V8",
+          "description": "Parallella bågar inom samma aktörslane i årshjulet.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 5
+        },
+        {
+          "id": "76ab2f90-6ef1-48ff-9213-7b06b2cd1446",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-010",
+          "title": "V8 · Parallella bågar i aktörsspåret",
+          "description": "Årshjulet visar överlappande aktiviteter i samma aktörsspår som parallella bågar inom det spåret. Beslutet gäller årshjulet och lämnar Gantts utformning öppen.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 5
+        },
+        {
+          "id": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-015",
+          "title": "Parallella bågar inom ett aktörsspår",
+          "description": "I årshjulet ska olika aktiviteter som överlappar i ett aktörsspår visas som separata parallella bågar inom samma spår. Behåll respektive start- och slutdatum utan att användaren behöver skapa fler spår. Visningen gäller även när aktörsvarningar är avstängda.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 7,
+          "method": "Med A 1–10 maj och B 5–15 maj ska två bågar synas 5–10 maj i samma spår. Kontrollera båda ändpunkterna och att antalet spår är oförändrat med varningen av och på. Samma aktivitet med två aktörer prövas separat via FK-018.",
+          "motive": "Bågformen är ett uttryckligt produktbeslut i BES-010. Geometri, ritteknik och exakt layout förblir öppna."
+        },
+        {
+          "id": "c62d8654-b958-4745-b930-75439fa1abd9",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-010",
+          "title": "Användning och omfattning",
+          "description": "V10. Kommunikationsverktyg för både eget arbete och gemensamma möten. Normalt 5–10 spår och upp till 50 aktiviteter.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 6
+        },
+        {
+          "id": "710be9b4-7d24-413e-a79b-ea74c0e02ad5",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-011",
+          "title": "Läsbar översikt och visuell fördjupning",
+          "description": "V11. Namn där de ryms, annars nummer med matchande lista. Vid månadsklick eller zoom ska täta aktiviteter kunna säras visuellt med tydlig koppling till ursprunget.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 6
+        },
+        {
+          "id": "64c4347b-a823-4ccc-b397-aa74fa5aa140",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-012",
+          "title": "Sparval",
+          "description": "V12. JSON som standard. Aktivering av lokal lagring för den aktuella sessionen och möjlighet att radera den lokala kopian.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 6
+        },
+        {
+          "id": "6fab37ee-80f3-4686-909e-ea1475154e01",
+          "kind": "BEH",
+          "stageId": "needs",
+          "code": "BEH-008",
+          "title": "Förbereda och kommunicera planen",
+          "description": "Den som arbetar själv behöver kunna reda ut detaljer och sedan visa helheten för andra utan att bygga en separat mötesplan.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6
+        },
+        {
+          "id": "b411e708-1b3d-4c32-86df-b830186f1ac0",
+          "kind": "MAL",
+          "stageId": "goals",
+          "code": "MAL-008",
+          "title": "Samma plan fungerar enskilt och gemensamt",
+          "description": "Låt en person reda ut ett tätt månadsavsnitt och en annan identifiera samma aktiviteter från översikten utan muntlig vägledning. Föreslagen nivå är rätt namn, tid och spår för samtliga valda aktiviteter.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6,
+          "method": "Basvärde okänt. Jämför identifierade aktiviteter med facit vid första enskilda prov och nästa presentation."
+        },
+        {
+          "id": "e77ff4e0-02de-4f1d-8627-330271485d4c",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-011",
+          "title": "V10 · Eget arbete och kommunikation",
+          "description": "Utgå från 5–10 spår och upp till 50 aktiviteter som provprofil för både eget arbete och presentation. Ingen hård maxgräns eller beslutad gräns för samtidighet.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 6
+        },
+        {
+          "id": "7829fde1-d16c-4fa9-9e23-d167f9cd4bdd",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-012",
+          "title": "V11 · Översikt och fördjupning",
+          "description": "Visa namn där de ryms, annars nummer med matchande lista. Vid månadsklick eller zoom ska täta aktiviteter kunna skiljas åt med synlig förankring i hjulet. Exakt rörelse och utformning är öppna.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 6
+        },
+        {
+          "id": "7e39e14e-97a2-400d-b88a-8c89e9011e15",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-013",
+          "title": "V12 · JSON och frivillig lokal kopia",
+          "description": "JSON är ordinarie sparfil. Tillåt aktivering av lokal lagring för den aktuella sessionen. En ny session börjar med automatisk lagring avstängd. Erbjud radering av lokal kopia.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 6
+        },
+        {
+          "id": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "kind": "AKR",
+          "stageId": "akr",
+          "code": "AKR-008",
+          "title": "Förbereda och förklara i samma plan",
+          "description": "Planeraren ska kunna granska täta aktiviteter på egen hand och återgå till en översikt som kan förstås utan interaktion.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6
+        },
+        {
+          "id": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-016",
+          "title": "Namn och numrerad lista",
+          "description": "I årshjulet ska namn som inte ryms ersättas med unika nummer kopplade till fullständiga namn i en matchande lista. Kopplingen ska gå att läsa även i SVG och PowerPoint utan klick.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6
+        },
+        {
+          "id": "605cc58c-6ee1-4076-be61-6fef45448a50",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-017",
+          "title": "Fokusera en månad",
+          "description": "Vid månadsklick eller inzoomning ska täta aktiviteter kunna säras visuellt med synlig koppling till respektive ursprungsbåge. Återgång återställer tidigare översikt utan ändring av planens data.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6
+        },
+        {
+          "id": "ef640606-5307-4a01-9102-77899faa7656",
+          "kind": "IFK",
+          "stageId": "ifk",
+          "code": "IFK-005",
+          "title": "Läsbar plan i normal omfattning",
+          "description": "Pröva översikt, fördjupning och statiskt årshjul med 5 respektive 10 spår och 50 aktiviteter. Varje aktivitet ska kunna identifieras via namn eller entydig hänvisning. Ingen gräns för inmatning härleds ur provet.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 6
+        },
+        {
+          "id": "c54899ed-341b-4f9d-a8ee-53f9198277d4",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-013",
+          "title": "Återstart och gemensam aktivitet",
+          "description": "V13. Erbjud öppning eller radering utan att visa innehållet. V14. En gemensam aktivitetsbåge kan löpa över intilliggande aktörsspår. Hjälp annars användaren att växla.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 7
+        },
+        {
+          "id": "0a92f031-12ce-4383-92bf-3b1cc95b1514",
+          "kind": "SRC",
+          "stageId": "source",
+          "code": "SRC-014",
+          "title": "Första delens omfattning",
+          "description": "V15. Samtliga tre alternativ valdes. Grundflöde med JSON, SVG av årshjulet och Gantt ska alla ingå från början.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Källreferat · 2026-12-22",
+          "rev": 7
+        },
+        {
+          "id": "12770a0a-bbc7-48b6-a1f3-605f4bc4b4bb",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-014",
+          "title": "V13 · Neutral återstart",
+          "description": "Erbjud öppning eller radering av lokal kopia utan att visa planens namn eller innehåll före val. Automatisk lagring förblir av tills den aktiveras igen.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 7
+        },
+        {
+          "id": "63fb716c-5142-4bb0-a241-a0120406f9f7",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-015",
+          "title": "V14 · Gemensam aktivitet",
+          "description": "För två intilliggande aktörsspår ska det gå att visa en gemensam aktivitetsbåge över båda. För åtskilda spår ska användaren kunna växla. Exakt växling är öppen.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 7
+        },
+        {
+          "id": "4ef89ddc-5ff8-41ae-a81f-1845b9320e3a",
+          "kind": "BES",
+          "stageId": "bes",
+          "code": "BES-016",
+          "title": "V15 · Första omfattning",
+          "description": "Första delen ska omfatta skapa, prioritera, granska årshjul och återuppta via JSON. Dessutom ingår SVG-export av årshjulet samt en Ganttvy. Vilka Ganttperioder som ingår är öppet. V15 avgör inte när SVG-export av Gantt eller tabell ska levereras.",
+          "status": "Approved",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Produktbeslut · 2026-12-22",
+          "rev": 7,
+          "hadScope": [
+            {
+              "code": "FK-004",
+              "part": "Skapa och ändra"
+            },
+            {
+              "code": "FK-007",
+              "part": "Prioritera"
+            },
+            {
+              "code": "FK-001",
+              "part": "Granska årshjul"
+            },
+            {
+              "code": "FK-008",
+              "part": "Återuppta via JSON"
+            },
+            {
+              "code": "FK-011",
+              "part": "Endast årshjulet är uttryckligen valt för SVG i denna del"
+            },
+            {
+              "code": "FK-002",
+              "part": "Visa Gantt, periodurval öppet"
+            }
+          ],
+          "motive": "V15 anger minsta omfattning inför P3. Befintliga förmågor får ett urval för första delen. Urvalet är ingen ny funktion eller startspärr."
+        },
+        {
+          "id": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+          "kind": "FK",
+          "stageId": "fk",
+          "code": "FK-018",
+          "title": "Gemensam aktivitet i årshjulet",
+          "description": "För två intilliggande aktörsspår ska användaren kunna se samma aktivitet som en sammanhängande båge över båda. Om spåren ligger isär ska det gå att växla mellan berörda aktörers visning utan att tilldela mellanliggande aktörer aktiviteten. Samma aktivitet behåller identitet och datum.",
+          "status": "Draft",
+          "priority": "High",
+          "owner": "Produktägare",
+          "reference": "Härlett krav · för granskning",
+          "rev": 7
+        }
+      ],
+      "edges": [
+        {
+          "id": "f49975e2-b1bf-4bd9-a8b2-af9c3a35e4b5",
+          "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+          "targetId": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "163739ef-ee48-48fa-9f34-60df518d0185",
+          "sourceId": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+          "targetId": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "039d3c02-2d75-4756-a78b-14c047de5dff",
+          "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+          "targetId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "3db0dcce-670d-41db-a70c-95b454d49314",
+          "sourceId": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+          "targetId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "4edfb775-0d4f-4760-9ff7-b955a2756aea",
+          "sourceId": "827d561f-4e5c-4bf3-8ee4-f865ffb9d727",
+          "targetId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "35eaa521-5751-4d84-979e-b4a7b9803f9c",
+          "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+          "targetId": "10515aef-4a46-41bc-95f6-699ce4f1e50f",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "b08845ae-ae70-489c-ba14-c418d56b976c",
+          "sourceId": "20677ee5-283b-40f1-9dcb-50e4c4f1d20e",
+          "targetId": "90855122-7587-4805-bd5c-c7dcae181556",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "8aedeab2-c49d-46b1-a9d6-8d183de1348f",
+          "sourceId": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+          "targetId": "90855122-7587-4805-bd5c-c7dcae181556",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "3a60458c-46bd-43f0-88bb-8406c6a7c813",
+          "sourceId": "b1985432-29cd-4f01-a7ae-bc2c58b51c64",
+          "targetId": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "ff53e01b-c12f-43c2-8c07-ced5103c3ba3",
+          "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+          "targetId": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "efdf8436-d29f-49e0-93d9-16ef17b6c774",
+          "sourceId": "b1985432-29cd-4f01-a7ae-bc2c58b51c64",
+          "targetId": "248770d9-111f-42da-a53e-9fd158dbeaf4",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "8f7a7d0f-52e5-42fd-bf1f-2ab9afb6863b",
+          "sourceId": "827d561f-4e5c-4bf3-8ee4-f865ffb9d727",
+          "targetId": "603ceb3f-6cf5-46dc-a583-a9e181c41209",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "78f135c0-cb3a-4508-bdda-08c812f46f1a",
+          "sourceId": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+          "targetId": "77ab50b4-53ee-490a-a8c8-756fe68b0385",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "696616b7-d60f-4925-ba5c-d98431338ce1",
+          "sourceId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+          "targetId": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "8532128f-9e84-4e0d-a942-9ac8e6a5cc24",
+          "sourceId": "10515aef-4a46-41bc-95f6-699ce4f1e50f",
+          "targetId": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "60275e3d-e59d-4dfd-bb7f-102461f8b9f4",
+          "sourceId": "90855122-7587-4805-bd5c-c7dcae181556",
+          "targetId": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "32648f2c-7e76-4561-b8f8-147f7ebd7f76",
+          "sourceId": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+          "targetId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "d01656ae-639d-41c0-9e2b-64c9b3ce9048",
+          "sourceId": "248770d9-111f-42da-a53e-9fd158dbeaf4",
+          "targetId": "66cd4248-1b1c-45a9-bc6f-72afbef12985",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "425b8c22-bbc6-4c26-a8e5-ce58560f7bb8",
+          "sourceId": "603ceb3f-6cf5-46dc-a583-a9e181c41209",
+          "targetId": "67204148-58e5-42ac-a49b-8dc6aacf6a1e",
+          "type": "Derives",
+          "note": "",
+          "rev": 1
+        },
+        {
+          "id": "54e7b3ce-e2e1-4855-b228-2d3d8e0f7799",
+          "sourceId": "5645d472-df9b-40b1-b49e-a26fab9c2859",
+          "targetId": "92a47c98-d7bf-4802-a8c1-c31e0adc3253",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "dd53e132-c6b2-4caa-9db0-c05c6e352434",
+          "sourceId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "targetId": "92a47c98-d7bf-4802-a8c1-c31e0adc3253",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "928b4609-dbbe-47b7-87f6-dda666162478",
+          "sourceId": "5645d472-df9b-40b1-b49e-a26fab9c2859",
+          "targetId": "e8272913-16d4-43b3-82cb-2d9c946da79a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "c49f98f6-f982-4b87-8594-ef6275203b53",
+          "sourceId": "66cd4248-1b1c-45a9-bc6f-72afbef12985",
+          "targetId": "e8272913-16d4-43b3-82cb-2d9c946da79a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "c4afbe06-e55b-410f-9362-12f08a449fe1",
+          "sourceId": "5645d472-df9b-40b1-b49e-a26fab9c2859",
+          "targetId": "6847ee31-b0e7-4086-ae5b-b628e694a1bd",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "bf9cab07-01fd-4b91-9ba0-a3bd7bbba450",
+          "sourceId": "77ab50b4-53ee-490a-a8c8-756fe68b0385",
+          "targetId": "6847ee31-b0e7-4086-ae5b-b628e694a1bd",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "73a523b8-6327-4fd9-8558-44c153ff3dc1",
+          "sourceId": "77ab50b4-53ee-490a-a8c8-756fe68b0385",
+          "targetId": "19960927-dee8-4592-917f-f127074f6c83",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "bcd73155-cda5-47a3-ab9e-d52b7c5c54f2",
+          "sourceId": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "targetId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "ea2164a2-928d-4c58-8b49-29b3ef01485a",
+          "sourceId": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+          "targetId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "a7de4227-9691-42c9-99db-10520c790b3e",
+          "sourceId": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+          "targetId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "ba127039-56aa-4030-9588-cc9f109d3091",
+          "sourceId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "targetId": "8bcd5bf8-c83a-4e37-b524-c02b05bfde88",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "01159268-71f4-40fb-a0b7-4cf6a6b0aa9e",
+          "sourceId": "92a47c98-d7bf-4802-a8c1-c31e0adc3253",
+          "targetId": "8bcd5bf8-c83a-4e37-b524-c02b05bfde88",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "42be6041-dc95-4cf5-9f2d-721f3ab8f538",
+          "sourceId": "66cd4248-1b1c-45a9-bc6f-72afbef12985",
+          "targetId": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "21f33a06-43dd-40d6-889e-741e0020df6a",
+          "sourceId": "67204148-58e5-42ac-a49b-8dc6aacf6a1e",
+          "targetId": "52258335-8af5-48d5-970e-6f641c598ae9",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "5db2a7a9-2751-401c-9f3c-c97f2cd8dc13",
+          "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+          "targetId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "88397856-ff00-46f7-8354-281717c299c3",
+          "sourceId": "6847ee31-b0e7-4086-ae5b-b628e694a1bd",
+          "targetId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "08582e7d-b2e0-4cf3-a278-18d7acdffbd1",
+          "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+          "targetId": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "179450ad-0943-482f-8de5-214b194ed4e4",
+          "sourceId": "6847ee31-b0e7-4086-ae5b-b628e694a1bd",
+          "targetId": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "0aaa156d-50ba-426e-af2b-745261e9fbff",
+          "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+          "targetId": "3d8c279e-b14e-40b9-a655-9ee19053f91b",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "371f5a52-51da-4463-b6d5-4abd8a92b7fc",
+          "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "targetId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "67e21839-639f-4d61-8f0d-ea33fe5e2651",
+          "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+          "targetId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "c841dd9f-13af-40ec-903d-d705d5f7c578",
+          "sourceId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+          "targetId": "f5ab5567-fdc3-451b-9e82-6dbdd1b345fb",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "5a92f008-3e41-471a-8283-fc947c1862b1",
+          "sourceId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+          "targetId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "4e0eb39a-253b-434e-87bc-4e6c5073bbf1",
+          "sourceId": "8bcd5bf8-c83a-4e37-b524-c02b05bfde88",
+          "targetId": "12e5189e-581b-4204-a961-b76db8db7420",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "0e083460-3c05-4dc4-a307-49f47e6b24e3",
+          "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+          "targetId": "12e5189e-581b-4204-a961-b76db8db7420",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "44095dae-6a39-49c5-a56b-c3f7e601b1ba",
+          "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "7134708b-5026-492f-b301-cf3759a85015",
+          "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "3a9001b3-c88f-4d58-94b5-f23d6fe9599c",
+          "sourceId": "12e5189e-581b-4204-a961-b76db8db7420",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "f1f4e4c7-8373-45b7-8d1f-2f1c5e7a03ce",
+          "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "dce016b1-c786-42a4-829d-523e804a590c",
+          "sourceId": "f5ab5567-fdc3-451b-9e82-6dbdd1b345fb",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "e0af21b3-bd47-4bc4-af3e-0f784a629665",
+          "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "bfe1490b-e38e-4c9a-9cbb-058c6c371226",
+          "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "targetId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "764943af-ae2f-4a14-9764-75c1e98d0be0",
+          "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "targetId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "04be1b45-75f5-4322-9845-1f365a653c98",
+          "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "3419b8c5-956d-45ae-ac6f-5d77b1940f9f",
+          "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "25a1dc24-c9b9-4d22-a69a-e90a9af3c207",
+          "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "47694f82-f86d-4150-bff1-04ea35c74ff4",
+          "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "401b5531-25e1-46e1-90f3-0bb13dc66c98",
+          "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "c14fa3d7-e4b6-44e7-a35b-d0cd2790aab6",
+          "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "be5f69fe-c29d-4fc5-a932-ce55cc7e413f",
+          "sourceId": "e8272913-16d4-43b3-82cb-2d9c946da79a",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Satisfies",
+          "note": "Skalbara diagram och redigerbara tabellceller.",
+          "rev": 7
+        },
+        {
+          "id": "2f93bd10-68c1-43a7-b533-26ff1bf07fb5",
+          "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "7cb80caa-51d4-4c32-9e4f-1ff899e4fead",
+          "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "0627a1e5-9b79-4f1f-a8e9-b1ee53446a1f",
+          "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "targetId": "28fcfaa4-51f1-417c-a097-c6677b7a6c7e",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "d56137bb-4383-4771-a69e-2d65bb28e34a",
+          "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "targetId": "b87988af-e0d0-46d2-a152-c9452de49362",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "9651f5a9-432e-405e-b5d0-8b1a108cb50d",
+          "sourceId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+          "targetId": "b87988af-e0d0-46d2-a152-c9452de49362",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "13308c45-f7e6-4a04-bc05-a5e7ae373ec2",
+          "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "targetId": "65d5130f-a342-42ec-9237-44e1439de286",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "f6bc4056-77cb-4817-9938-bddc432ed937",
+          "sourceId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "targetId": "65d5130f-a342-42ec-9237-44e1439de286",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "b730e750-0913-41c7-a10c-35081f7c3529",
+          "sourceId": "0ff83c54-2ac8-4b8c-8bd4-17dfe87e8ee6",
+          "targetId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "6ef8dffa-7a96-4d26-8b71-4e5b9225d69c",
+          "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "targetId": "7b20d15f-393a-4ab0-840d-160a51e4e7c8",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "f375f91c-6e99-450e-a39c-e27a300ff948",
+          "sourceId": "19960927-dee8-4592-917f-f127074f6c83",
+          "targetId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "0102cacc-086a-4bcd-9d83-67e41ee2bdf3",
+          "sourceId": "2c047db5-5919-4339-9892-f3e67e39f503",
+          "targetId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "b29818d2-5062-4588-bacd-e0df27795a0e",
+          "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "targetId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "f7cf7995-aea3-4f19-8dc4-cc56bc03d720",
+          "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "targetId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "97a17acd-5320-4277-a28f-fee4bf3596d7",
+          "sourceId": "91a4017b-53e1-480e-b19f-f0e90bfa316c",
+          "targetId": "7bdc1130-6325-4b5c-b36e-9a456347d33e",
+          "type": "Derives",
+          "note": "",
+          "rev": 2
+        },
+        {
+          "id": "ed319110-3110-4ca0-8d27-d21e5523bf3c",
+          "sourceId": "9b3489dd-fd32-4f63-a99b-a5d5223764b0",
+          "targetId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "13a3b610-5ae6-47cd-aaf7-f380c7179195",
+          "sourceId": "25e48f3c-d971-421e-bfc4-527ca5936b4f",
+          "targetId": "f5ab5567-fdc3-451b-9e82-6dbdd1b345fb",
+          "type": "Satisfies",
+          "note": "Precis en tillåten nivå under huvudaktiviteten.",
+          "rev": 7
+        },
+        {
+          "id": "7cd3da20-4694-49fc-aa65-32ad3c292280",
+          "sourceId": "7898c85a-08b3-4313-af9f-55a412ed6bbb",
+          "targetId": "9b3489dd-fd32-4f63-a99b-a5d5223764b0",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "d0bf0674-1d6b-497b-a759-31a1b604a6bd",
+          "sourceId": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+          "targetId": "9b3489dd-fd32-4f63-a99b-a5d5223764b0",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "2d3d1c65-94ec-4996-903d-a8b232aec95b",
+          "sourceId": "7898c85a-08b3-4313-af9f-55a412ed6bbb",
+          "targetId": "25e48f3c-d971-421e-bfc4-527ca5936b4f",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "dca2c732-0ba1-4e53-831d-7f2c88f006e7",
+          "sourceId": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+          "targetId": "25e48f3c-d971-421e-bfc4-527ca5936b4f",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "301217b9-63cc-4073-bd4d-ec3b4a47932f",
+          "sourceId": "7898c85a-08b3-4313-af9f-55a412ed6bbb",
+          "targetId": "44db9f76-3314-4a79-9e02-693e85e82a05",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "a65deef8-20ec-4051-9576-56b38b2f7b6d",
+          "sourceId": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "targetId": "44db9f76-3314-4a79-9e02-693e85e82a05",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "91309d5a-4dac-4a38-95d1-61e01a91cce1",
+          "sourceId": "44db9f76-3314-4a79-9e02-693e85e82a05",
+          "targetId": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "eabe071f-94cd-40b0-b421-ba75c733e1c4",
+          "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "targetId": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "e98d69ca-2d2b-43e7-a7c9-b217f138d8b7",
+          "sourceId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "targetId": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "14e4294d-674d-46f8-9cac-e9356fbbcd5c",
+          "sourceId": "b59fca3d-4c03-4ba6-b008-ae9baddd310c",
+          "targetId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "3ee2d4b8-ea68-4460-a2d2-ba0a44b0852e",
+          "sourceId": "16b7c87e-602e-4c9f-a397-b8a47919f62a",
+          "targetId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "6cbf9e8d-d809-4f13-aa4a-7221faca1b3e",
+          "sourceId": "9b3489dd-fd32-4f63-a99b-a5d5223764b0",
+          "targetId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "b1ba696c-1fd5-4bd2-8ee3-63f6226ce1e9",
+          "sourceId": "44db9f76-3314-4a79-9e02-693e85e82a05",
+          "targetId": "6da4a5eb-568d-4552-8970-99dd5f862de7",
+          "type": "Derives",
+          "note": "",
+          "rev": 3
+        },
+        {
+          "id": "12fec084-d8eb-4808-be15-72263c8230d1",
+          "sourceId": "b146dbcc-e086-4df0-9c65-955a4815fc9d",
+          "targetId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "a9c07505-c010-48a2-b788-34fc3a38d9ab",
+          "sourceId": "a57cb5f6-0eec-43a8-829c-bb4d135b2acc",
+          "targetId": "1c06e355-dd64-4e1a-8e60-b46c4c605db6",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "7d39b19d-2b63-4bcf-9ead-16dcf96a5cf7",
+          "sourceId": "8ef6e5ae-87eb-4cc3-8e26-c39f8076157f",
+          "targetId": "12e5189e-581b-4204-a961-b76db8db7420",
+          "type": "Satisfies",
+          "note": "Samtliga fyra val och åtskillnad mellan Normal och Ej angiven.",
+          "rev": 7
+        },
+        {
+          "id": "1f21828f-a30a-4689-8747-d7a2aed9dcac",
+          "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "25f859f5-e93f-4c43-9aac-3e0f68968f9c",
+          "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "7c72a637-2be0-40df-b7fd-3e6df769d132",
+          "sourceId": "0e5a62e0-6ae3-44e3-8af0-e98072743913",
+          "targetId": "b146dbcc-e086-4df0-9c65-955a4815fc9d",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "ec2a0bb7-b62d-4439-91be-b1f2c7fb8b48",
+          "sourceId": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "targetId": "b146dbcc-e086-4df0-9c65-955a4815fc9d",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "e5302ead-3b8c-49bf-a442-1858dda1d469",
+          "sourceId": "0e5a62e0-6ae3-44e3-8af0-e98072743913",
+          "targetId": "a57cb5f6-0eec-43a8-829c-bb4d135b2acc",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "6860003a-c372-4443-ab2b-dcf2918f2d26",
+          "sourceId": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "targetId": "a57cb5f6-0eec-43a8-829c-bb4d135b2acc",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "68a8617e-bdd7-4310-9976-787b207d5ba2",
+          "sourceId": "0e5a62e0-6ae3-44e3-8af0-e98072743913",
+          "targetId": "8ef6e5ae-87eb-4cc3-8e26-c39f8076157f",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "501010d4-db4c-426f-9dbb-c75c504658c6",
+          "sourceId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "targetId": "8ef6e5ae-87eb-4cc3-8e26-c39f8076157f",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "c774203d-7936-4ddc-bc8c-b1bb4b4bb8a4",
+          "sourceId": "b146dbcc-e086-4df0-9c65-955a4815fc9d",
+          "targetId": "2bb0365a-1a59-4ae9-9724-6bc9fc111687",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "6f8c768c-278f-48a6-85e7-c257cd98f1f7",
+          "sourceId": "52258335-8af5-48d5-970e-6f641c598ae9",
+          "targetId": "2bb0365a-1a59-4ae9-9724-6bc9fc111687",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "52849162-0fb6-4980-be0d-f2283f75b25b",
+          "sourceId": "a57cb5f6-0eec-43a8-829c-bb4d135b2acc",
+          "targetId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "2137d45a-6e9c-458b-9e34-f6f61f1a4053",
+          "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "targetId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "122d67b4-4566-4e23-bf22-0a5c06026008",
+          "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "targetId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "cee8b711-ad95-4b8f-9387-44d9fdf54f13",
+          "sourceId": "0f99e0db-c6b7-42be-a719-948605ada036",
+          "targetId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "type": "Derives",
+          "note": "",
+          "rev": 4
+        },
+        {
+          "id": "d4eec3d2-7684-49f4-b3c7-b24dcaeafdbb",
+          "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 5
+        },
+        {
+          "id": "429c602e-ceca-4051-840e-63d00a37d20f",
+          "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 5
+        },
+        {
+          "id": "590d8c8b-2693-415b-8e32-f8044499b073",
+          "sourceId": "f1f995e3-22e0-477c-8bf6-7cbcd48381e8",
+          "targetId": "76ab2f90-6ef1-48ff-9213-7b06b2cd1446",
+          "type": "Derives",
+          "note": "",
+          "rev": 5
+        },
+        {
+          "id": "fb065a61-90ee-4041-bddf-905d261eeaeb",
+          "sourceId": "a57cb5f6-0eec-43a8-829c-bb4d135b2acc",
+          "targetId": "76ab2f90-6ef1-48ff-9213-7b06b2cd1446",
+          "type": "Derives",
+          "note": "",
+          "rev": 5
+        },
+        {
+          "id": "792c9635-2bb8-4579-82aa-488f93151ede",
+          "sourceId": "76ab2f90-6ef1-48ff-9213-7b06b2cd1446",
+          "targetId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "type": "Satisfies",
+          "note": "Parallella bågar inom samma aktörsspår.",
+          "rev": 7
+        },
+        {
+          "id": "17e15adb-a148-433b-a703-02194e49ec82",
+          "sourceId": "6bcef8c7-2c4a-4b81-bd0c-3caf266738db",
+          "targetId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "type": "Derives",
+          "note": "",
+          "rev": 5
+        },
+        {
+          "id": "99f2bec9-fe1a-4198-82ba-793c40cfba63",
+          "sourceId": "dd9ffa3f-52f0-487c-b5e3-e87ae2f4e05f",
+          "targetId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "type": "Derives",
+          "note": "",
+          "rev": 5
+        },
+        {
+          "id": "2424d3d4-e490-4aed-9b28-db34e2d24dd1",
+          "sourceId": "7e39e14e-97a2-400d-b88a-8c89e9011e15",
+          "targetId": "6edadcdd-f5d8-4099-9273-75b82658b03a",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "91a62cd5-eeaa-4b01-9077-7f7836241c30",
+          "sourceId": "7e39e14e-97a2-400d-b88a-8c89e9011e15",
+          "targetId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "8a427394-55a8-4a09-9c72-6061f7ec7d6f",
+          "sourceId": "7e39e14e-97a2-400d-b88a-8c89e9011e15",
+          "targetId": "b87988af-e0d0-46d2-a152-c9452de49362",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "8d85c072-811e-4fc6-93e6-1c4a47624e25",
+          "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "80eb4938-ea13-4c9b-9477-ed980f38e67e",
+          "sourceId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "bb70313e-3ec6-4873-bd5d-69b9a1a6a72f",
+          "sourceId": "c62d8654-b958-4745-b930-75439fa1abd9",
+          "targetId": "6fab37ee-80f3-4686-909e-ea1475154e01",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "b8c2c942-51ab-4e90-a9ef-7fad0283f666",
+          "sourceId": "710be9b4-7d24-413e-a79b-ea74c0e02ad5",
+          "targetId": "6fab37ee-80f3-4686-909e-ea1475154e01",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "45f606e8-56bb-4bf5-903e-3e514ea5f399",
+          "sourceId": "6fab37ee-80f3-4686-909e-ea1475154e01",
+          "targetId": "b411e708-1b3d-4c32-86df-b830186f1ac0",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "d4656dcc-5342-4864-83d4-4895f3559ec0",
+          "sourceId": "c62d8654-b958-4745-b930-75439fa1abd9",
+          "targetId": "e77ff4e0-02de-4f1d-8627-330271485d4c",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "49ff03da-4cc0-4561-8e1a-78b947bd1031",
+          "sourceId": "b411e708-1b3d-4c32-86df-b830186f1ac0",
+          "targetId": "e77ff4e0-02de-4f1d-8627-330271485d4c",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "1ec267a0-12d5-4032-a5cb-bb4873d33c38",
+          "sourceId": "710be9b4-7d24-413e-a79b-ea74c0e02ad5",
+          "targetId": "7829fde1-d16c-4fa9-9e23-d167f9cd4bdd",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "e63c9603-9e98-4d86-afbb-518948fb7239",
+          "sourceId": "b411e708-1b3d-4c32-86df-b830186f1ac0",
+          "targetId": "7829fde1-d16c-4fa9-9e23-d167f9cd4bdd",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "d70d9cfb-7527-4d98-8a23-292e9c0c8a3c",
+          "sourceId": "64c4347b-a823-4ccc-b397-aa74fa5aa140",
+          "targetId": "7e39e14e-97a2-400d-b88a-8c89e9011e15",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "684a99b6-bbab-45d1-a64e-10daeb0aab58",
+          "sourceId": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+          "targetId": "7e39e14e-97a2-400d-b88a-8c89e9011e15",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "6896457d-dc05-42ca-b1f4-bddaa0af5d23",
+          "sourceId": "b411e708-1b3d-4c32-86df-b830186f1ac0",
+          "targetId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "500d46d9-75ee-4dc1-bdf1-cc9aa88431ff",
+          "sourceId": "e77ff4e0-02de-4f1d-8627-330271485d4c",
+          "targetId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "0f285a17-9cbc-4c5c-af47-2bdd370c575f",
+          "sourceId": "7829fde1-d16c-4fa9-9e23-d167f9cd4bdd",
+          "targetId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "93618725-9bb8-4064-b391-24b090ef9c09",
+          "sourceId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "targetId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "9550d55d-7bf0-4253-8013-e0af55218460",
+          "sourceId": "7829fde1-d16c-4fa9-9e23-d167f9cd4bdd",
+          "targetId": "c850b01a-4dc4-4566-ba64-5083c8ecc984",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "375f440f-ec3a-4e4f-aa49-289e84aaf4fb",
+          "sourceId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "targetId": "605cc58c-6ee1-4076-be61-6fef45448a50",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "e01f5b94-867b-44e1-86e8-3c40115e28d8",
+          "sourceId": "7829fde1-d16c-4fa9-9e23-d167f9cd4bdd",
+          "targetId": "605cc58c-6ee1-4076-be61-6fef45448a50",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "ef79fbdc-3aa1-4089-aa11-c43867c12103",
+          "sourceId": "dea21195-6b1c-4603-aabd-c7be9debb479",
+          "targetId": "605cc58c-6ee1-4076-be61-6fef45448a50",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "a68eead9-cc68-4470-a20d-6e41bc30a975",
+          "sourceId": "e77ff4e0-02de-4f1d-8627-330271485d4c",
+          "targetId": "ef640606-5307-4a01-9102-77899faa7656",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "fe249242-f24b-4829-8134-2d06cb5c69d3",
+          "sourceId": "d4232ece-a6ec-4c57-9e01-c141aa26eb41",
+          "targetId": "ef640606-5307-4a01-9102-77899faa7656",
+          "type": "Derives",
+          "note": "",
+          "rev": 6
+        },
+        {
+          "id": "cc834ad9-2394-48ce-8e17-803ee406c0c3",
+          "sourceId": "12770a0a-bbc7-48b6-a1f3-605f4bc4b4bb",
+          "targetId": "27af8c37-bfbf-47d8-b8f8-30873c495d8d",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "b02c35eb-08cf-49da-9998-c2164279f7e7",
+          "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+          "targetId": "4ec59b64-6eae-4a38-99ce-daea3ec6721c",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "504f73a6-0a37-44d5-9667-46f2e93c17ba",
+          "sourceId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+          "targetId": "b13f4a3e-fad7-48ce-a22e-f9eba69a46c4",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "0204725b-763f-41e5-9bcb-59eacea0091e",
+          "sourceId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "targetId": "19960927-dee8-4592-917f-f127074f6c83",
+          "type": "Derives",
+          "note": "Jämför tidsintervall i valfri tidsvy.",
+          "rev": 7
+        },
+        {
+          "id": "03410d58-a8a0-4e04-81e3-717a63c244ed",
+          "sourceId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "targetId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "type": "Derives",
+          "note": "Identifiera samtidighet och gemensam aktör.",
+          "rev": 7
+        },
+        {
+          "id": "206dcae3-018a-47fb-a4e5-32096c36e88c",
+          "sourceId": "5720c045-7070-40e2-99de-c25593b17c0c",
+          "targetId": "3e545e34-b19f-4f46-bce9-790d6fce3f70",
+          "type": "Derives",
+          "note": "Förstå beroendets riktning.",
+          "rev": 7
+        },
+        {
+          "id": "441245a0-3e73-4e8f-9e90-a9fe900b739c",
+          "sourceId": "c54899ed-341b-4f9d-a8ee-53f9198277d4",
+          "targetId": "12770a0a-bbc7-48b6-a1f3-605f4bc4b4bb",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "35f8fe89-0d1f-498b-833f-4bda81cbd1bf",
+          "sourceId": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+          "targetId": "12770a0a-bbc7-48b6-a1f3-605f4bc4b4bb",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "927cbad7-fa67-477a-93f3-97397a0eaf1a",
+          "sourceId": "c54899ed-341b-4f9d-a8ee-53f9198277d4",
+          "targetId": "63fb716c-5142-4bb0-a241-a0120406f9f7",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "b3f918ec-a6df-42dc-aee1-361ced5ff679",
+          "sourceId": "83845dd1-cf59-498c-9307-b7f84821d756",
+          "targetId": "63fb716c-5142-4bb0-a241-a0120406f9f7",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "49a64944-c37f-4ce1-8e2d-c91fb8bfe28d",
+          "sourceId": "0a92f031-12ce-4383-92bf-3b1cc95b1514",
+          "targetId": "4ef89ddc-5ff8-41ae-a81f-1845b9320e3a",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "3049e057-7102-4548-9d07-e5be005f4ae6",
+          "sourceId": "63fb716c-5142-4bb0-a241-a0120406f9f7",
+          "targetId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        },
+        {
+          "id": "500a0977-70e3-4116-9a43-2f31c2f1972f",
+          "sourceId": "2dc0a8f3-e863-42bf-b4eb-1e34ce2472ea",
+          "targetId": "3bb37c7d-7bb7-4062-ac9f-7769e90d78ce",
+          "type": "Derives",
+          "note": "",
+          "rev": 7
+        }
+      ],
+      "groups": []
+    }
+  ],
   "applied": []
 }
