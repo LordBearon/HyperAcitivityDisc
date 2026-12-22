@@ -177,3 +177,43 @@ Orkestratorn rättade följande före incheckning. Separat granskare bekräftade
 - **AVV-007.** Prioritering förlitade sig på textreferens till annat kriterium. AKR-002, FK-004 och IFK-004 är kopplade direkt till US-013 och AC-033 med eget facit.
 
 Kompakt projektkälla 212 002 UTF-8-byte, indragen Git-fil 283 569 byte. Total tid och tokens ej uppmätta. Dokumentkontrollen ersätter inte P7, G1 eller produktprov.
+
+<a id="p4"></a>
+
+## P4 · revision 9–10 · 22 december 2026
+
+[Revision 9](https://github.com/LordBearon/HyperAcitivityDisc/blob/4d6c4ee2f54762c5e7bb757ad2e7311685b0b892/docs/pilot-01/project.json) tog in V16–V18. [Revision 10](https://github.com/LordBearon/HyperAcitivityDisc/blob/07702d3bf50ccb7c00fc8581420c50705f8303d6/docs/pilot-01/project.json) omfattar även V19–V21. Tekniska val är förslag. Metodkort och följeorder har samma SHA-256 som vid pilotstart.
+
+### Kontroller på arbetskopior
+
+- Sex explicita vägar för MAL-005 samt samtliga sex ursprungliga V15-poster når avsedda objekt. TK-001–008 har direkta Story-, AC-, risk- och arkitekturkopplingar. Samtliga 16 Stories har samma kravurval direkt och via sina kriterier.
+- 184 objekt, 669 länkar. 44 krav och 46 kriterier. validate gav inga fel eller varningar i dokumentfilen. 44 frågor gäller TF inför P5. next gav inga kandidater. Modellens JSON-omläsning stämde. Ingen grafisk import eller produktkörning.
+- Beslutsvillkoret DEP-002 gäller dokumenterad regel, med 9, 10 och 11 maj mot slutdatum 10 maj i AC-032. Verified avser endast att produktägaren beslutat och att exemplen finns. G1 och funktionens faktiska utfall återstår.
+
+**Arvsprov.** En isolerad metoduppgift per kontrollerad Story fick ärvt hårt villkor DEP-001 genom Epic. På kopia markerades enbart detta gemensamma villkor som uppfyllt utöver dokumenterade beslut. Följande utfall motsvarade förväntan. Ingen metoduppgift ingår i källan.
+
+| Prov | Utfall efter simulerat uppfyllt DEP-001 |
+|---|---|
+| US-014 / US-019 | JSON tillgänglig för manuell bedömning. Lokal kopia blockerad av DEP-004 och DEP-007. |
+| US-015 / US-021 | SVG fick mjuk varning DEP-003. PowerPoint blockerad av externt DEP-005. |
+| US-013 / US-023 | Datumregel blockerade i revision 9. BES-021 och AC-032 uppfyller beslutspunkten i revision 10. |
+| US-011 / US-022 | Exempelplan saknas ger en varning. Gemensam aktörsinställning blockerad av DEP-006. |
+
+**MF-05 · Kontroll av följdändringar.** En separat simulering av HTM:s Work.finish på övergången 9→10 markerade 102 äldre objekt för omprövning. Vanlig validate på en färdig projektfil återskapar inte markeringarna. Det är ett brett påverkat urval, inte 102 konstaterade fel. Dokumentera alltid basrevision, jämför gamla och nya vägar och kontrollera påverkan på berörda prov före G1. Den riktade granskningen nedan täcker inte alla 102 individuellt. Inga tidigare produktbevis att återanvända.
+
+### Oberoende kontroll
+
+Orkestratorn rättade följande och den oberoende granskaren bekräftade omproven.
+
+- AVV-008 · Gemensamt textkriterium kunde låsa separata uttag. AC-054–061 delar upp inmatning, fil, lokal lagring och exportflöden.
+- AVV-009 · DEP-006 fick direkt ursprung i FK-014. AC-055 preciserar tecknen som ska återges.
+- AVV-010 · AC-037 utesluter riktningslinje mellan samma aktivitets visningar. AC-063, AC-064 och AC-069 täcker två skilda aktiviteter i en överlämning eller paus. AC-065–068 gäller de fyra diagramuttagen.
+- AVV-011 · FK-009 hänvisar nu till BES-022. AC-039 kräver start före slutdagen för datumvarning. Byte samma dag ska kunna passera.
+
+### Externa underlag för riskbedömning
+
+- [MDN · Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) beskriver ospecificerat beteende för lokala file-URL:er. Kopian kan inte utlovas efter flytt av fil eller byte av miljö.
+- [MDN · Storage.setItem](https://developer.mozilla.org/en-US/docs/Web/API/Storage/setItem) motiverar separat prov för nekad skrivning eller full lagring.
+- [OWASP · HTML5 Security](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html#local-storage) stöder avgränsningen att lokal lagring inte är åtkomstskydd och att sparat innehåll behöver valideras.
+
+Kompakt JSON 284 262 UTF-8-byte. Indragen Git-fil 377 553 byte. Tid och tokens ej uppmätta. Inga ändringar i produktkod.
