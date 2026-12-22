@@ -492,7 +492,7 @@ class TestWorkCLI(unittest.TestCase):
 
     def test_next_excludes_draft_tasks_and_malformed_relations_fail_fast(self) -> None:
         with tempfile.TemporaryDirectory() as td:
-            root = create_minimal_repo(Path(td))
+            root = create_minimal_repo(Path(td), active_delivery=True)
             lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
             lev.append({
                 "id": "T-003",
@@ -524,10 +524,197 @@ class TestWorkCLI(unittest.TestCase):
             self.assertEqual(code_s, 1)
             self.assertIn("inläsningsfel", err_s)
 
-    def test_repo_migrated_matrix_validates(self) -> None:
+    def test_runnable_tasks_requires_active_delivery_and_no_inherited_blockers(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            # 1. Draft delivery: ready task must NOT be runnable in next or plan
+            root = create_minimal_repo(Path(td), active_delivery=False)
+            code, out, _ = run_cli("next", root=root)
+            self.assertEqual(code, 0)
+            self.assertNotIn("T-001", out)
+            _, plan_out, _ = run_cli("plan", "--delivery", "LEV-01", root=root)
+            self.assertIn("inaktiv leverans (LEV-01 [draft])", plan_out)
+
+            # 2. Active delivery + unresolved hard DEP-001 on EP-001: T-001 inherits block
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            for n in lev:
+                if n["id"] == "LEV-01":
+                    n["status"] = "active"
+                elif n["id"] == "EP-001":
+                    n["depends_on"] = [{"target": "DEP-001", "hardness": "hard"}]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+            _, out2, _ = run_cli("next", root=root)
+            self.assertNotIn("T-001", out2)
+            _, plan_out2, _ = run_cli("plan", "--delivery", "LEV-01", root=root)
+            self.assertIn("`T-001` väntar på: DEP-001", plan_out2)
+
+            # 3. DEP-001 verified, but open AVV blocks US-001: T-001 still blocked
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            for n in arch:
+                if n["id"] == "DEP-001":
+                    n["status"] = "verified"
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+            write_yaml(
+                root / "matrix/changes.yaml",
+                [{
+                    "id": "AVV-001",
+                    "type": "AVV",
+                    "title": "Block på US-001",
+                    "summary": "Öppen avvikelse på storyn.",
+                    "status": "open",
+                    "blocks": ["US-001"],
+                }],
+            )
+            _, out3, _ = run_cli("next", root=root)
+            self.assertNotIn("T-001", out3)
+
+            # 4. Close AVV-001: now T-001 becomes runnable
+            write_yaml(
+                root / "matrix/changes.yaml",
+                [{
+                    "id": "AVV-001",
+                    "type": "AVV",
+                    "title": "Block på US-001",
+                    "summary": "Stängd avvikelse.",
+                    "status": "closed",
+                    "blocks": ["US-001"],
+                }],
+            )
+            _, out4, _ = run_cli("next", root=root)
+            self.assertIn("T-001", out4)
+
+    def test_slice_inherits_us_ac_ep_blockers_and_tf_linked_tks(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            arch.append({
+                "id": "BES-002",
+                "type": "BES",
+                "title": "Lokal modell-beslut",
+                "summary": "Godkänner TK-001.",
+                "status": "approved",
+                "decides": ["TK-001"],
+            })
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            for n in lev:
+                if n["id"] == "EP-001":
+                    n["depends_on"] = [{"target": "DEP-001", "hardness": "hard"}]
+                elif n["id"] == "T-001":
+                    # Only linked to US-001, NOT directly to TK-001
+                    n["implements"] = ["US-001"]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            # Add a LEV-02 TF verifying TK-001 to verify it does NOT leak into LEV-01 slice
+            write_yaml(
+                root / "matrix/deliveries/LEV-02-extra.yaml",
+                [
+                    {
+                        "id": "LEV-02",
+                        "type": "LEV",
+                        "title": "Senare leverans",
+                        "summary": "Leverans 2.",
+                        "status": "draft",
+                        "order": 2,
+                    },
+                    {
+                        "id": "TF-099",
+                        "type": "TF",
+                        "title": "LEV-02-test på TK-001",
+                        "summary": "Får inte läcka in i LEV-01 slice.",
+                        "status": "draft",
+                        "delivery": "LEV-02",
+                        "verifies": ["TK-001"],
+                    },
+                ],
+            )
+
+            # lean profile must include AC-001, TK-001, BES-002, DEP-001, RISK-001, TF-001, and NOT TF-099
+            code_l, out_l, _ = run_cli("slice", "T-001", "--profile", "lean", root=root)
+            self.assertEqual(code_l, 0)
+            for expected in ("AC-001", "TK-001", "BES-002", "DEP-001", "RISK-001", "TF-001"):
+                self.assertIn(expected, out_l)
+            self.assertNotIn("TF-099", out_l)
+
+            # deep profile must include AC-001, TK-001, BES-002, DEP-001, RISK-001, and NOT TF-099
+            code_d, out_d, _ = run_cli("slice", "T-001", "--profile", "deep", root=root)
+            self.assertEqual(code_d, 0)
+            for expected in ("AC-001", "TK-001", "BES-002", "DEP-001", "RISK-001"):
+                self.assertIn(expected, out_d)
+            self.assertNotIn("TF-099", out_d)
+
+            # review profile must also not leak TF-099
+            code_r, out_r, _ = run_cli("slice", "T-001", "--profile", "review", root=root)
+            self.assertEqual(code_r, 0)
+            self.assertIn("TF-001", out_r)
+            self.assertNotIn("TF-099", out_r)
+
+    def test_impact_on_tk_separates_direct_and_potential_us_without_global_ifk_explosion(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            # TK-001 satisfies FK-001 AND global IFK-001
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            for n in arch:
+                if n["id"] == "TK-001":
+                    n["satisfies"] = [
+                        {"target": "FK-001", "mode": "AND"},
+                        {"target": "IFK-001", "mode": "AND"},
+                    ]
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            for n in lev:
+                if n["id"] == "T-001":
+                    # T-001 only implements US-001 (not TK-001 directly)
+                    n["implements"] = ["US-001"]
+            # US-002 derives FK-001 (no TF-001 link -> potential impact)
+            # US-003 derives only global IFK-001 (must NOT cause whole-project explosion)
+            lev.extend([
+                {
+                    "id": "US-002",
+                    "type": "US",
+                    "title": "Sekundär story på FK-001",
+                    "summary": "Härleds från FK-001 utan eget TK-001-testfall.",
+                    "status": "draft",
+                    "delivery": "LEV-01",
+                    "belongs_to": ["EP-001"],
+                    "derives": ["FK-001"],
+                },
+                {
+                    "id": "US-003",
+                    "type": "US",
+                    "title": "Orelaterad story på global IFK",
+                    "summary": "Härleds bara från global IFK-001.",
+                    "status": "draft",
+                    "delivery": "LEV-01",
+                    "belongs_to": ["EP-001"],
+                    "derives": ["IFK-001"],
+                },
+            ])
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("impact", "TK-001", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("Bör omverifieras (T / EV)", out)
+            self.assertIn("T-001", out)
+            self.assertIn("EV-001", out)
+            self.assertIn("`US-001`", out)
+            self.assertIn("Potentiellt påverkade Stories (kräver bedömning)", out)
+            self.assertIn("`US-002`", out)
+            self.assertNotIn("US-003", out)
+
+    def test_repo_migrated_matrix_validates_and_impact_tk008(self) -> None:
         code, out, err = run_cli("validate", root=REPO_ROOT)
         self.assertEqual(code, 0, f"stderr={err}\nstdout={out}")
         self.assertIn("OK:", out)
+
+        code_i, out_i, _ = run_cli("impact", "TK-008", root=REPO_ROOT)
+        self.assertEqual(code_i, 0)
+        self.assertIn("**Direkt påverkade noder:** 16", out_i)
+        self.assertIn("**Potentiellt påverkade US:** 2", out_i)
+        for uid in ("US-010", "US-014", "US-015", "US-019", "US-020", "US-021", "US-024", "US-025"):
+            self.assertIn(uid, out_i)
+        self.assertIn("`US-013`, `US-017`", out_i)
 
 
 if __name__ == "__main__":
