@@ -270,7 +270,7 @@ def exercise(p):
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        browser = pw.chromium.launch(executable_path=pw.chromium.executable_path if Path(pw.chromium.executable_path).exists() else shutil.which("chromium"))
         page = browser.new_page(offline=True, viewport={"width": 1440, "height": 960})
         page.set_default_timeout(4000)
         errors = []

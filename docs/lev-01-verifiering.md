@@ -1,6 +1,6 @@
 # LEV-01 · Verifiering av kandidat
 
-Basen är cf39e4d. LEV-01 är aktiv. T-004–T-013 är integrerade på kandidatgrenen efter lokala tester och avgränsningskontroll per uppgift. T-014 är pågående. Oberoende granskning, acceptans och release återstår.
+Historiskt provunderlag för PR #8. Aktuellt läge och evidens genereras med `python tools/work.py report` på vald revision. Se [metod v0.6.4](AI-driven_krav-_och_leveransstyrning_v0.6.4.md).
 
 ## Reproduktion
 
@@ -11,7 +11,7 @@ Använd Node 22 eller senare, Python 3.12 och PyYAML. Kör `python tools/work.py
 
 ## Lokalt resultat
 
-Matrisen har 204 noder. Alla 17 Python-tester och 29 JavaScript-tester i 8 filer passerade. Lint och deterministiskt bygge passerade. Chromium med 1440 × 960 pixlar klarade HTTP-provet utan externa anrop. Tabellen anger vilka delar som provats maskinellt. Den ger ingen slutlig acceptans av hela testfall.
+Vid det första provet kördes Chromium vid 1440 × 960 via isolerad HTTP. Tabellen visar delprov. Fullständig acceptans kräver separata belägg.
 
 | TF | Utförd kontroll | Kvar att bedöma |
 |---|---|---|
@@ -25,7 +25,7 @@ Matrisen har 204 noder. Alla 17 Python-tester och 29 JavaScript-tester i 8 filer
 | 085 | Båda vyerna, flytt, spårbyte, start- och slutändring samt Esc utan ändring | Komplettera med manuell kontroll av datumtips |
 | 073, 074, 076 | Delflöden ovan | Genomför användar- och mottagarprov enligt pilotunderlaget |
 
-Vid granskning används respektive uppgifts föräldrarevision som bas för `work.py slice T-xxx --profile review --base <bas>`. Registrera evidens och eventuella avvikelser i matrisen efter oberoende granskning. Behåll LEV-01 aktiv tills öppna prov och produktägarens acceptans har hanterats.
+Registrera granskningsutfall i matrisen. LEV-01 är under granskning. Håll beslut om acceptans åtskilda från tekniska omprov.
 
 ## T-015 · Omprov efter granskning av 016c3e4
 

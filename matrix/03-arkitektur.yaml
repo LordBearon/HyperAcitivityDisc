@@ -407,7 +407,7 @@
   type: BES
   title: V7 · Gemensam inställning
   summary: Flera aktörer ska kunna anges utan obligatoriska rollval per aktivitet. Hantera gemensamt arbetssätt
-    via meny eller inställningar. Exakta rollalternativ är öppna.
+    via meny eller inställningar. Roller i första hand, namn som frivilligt tillägg. Rollista och återställning är öppna.
   status: approved
   decides:
   - FK-004
@@ -784,7 +784,7 @@
   category: design
   title: 'V27 A · Designbeslut: Mörkt standardläge, light-mode-toggle och tema-/typsnittsbank'
   summary: 'Mörkt tema för både UI och arbetsyta som standard med toggle till ljust läge, samt inbyggd offline-bank
-    av Office-kompatibla typsnitt och färgpaletter (referens: Statusljus v0.9.10).'
+    av Office-kompatibla typsnitt och färgpaletter (följ senaste Statusljus enligt V29, tidigare jämförelse v0.9.10. Bekräfta referensversion före ändring).'
   status: approved
   decides:
   - FK-025

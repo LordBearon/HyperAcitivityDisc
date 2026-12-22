@@ -50,3 +50,42 @@ test("Gantt preserves inclusive intervals and one today across the year boundary
   }
   assert.equal(layout(plan,{...view,year:9999}).period.endDate,"9999-12-31");
 });
+
+import { wheel } from "../../src/vyer/wheel.js";
+import { createEmptyPlan, validatePlanDocument } from "../../src/plan/schema.js";
+
+test("TF-087: one distinct connector per shared activity, none across Z", () => {
+  class Element {
+    attrs = {};
+    kids = [];
+    classList = { add() {} };
+    setAttribute(k,v) { this.attrs[k]=v; }
+    append(...nodes) { this.kids.push(...nodes); this.lastChild=this.kids.at(-1); }
+  }
+  const previous = globalThis.document;
+  try {
+    globalThis.document = {createElementNS:()=>new Element()};
+    for (const order of ["XY","XZY"]) for (const n of [1,2,3]) {
+      const plan = {...createEmptyPlan(),tracks:[{id:"t",name:"Plan",order:0}],
+        actors:[...order].map(id=>({id,name:id})),
+        activities:Array.from({length:n+1},(_,i)=>({id:String(i),title:"A"+i,
+          startDate:"2028-01-01",endDate:"2028-01-20",priority:"none",
+          actorIds:i<n?["X","Y"]:["X"],trackIds:["t"]}))};
+      assert.equal(validatePlanDocument(plan).ok,true);
+      const before = JSON.stringify(plan);
+      for (const actorFocus of ["X","Y"]) {
+        const chart = wheel(plan,{year:2028,today:"2028-01-05",byActor:true,actorFocus},
+          {colors:["red","green"],accent:"blue",bg:"white"});
+        const joins = chart.kids.filter(a=>a.attrs.class==="shared-arc");
+        assert.deepEqual(joins.map(a=>a.attrs["data-shared-id"]).sort(),
+          order==="XY"?Array.from({length:n},(_,i)=>String(i)):[]);
+        assert.equal(new Set(joins.map(a=>a.attrs.d??a.attrs.x1)).size,joins.length);
+        assert.equal(chart.kids.filter(a=>a.attrs["data-actor"]==="Z").length,0);
+        assert.equal(JSON.stringify(plan),before);
+      }
+    }
+  } finally {
+    if (previous===undefined) delete globalThis.document;
+    else globalThis.document=previous;
+  }
+});
