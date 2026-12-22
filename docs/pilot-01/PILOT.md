@@ -44,3 +44,7 @@ Fem förväntade utfall finns i index för kommande provdesign. Inga produktprov
 Projektkälla 25dce76, 180 149 UTF-8-byte med tidigare baslinjer. SRC-008 preciserar samtidig visning inom ett spår. V8 avgör inte när datumvarningen ska visas vid byte samma dag.
 
 På omserialiserad kopia gav validate noll fel och varningar, 56 öppna frågor om leverans och test för 28 krav. next var tom. impact för BES-007 nådde aktörsval, sparande och aktörsvarning. BES-008 nådde även läsbarhetskravet och båda exportformaten. BES-009 nådde prioritet, sparande och importskydd. Manuell kontroll återstår av om prioritet ska synas i respektive export. Inga produktprov körda.
+
+## P2 · revision 5 · 22 december 2026
+
+SRC-009 preciserar V8. På omserialiserad kopia gav validate noll fel och varningar samt 58 öppna frågor om leverans och test för 29 krav. next var tom. impact för BES-010 nådde FK-015 och båda exportkraven FK-011 och FK-012. Ganttkravet FK-002 förblev utanför urvalet. Kontrollfallet 5–10 maj i index är planerat, inget produktprov har körts.
