@@ -4,7 +4,7 @@
   type: LEV
   title: Fördjupning och fler presentationsformat
   summary: Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.
-  status: draft
+  status: active
   order: 2
   legacy_ref: LEV-005
   ac:
@@ -16,7 +16,7 @@
   title: Följa en gemensam aktivitet mellan aktörer
   summary: Planeraren granskar en aktivitet med två aktörer och växlar perspektiv. Vid återgång ska en gemensam
     aktivitet fortfarande kunna skiljas från två samtidiga arbeten.
-  status: draft
+  status: ready
   delivery: LEV-02
   ui: true
   belongs_to:
@@ -290,7 +290,7 @@
   summary: Gemensamt arbete för X och Y samt annan samtidig aktivitet. Lägg spåren intill varandra, separera dem
     och växla fokus fram och tillbaka. En sammanhängande båge intill, samma ID i båda lägena vid avstånd. Ingen
     självlänk, mellanaktör eller ändrad ordning. Den andra aktiviteten går att urskilja.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: functional
   verifies:
@@ -907,3 +907,15 @@
   - BEH-008
   refs:
   - docs/pilot-01-underlag.md#mal-008
+
+- id: T-016
+  type: T
+  title: Gemensam båge och aktörsfokus
+  summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n.
+  status: ready
+  delivery: LEV-02
+  implements: [US-016, FK-018]
+  test_refs: [TF-037, TF-053]
+  read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
+  write_scope: [src/vyer/wheel.js, src/vyer/layout.js, src/app/main.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
+  verify_cmd: npm run build && npm test && python tests/offline.py

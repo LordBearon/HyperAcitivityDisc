@@ -4,7 +4,7 @@
   type: LEV
   title: Egen plan och gemensam genomgång
   summary: Ett användbart första flöde enligt V15. Innehållet per krav framgår av kriterierna i denna del.
-  status: active
+  status: draft  # Byggmandat pausat på LEV-02-grenen. Granskning kvar i PR 8.
   order: 1
   legacy_ref: LEV-004
   ac:
