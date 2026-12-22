@@ -7,6 +7,32 @@
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MS_PER_DAY = 86400000;
 
+// Four-digit Gregorian years are the shared Plan Schema v1 date domain.
+function assertYear(year) {
+  if (!Number.isInteger(year) || year < 1 || year > 9999) {
+    throw new Error("Invalid year: expected integer 1..9999.");
+  }
+}
+
+// Unlike Date.UTC(), setUTCFullYear does not reinterpret years 0..99 as 1900..1999.
+function utcDate(year, month, day) {
+  const dt = new Date(0);
+  dt.setUTCFullYear(year, month - 1, day);
+  return dt;
+}
+
+function assertCalendarDate(year, month, day) {
+  assertYear(year);
+  if (!Number.isInteger(month) || month < 1 || month > 12 ||
+      !Number.isInteger(day) || day < 1 || day > 31) {
+    throw new Error("Invalid calendar date: expected integer month and day.");
+  }
+  const dt = utcDate(year, month, day);
+  if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== day) {
+    throw new Error("Non-existent Gregorian calendar date.");
+  }
+}
+
 function pad2(n) {
   return String(n).padStart(2, "0");
 }
@@ -20,27 +46,30 @@ function pad4(n) {
  */
 export function parseIsoDate(iso) {
   if (typeof iso !== "string") {
-    throw new Error(`Invalid ISO date '${String(iso)}': expected YYYY-MM-DD string.`);
+    throw new Error("Invalid ISO date: expected YYYY-MM-DD string.");
   }
-  const match = ISO_DATE_RE.exec(iso);
+  const match = iso.length === 10 && ISO_DATE_RE.exec(iso);
   if (!match) {
-    throw new Error(`Invalid ISO date '${iso}': expected YYYY-MM-DD format.`);
+    throw new Error("Invalid ISO date: expected YYYY-MM-DD format.");
   }
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const dt = new Date(Date.UTC(year, month - 1, day));
-  if (
-    dt.getUTCFullYear() !== year ||
-    dt.getUTCMonth() !== month - 1 ||
-    dt.getUTCDate() !== day
-  ) {
-    throw new Error(`Non-existent Gregorian calendar date '${iso}'.`);
-  }
+  assertCalendarDate(year, month, day);
   return { year, month, day };
 }
 
+export function isValidIsoDate(iso) {
+  try {
+    parseIsoDate(iso);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function formatIsoDate({ year, month, day }) {
+  assertCalendarDate(year, month, day);
   return `${pad4(year)}-${pad2(month)}-${pad2(day)}`;
 }
 
@@ -49,10 +78,13 @@ export function formatIsoDate({ year, month, day }) {
  */
 export function toEpochDay(iso) {
   const { year, month, day } = parseIsoDate(iso);
-  return Math.floor(Date.UTC(year, month - 1, day) / MS_PER_DAY);
+  return utcDate(year, month, day).getTime() / MS_PER_DAY;
 }
 
 export function fromEpochDay(epochDay) {
+  if (!Number.isSafeInteger(epochDay)) {
+    throw new Error("Invalid epoch day: expected safe integer.");
+  }
   const dt = new Date(epochDay * MS_PER_DAY);
   return formatIsoDate({
     year: dt.getUTCFullYear(),
@@ -62,6 +94,9 @@ export function fromEpochDay(epochDay) {
 }
 
 export function addDays(iso, deltaDays) {
+  if (!Number.isSafeInteger(deltaDays)) {
+    throw new Error("Invalid delta: expected safe integer days.");
+  }
   return fromEpochDay(toEpochDay(iso) + deltaDays);
 }
 
@@ -99,10 +134,11 @@ export function isDateInPeriod(isoDate, period) {
 }
 
 export function getMonthPeriod(year, month) {
+  assertYear(year);
   if (!Number.isInteger(month) || month < 1 || month > 12) {
-    throw new Error(`Invalid month '${month}': expected integer 1..12.`);
+    throw new Error("Invalid month: expected integer 1..12.");
   }
-  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const lastDay = utcDate(year, month + 1, 0).getUTCDate();
   return {
     startDate: formatIsoDate({ year, month, day: 1 }),
     endDate: formatIsoDate({ year, month, day: lastDay }),
@@ -111,7 +147,7 @@ export function getMonthPeriod(year, month) {
 
 export function getQuarterPeriod(year, quarter) {
   if (!Number.isInteger(quarter) || quarter < 1 || quarter > 4) {
-    throw new Error(`Invalid quarter '${quarter}': expected integer 1..4.`);
+    throw new Error("Invalid quarter: expected integer 1..4.");
   }
   const startMonth = (quarter - 1) * 3 + 1;
   const endMonth = startMonth + 2;

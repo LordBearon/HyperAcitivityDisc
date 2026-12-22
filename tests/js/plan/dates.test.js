@@ -3,6 +3,11 @@ import assert from "node:assert/strict";
 
 import {
   addDays,
+  parseIsoDate,
+  formatIsoDate,
+  isValidIsoDate,
+  toEpochDay,
+  fromEpochDay,
   inclusiveDayCount,
   getLocalTodayIso,
   isDateInPeriod,
@@ -129,4 +134,35 @@ test("actor concurrency warning is separate from dependency warning and fires on
 
   // Different actors overlapping in time: NO actor warning
   assert.equal(findActorConcurrencyWarnings([actA, actOtherActor]).length, 0);
+});
+
+
+test("four-digit Gregorian dates roundtrip including years 0001..0099", () => {
+  for (const iso of ["0001-01-01", "0004-02-29", "0099-12-31", "0100-01-01", "9999-12-31"]) {
+    assert.equal(isValidIsoDate(iso), true);
+    assert.equal(formatIsoDate(parseIsoDate(iso)), iso);
+    assert.equal(fromEpochDay(toEpochDay(iso)), iso);
+  }
+  assert.equal(addDays("0099-12-31", 1), "0100-01-01");
+  assert.equal(getMonthPeriod(4, 2).endDate, "0004-02-29");
+  assert.equal(getMonthPeriod(99, 2).endDate, "0099-02-28");
+  assert.equal(get24MonthPeriod(9998).endDate, "9999-12-31");
+});
+
+test("date operations reject invalid types, non-existent dates, and year overflow", () => {
+  for (const value of ["0000-01-01", "0100-02-29", "2026-04-31", "2026-01-01\n", "10000-01-01", { toString: null }]) {
+    assert.equal(isValidIsoDate(value), false);
+    assert.throws(() => parseIsoDate(value), { name: "Error" });
+  }
+  assert.throws(() => formatIsoDate({ year: 2026, month: 4, day: 31 }), /Gregorian/);
+  assert.throws(() => addDays("0001-01-01", -1), /year/);
+  assert.throws(() => addDays("9999-12-31", 1), /year/);
+  assert.throws(() => addDays("2026-01-01", "1"), /delta/);
+  assert.throws(() => fromEpochDay(1.5), /epoch day/);
+  assert.throws(() => getMonthPeriod(0, 2), /year/);
+  assert.throws(() => getMonthPeriod("2026", 2), /year/);
+  assert.throws(() => getMonthPeriod(2026, { toString: null }), { name: "Error" });
+  assert.throws(() => getQuarterPeriod(2026, 5), /quarter/);
+  assert.throws(() => getYearPeriod(10000), /year/);
+  assert.throws(() => get24MonthPeriod(9999, 1), /year/);
 });
