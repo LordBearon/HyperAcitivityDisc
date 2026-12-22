@@ -46,6 +46,8 @@ export function mountApp(root) {
         const next = replacement(text,storage.hasUnsavedChanges,()=>confirm("Ersätt planen och förlora osparade ändringar?"));
         if (!next) return;
         plan = next;
+        view.byActor = false;
+        view.actorFocus = "";
         downloadPending = false;
         storage.hasUnsavedChanges = false;
         show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
@@ -82,7 +84,7 @@ export function mountApp(root) {
       downloadPending = storage.hasUnsavedChanges;
       render();
     }));
-    if (view.mode==="Årshjul") actions.append(button("Exportera SVG",()=>{
+    if (view.mode==="Årshjul" && !view.byActor) actions.append(button("Exportera SVG",()=>{
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
       dialog.append(el("h2",{},"Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year),
@@ -144,6 +146,14 @@ export function mountApp(root) {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
+      if (plan.actors.length) toolbar.append(button(view.byActor?"Visa spår":"Visa aktörsspår",
+        ()=>show({byActor:!view.byActor,actorFocus:""})));
+      if (view.byActor) {
+        toolbar.append(select("Aktörsfokus",[["","Alla aktörer"],...plan.actors.map((a,i)=>
+          [a.id,(i+1)+" · "+a.name])],view.actorFocus,actorFocus=>show({actorFocus})));
+        side.prepend(el("small",{},"Aktörsspår utifrån och in · "+plan.actors.map((a,i)=>
+          (i+1)+" "+a.name).join(" · ")+". Byt till spår för att dra eller exportera."));
+      }
       const chart = wheel(plan,view,style,edit,show,commit);
       canvas.append(chart);
       if (chart.dataset.dense) {

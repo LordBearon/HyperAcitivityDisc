@@ -20,3 +20,17 @@ test("period boundary separates adjacent labels only on circular projections",()
   assert.equal(layout(plan,view).rows,2);
   assert.equal(layout(plan,{...view,mode:"Gantt"}).rows,1);
 });
+
+test("actor projection keeps a shared identity, original order and parallel work",()=>{
+  const a = {id:"1",startDate:"2028-01-01",endDate:"2028-01-20",actorIds:["x","y"],trackIds:["t"]};
+  const actors = ["x","z","y"].map(id=>({id}));
+  const plan = {actors,activities:[a,{...a,id:"2",actorIds:["x"]}]};
+  const view = {byActor:true,year:2028,today:"2028-01-10"};
+  const separate = layout(plan,view);
+  assert.equal(separate.tracks[1].items.length,0);
+  assert.equal(separate.tracks[2].items[0].a,a);
+  const joined = layout({...plan,actors:[actors[0],actors[2]]},view);
+  assert.equal(joined.tracks[0].items[0].row,1);
+  assert.equal(joined.tracks[1].items[0].row,2);
+  assert.equal(joined.tracks[0].items[1].row,0);
+});

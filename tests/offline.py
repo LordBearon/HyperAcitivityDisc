@@ -183,6 +183,28 @@ def exercise(p):
         assert p.locator("[marker-end]").count() == 0
         click("Visa samband")
         assert save()["dependencies"] == pause["dependencies"]
+    click("Årshjul")
+    for order in ["XYZ", "XZY"]:
+        shared = sample(5)
+        shared["actors"] = [dict(id=x,name=x) for x in order]
+        shared["activities"] = shared["activities"][:2]
+        shared["activities"][0]["actorIds"] = ["X","Y"]
+        shared["activities"][1]["actorIds"] = ["X"]
+        shared["dependencies"] = []
+        load(shared)
+        p.wait_for_function("document.querySelectorAll('.activity').length === 2")
+        before = save()
+        click("Visa aktörsspår")
+        assert p.locator(".shared-arc").count() == int(order == "XYZ")
+        assert p.locator('[data-actor="Z"]').count() == 0
+        assert p.locator('[data-number="1"]').count() == 2
+        assert p.locator('[data-actor="X"]').count() == 2
+        for actor in ["X","Y","X"]:
+            p.get_by_label("Aktörsfokus").select_option(actor)
+            assert p.locator(f'[data-actor="{actor}"]').first.get_attribute("opacity") is None
+        click("Visa spår")
+        assert save() == before
+    print("TF-037 actor focus and JSON OK")
     assert p.evaluate("localStorage.length") == 0
 
 

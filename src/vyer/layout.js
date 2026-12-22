@@ -19,12 +19,17 @@ export function layout(plan,view) {
     return clip ? [{a,number:i+1,start:position(clip.clippedStart),end:position(clip.clippedEnd)+1/count,...clip}] : [];
   });
   let rows = 0;
-  const tracks = plan.tracks.map((track,index)=>({track,index})).sort((a,b)=>a.track.order-b.track.order);
+  const byActor = view.byActor && mode!=="Gantt";
+  const source = byActor ? [...plan.actors, ...(visible.some(x=>!x.a.actorIds.length)
+    ? [{id:null,name:"Utan aktör"}] : [])] : plan.tracks;
+  const tracks = source.map((track,index)=>({track,index})).sort((a,b)=>a.track.order-b.track.order);
   for (const t of tracks) {
     t.first = rows;
     const ends = [];
     const firstCenters = [];
-    t.items = visible.filter(x=>x.a.trackIds.includes(t.track.id)).sort((a,b)=>a.start-b.start)
+    t.items = visible.filter(({a})=>byActor
+      ? (t.track.id===null ? !a.actorIds.length : a.actorIds.includes(t.track.id))
+      : a.trackIds.includes(t.track.id)).sort((a,b)=>a.start-b.start)
       .map(x=>{
         // Reserve room for numeric references even for single-day arcs.
         const center = (x.start+x.end)/2;
@@ -37,6 +42,17 @@ export function layout(plan,view) {
         return {...x,row:rows+lane};
       });
     t.size = Math.max(1,ends.length);
+    if (byActor && t.size>1) {
+      // Place shared lanes along their common boundary without moving the actors.
+      const rank = Array(t.size).fill(0);
+      for (const item of t.items) {
+        const ids = item.a.actorIds;
+        if (ids.includes(source[t.index-1]?.id)) rank[item.row-rows]--;
+        if (ids.includes(source[t.index+1]?.id)) rank[item.row-rows]++;
+      }
+      const order = rank.map((_,i)=>i).sort((a,b)=>rank[a]-rank[b]);
+      for (const item of t.items) item.row = rows+order.indexOf(item.row-rows);
+    }
     rows += t.size;
   }
   return {period,count,position,ticks,tracks,visible,rows,today:position(view.today)};
