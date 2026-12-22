@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.1).
+"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.2).
 
-Supports all 9 core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md §4:
+Supports all 9 core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md §4:
   status, contract, context, plan, next, slice, impact, check-scope, validate
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 import yaml
 
 # ---------------------------------------------------------------------------
-# Normative relation schema (v0.6.1 §3.3 + §3.4)
+# Normative relation schema (v0.6.2 §3.3 + §3.4)
 # ---------------------------------------------------------------------------
 
 VALID_NODE_TYPES = {
@@ -52,7 +52,7 @@ OPEN_AVV_STATUSES = {"open", "active", "in_progress", "draft"}
 CONTRACT_START = "<!-- AGENT-CONTRACT:START -->"
 CONTRACT_END = "<!-- AGENT-CONTRACT:END -->"
 
-BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.1 §2.1)
+BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.2 §2.1)
 
 Varje arkitekturförslag (`ARK`, `TK`, `RISK`, `BES`) måste uttryckligen besvara dessa 6 punkter (och ge 2–3 alternativ i klartext för väsentliga vägval):
 
@@ -107,7 +107,7 @@ class MatrixGraph:
         return dict(self.config.get("token_budgets", {}))
 
     def method_doc_path(self) -> Path:
-        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md")
+        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md")
         return self.root / rel
 
 
@@ -294,7 +294,7 @@ def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
 
 
 def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
-    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.1 §4.3."""
+    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.2 §4.3."""
     node = graph.nodes[tid]
     reasons: list[str] = []
 
@@ -1407,7 +1407,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="work.py",
-        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.1).",
+        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.2).",
     )
     parser.add_argument(
         "--root",

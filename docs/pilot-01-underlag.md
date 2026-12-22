@@ -3,7 +3,7 @@
 Detta dokument bevarar källreferat (`SRC`), mätbara mål (`MAL`), mellanliggande användarkrav (`AKR`),
 detaljerade utdrag för förkortade matrisnoder samt öppna förankringspunkter från den tidigare
 HTM-matrisen (`docs/pilot-01/project.json`, revision 11). Den normativa krav- och leveransmodellen
-ligger nu i `matrix/*.yaml` enligt `docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md`.
+ligger nu i `matrix/*.yaml` enligt `docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md`.
 
 ## Förankrade beslut efter migrering (tidigare öppna i STATUS.md)
 

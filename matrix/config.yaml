@@ -1,8 +1,8 @@
-# Konfiguration för HyperActivityDisc (metod v0.6.1)
+# Konfiguration för HyperActivityDisc (metod v0.6.2)
 
 project_id: HyperActivityDisc
 project_name: HyperActivityDisc
-method_doc: docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md
+method_doc: docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md
 domains:
 - plan
 - vyer
