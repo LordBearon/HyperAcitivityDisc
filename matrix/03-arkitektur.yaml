@@ -604,7 +604,7 @@
   title: Planens gemensamma fält
   summary: Fastställ ID:n, kalenderdatum, aktörskopplingar och hur senare fält kan tillkomma utan dataförlust. Jämför
     samma exempel i hjul, Gantt, JSON och tabell innan berörda uppgifter startar.
-  status: open
+  status: verified
   boundary: internal
   hardness: hard
 - id: DEP-002

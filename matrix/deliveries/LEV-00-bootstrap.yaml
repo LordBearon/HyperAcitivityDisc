@@ -5,7 +5,7 @@
   title: Bootstrap · Grundplatta och verifieringsmiljö
   summary: Sätter upp källstruktur, byggsteg för fristående HTML-leveransfil, linter och testramverk enligt beslutad
     ARK innan funktionell kod skrivs.
-  status: active
+  status: done
   order: 0
   bootstrap: true
 - id: T-001
@@ -35,7 +35,7 @@
   summary: Fastställ versionsmärkt JSON-kontrakt (schemaVersion 1) för spår, aktiviteter, aktörer, prioritet, beroenden,
     delaktiviteter och tema/typsnitt, samt validerare och referensfixture som verifierar och möjliggör stängning av
     DEP-001.
-  status: ready
+  status: done
   delivery: LEV-00
   implements:
   - ARK-002
@@ -55,7 +55,7 @@
   title: Rena kalenderdagsregler och testbar klocka
   summary: Implementera rena funktioner för inkluderande kalenderdatum utan klockslag, periodskärning, beroendevarning
     enligt BES-021 och explicit klockinjektion med enhetstester (inkl. skottdagen 2028-02-29 och årsskifte för TF-070).
-  status: ready
+  status: done
   delivery: LEV-00
   implements:
   - ARK-003
@@ -79,3 +79,24 @@
   delivery: LEV-00
   evidences:
   - T-001
+- id: EV-002
+  type: EV
+  title: Verifiering av T-002 (PR #6, 68367b5)
+  summary: npm run build && npm test PASS på sammanslagen kandidat (lint, 23/23 JS-tester inkl. schema-roundtrip,
+    referensfixture, negativa importfall och skottdag), work.py validate OK (191 noder), work.py check-scope T-002 OK,
+    17/17 Python-tester OK, CI verify grön. DEP-001 verifierad mot JSON-kontraktet och referensfixturen; jämförelse av
+    exemplet i hjul, Gantt och tabell görs när respektive vy byggs.
+  status: verified
+  delivery: LEV-00
+  evidences:
+  - T-002
+- id: EV-003
+  type: EV
+  title: Verifiering av T-003 (PR #7, 1ad67bf)
+  summary: npm run build && npm test PASS på sammanslagen kandidat (kalenderdagsregler, periodskärning, injicerad klocka,
+    BES-021- och BES-026-varningar, skottdag 2028-02-29), CI verify grön. check-scope T-003 flaggade endast
+    .github/workflows/verify.yml, identisk med main och utan nettoförändring vid merge.
+  status: verified
+  delivery: LEV-00
+  evidences:
+  - T-003
