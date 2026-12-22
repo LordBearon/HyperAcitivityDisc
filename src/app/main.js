@@ -1,30 +1,59 @@
-/**
- * Application composition root for HyperActivityDisc (ARK-001).
- */
-
-import { createEmptyPlanShell } from "../plan/index.js";
-import { DEFAULT_THEME, renderBootstrapShell } from "../vyer/index.js";
+// Composition root. Only the session owns the current plan and view selection.
+import { createEmptyPlan } from "../plan/schema.js";
+import { getLocalTodayIso } from "../plan/dates.js";
+import { editPlan } from "../plan/editor.js";
+import { el, button, select, appearance, FONT_BANK, palettes } from "../vyer/index.js";
 import { createSessionStorageState } from "../lagring/index.js";
-import { getExportCapabilities } from "../export/index.js";
 
-export function createInitialAppState() {
-  return {
-    plan: createEmptyPlanShell(),
-    theme: DEFAULT_THEME,
-    storage: createSessionStorageState(),
-    exportCapabilities: getExportCapabilities(),
-  };
-}
+export function mountApp(root) {
+  const today = getLocalTodayIso();
+  let plan = createEmptyPlan();
+  const storage = createSessionStorageState();
+  const view = {year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
+  root.setAttribute("data-app","hyperactivitydisc");
+  root.setAttribute("data-theme",plan.presentation.themeMode);
+  root.textContent = "HyperActivityDisc · lokal lagring: av";
 
-export function mountApp(rootEl) {
-  const state = createInitialAppState();
-  renderBootstrapShell(rootEl, state);
-  return state;
-}
-
-if (typeof document !== "undefined") {
-  const rootEl = document.getElementById("app");
-  if (rootEl) {
-    mountApp(rootEl);
+  function commit(change) {
+    plan = editPlan(plan, change);
+    storage.hasUnsavedChanges = true;
+    render();
   }
+
+  function show(settings) {
+    Object.assign(view,settings);
+    render();
+  }
+
+  function render() {
+    const p = plan.presentation;
+    const style = appearance(p);
+    document.documentElement.dataset.theme = p.themeMode;
+    root.dataset.theme = p.themeMode;
+    root.style.fontFamily = style.font;
+    const set = (key,value) => commit(d => { d.presentation[key] = value; });
+    const dark = p.themeMode === "dark";
+    const actions = el("div",{className:"row actions"});
+    const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
+      actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));
+    const side = el("aside",{});
+    const tabs = el("div",{className:"tabs"}, ...["Årshjul","Gantt"].map(mode =>
+      button(mode,()=>show({mode,month:0}),view.mode===mode?"active":"")));
+    const year = el("input",{type:"number",className:"year",ariaLabel:"År",min:1,max:9999,value:view.year});
+    const go = n => show({year:Math.min(9999,Math.max(1,n)),month:0});
+    year.onchange = () => Number.isInteger(+year.value) && year.value ? go(+year.value) : render();
+    const toolbar = el("nav",{className:"row"},tabs,el("div",{className:"row years"},
+      button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
+    const canvas = el("section",{className:"canvas"});
+    const footer = el("footer",{className:"row"},
+      select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
+      select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
+      el("small",{},storage.hasUnsavedChanges?"Osparade ändringar":"Lokal plan"));
+    root.replaceChildren(header,el("div",{className:"workspace"},side,
+      el("article",{},toolbar,canvas,footer)));
+  }
+
+  if (root.replaceChildren) render();
 }
+
+if (typeof document !== "undefined") mountApp(document.getElementById("app"));
