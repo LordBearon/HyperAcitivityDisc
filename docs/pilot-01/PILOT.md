@@ -140,3 +140,40 @@ Orkestratorn ansvarade för rättningarna. Separat granskare i ren kontext kontr
 - **AVV-004 · FK-009, FK-011, FK-012, FK-015 och FK-018.** Förtydligade positivt sparutfall, format, omfattning och gemensam båge. Rättade teknikens källhänvisning. Omprov godkänt.
 
 **Kontrollresultat.** 80 aktiva objekt och 149 länkar. 34 krav. validate gav noll fel och varningar, 68 öppna frågor om leverans och test. next gav inga uppgifter. JavaScript-modellens återläsning och Python-kontroller är genomförda. Grafisk webbläsarimport, produktprov, P7 och G1 återstår. Tidsåtgång och faktiska tokens saknar tillförlitligt mätvärde. P3 är pausad.
+
+<a id="p3"></a>
+
+## P3 · revision 8 · 22 december 2026
+
+Produktägaren godkände P2 för fortsatt metodpilot. [Källa 0f1c7c2](https://github.com/LordBearon/HyperAcitivityDisc/blob/0f1c7c208b3e8e24b3fe630fd0c41c0ec026a729/docs/pilot-01/project.json). Samtliga 80 P2-objekt och 149 relationer är identiska med revision 7. De 38 reserverade koderna från det avskilda utkastet är fortsatt spärrade. PILOT-01 och metodkort v0.3 är oförändrade.
+
+### Avgränsning och kontroll
+
+Tre Epics samlar användarutfallen. En Epic kan gå över båda leveransdelarna. Varje Story hör till exakt en Epic och en föreslagen del. Antalet Stories styrs av självständiga utfall. Produktägaren har beslutat om minimiinnehåll i V15. Övrig fördelning är ett förslag.
+
+| Kontroll | Facit | Observerat |
+|---|---|---|
+| Spårbarhet | Obruten väg till SRC, BEH, MAL, AKR samt AC per Story | 16 av 16 |
+| Direkt täckning | Varje krav har både Story och identifierbart kriterium | 34 av 34, samtliga 30 AC har krav och Story |
+| Första delen | Alla sex poster i BES-016.hadScope | 6 av 6 når LEV-004. Granskade innehållet separat, inklusive AC-036 för SVG av hjulet. |
+| Delning | En definition per krav | 21 krav i båda delar, 10 i flera Epics. Antalen överlappar. |
+| Läsbarhet | Accepterad modell och förlustfri omläsning på kopia | HTM:s modellvalidering, serialisering och återläsning stämmer. Ingen grafisk import körd. |
+| validate och next | Ingen Task innan P6 | Inga fel eller varningar, 34 öppna TF-frågor. Inga kandidater. |
+
+### Metodfynd MF-04 · Påverkan är bredare än acceptans
+
+Direkta relationer lagras en gång. Krav → Story anger vilka flöden som berörs. Krav → AC preciserar vilket utfall som härletts från kravet. Story → AC anger sammanhang. Story → Epic använder Belongs to och Story → LEV använder Implements. Urvalet kan läsas från noder och riktade relationer utan specialfunktion för delleverans. Inga nya profilspecifika fält för P3.
+
+Motfall på kopia. Ta bort FK-011 → AC-046. validate gav fortfarande noll fel och impact nådde AC-046 via US-024, trots att den specifika kopplingen saknades. Direkt kontroll avslöjade bortfallet. Kräv både korrekt par och rätt Story vid omprov. På samma sätt kan FK-018 nå första SVG-uttaget via det breda exportkravet. Gemensam aktivitet i SVG prövas särskilt i AC-051 senare. En träff i impact flyttar inte in en funktion i första delen.
+
+FK-011 kräver AC-036 för första SVG-uttaget och senare AC-045, AC-046 och AC-051. Bedöm varje del med eget utfall och aktuell evidens i P5–P7. Behåll helkravet öppet tills alla tillämpliga delar och integrationer är styrkta. Motsvarande gäller återkommande kvalitetskrav. AC-050 och AC-053 är villkorade av att förslaget IFK-003 antas. Inga produktbevis finns.
+
+### Oberoende omprov
+
+Orkestratorn rättade följande före incheckning. Separat granskare bekräftade samtliga tre rättningar och de 30 kriteriernas direkta kopplingar.
+
+- **AVV-005.** Gemensam aktivitet, aktörsinställning och varning kunde blockera varandra. Separata utfall i US-016, US-022 och US-023.
+- **AVV-006.** En gemensam aktivitet kunde dubbleras i export utan att upptäckas. AC-051 och AC-052 kontrollerar identitet och aktörer separat för SVG och PowerPoint.
+- **AVV-007.** Prioritering förlitade sig på textreferens till annat kriterium. AKR-002, FK-004 och IFK-004 är kopplade direkt till US-013 och AC-033 med eget facit.
+
+Kompakt projektkälla 212 002 UTF-8-byte, indragen Git-fil 283 569 byte. Total tid och tokens ej uppmätta. Dokumentkontrollen ersätter inte P7, G1 eller produktprov.
