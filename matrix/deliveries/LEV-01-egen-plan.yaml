@@ -1003,7 +1003,7 @@
   title: Direktmanipulering
   summary: Dra i båda vyer med datumtips, spårbyte, längdändring och Esc. Genomför
     avstämning B.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-010
