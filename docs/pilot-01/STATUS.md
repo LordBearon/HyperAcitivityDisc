@@ -1,19 +1,17 @@
-# HyperActivityDisc · P3 · revision 8 · 22 december 2026
+# HyperActivityDisc · P4 · revision 10 · 22 december 2026
 
-[Leveransvy](README.md#plan) · [Delade krav](README.md#delar) · [Källa](project.json) · [Kontroll](PILOT.md#p3)
+[Förutsättningar](README.md#p4) · [Leveransvy](README.md#plan) · [Projektkälla](project.json) · [Pilotprotokoll](PILOT.md#p4)
 
-P2 godkänd för fortsatt pilot. P3 är ett granskat förslag. LEV-004 omfattar US-010–015 och LEV-005 omfattar US-016–025. Ordning framgår av leveransvyn. Ingen Task är tilldelad. G1 är inte bedömd. Inga produktbevis.
+V16–V21 är införda. V18 är delegerat till orkestratorn. LEV-004 innehåller helår i Gantt, beroenden, datumvarningar, överlämningar och pauser. Senare Ganttperioder och delaktiviteter ligger i LEV-005. Exportvalet för samband gäller respektive diagram när det levereras.
 
-## Nästa beslut för produktägaren
+## Inför P5
 
-- V16 · Vilka Ganttperioder ska finnas i LEV-004? Förslag år, kvartal och månad. Berör US-012 och US-018.
-- V17 · Förslag att lägga beroenden och datumvarningar i första delen så att hela MAL-005 kan prövas. Delaktiviteter följer senare. Berör US-013, US-014 och US-017.
-- V18 · Vid åtskilda aktörsspår föreslås växling av fokus med oförändrad spårordning. Berör US-016, US-025 och US-021.
+Utforma testfall före Tasks. Utgå från AC-024–069. Prioritera återläsning utan dataförlust, aktörskoppling vid samtidighet, datumgränser, separat exportval och ny aktivering vid öppning, omladdning och planbyte. Pröva diagram med och utan linjer i båda formaten. Bedöm MF-05 före G1.
 
-V15 är bindande. De tre förslagen ovan är öppna. Återför svaren till källan innan berörda delar fastställs.
+## Kvar att förankra
 
-## Fortsättning
+- Gemensam planmodell DEP-001 och ställningstagande till IFK-002, IFK-003 och BR-002. Inget tekniskt alternativ är godkänt som arkitekturbeslut.
+- DEP-003 är mjukt. Avsedd skärmstorlek och tätaste realistiska exempel är öppna.
+- DEP-004–007 gäller avgränsade senare flöden. Bestäm lagringsmiljö, PowerPoint-mottagare, gemensamt aktörsval och skydd mot överskrivning av annan lokal plan. V21 avgör redan när aktiveringen upphör.
 
-Kontrollera revision 8 och uppdatera enbart berörda relationer och vyer. Kontrollera särskilt sex exakta målvägar för MAL-005, BES-016 och direkt kravkoppling per AC. Fullständig TF-design hör till P5 före Task-planeringen.
-
-P4 behöver hantera sessionsgräns, lagringsfel, exportkvalitet, skärmstorlek, datumgränser och global aktörsinställning. IFK-002, IFK-003 och BR-002 är förslag. Inget genomförandemandat. Manuell tilldelning och separat utvecklingsorder gäller.
+G1 ej bedömd. Inga Tasks, implementationer eller produktbevis. Manuell tilldelning och separat utvecklingsorder gäller.
