@@ -829,7 +829,7 @@
   title: Återstart via JSON
   summary: Förhandsvalidera hela dokumentet, skydda osparat arbete och prova avstämning
     A utan lokal lagring.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-014
