@@ -1,15 +1,15 @@
 # HyperActivityDisc · P2 · 22 december 2026
 
-Revision 3 · [Beslut och krav](README.md) · [Källa](project.json) · [Kontroll](PILOT.md)
+Revision 4 · [Beslut och krav](README.md) · [Källa](project.json) · [Kontroll](PILOT.md)
 
-V1–V6 dokumenterade i BES-001–006. 26 krav under beredning. G1 ej bedömd. Inga EP, US, T eller EV ännu.
+BES-001–009 dokumenterade med öppna preciseringar i V7 och V8. 28 krav under beredning. G1 ej bedömd. Inga EP, US, T eller EV ännu.
 
-## Aktuell avgränsning
+## Inriktning
 
-Visuellt planeringsstöd. Separera beroendedatum (FK-006) från valbar aktörsvarning (FK-013). Båda är rådgivande (BR-003). En nivå delaktiviteter (FK-005).
+Visuellt planeringsstöd med få klick. Samma spår tillåter samtidiga aktiviteter (IFK-004). Datumvarning vid beroende (FK-006) och valbar aktörsvarning (FK-013) är rådgivande. En nivå delaktiviteter (FK-005). Fyra prioritetsval (FK-007).
 
-## Nästa interaktiva beslut
+## Nästa steg
 
-Produktägaren avgör roller (V7), byte på samma datum (V8) och prioritetsskala (V9). Förval är inga beslut. Föreslagen standard för aktörsvarning är av för att undvika brus i längre projekt. Pröva även hur kopplingen mellan förälder och delaktivitet påverkar varningen.
+Pröva följande förslag med produktägaren i ett konkret planeringsfall. Flera likställda aktörer som standard, eventuell rollvisning via gemensamt menyval. Aktörsvarning av som standard. Byte samma dag utan datumvarning vid beroende. Dessa detaljer är öppna. Utred även planstorlek och lagringsskydd inför P3.
 
-Vid återstart, kontrollera revision och för in svar i källan. Följ berörda länkar och uppdatera vyerna. Inför P3 återstår även planstorlek och lagringsskydd. Mandat för dokumentation och testdesign. Manuell tilldelning. Utveckling kräver separat uttrycklig order.
+Vid återstart, kontrollera revision och för in svar i källan. Följ berörda länkar och uppdatera vyerna. Mandat för dokumentation och testdesign. Manuell tilldelning. Utveckling kräver separat uttrycklig order.
