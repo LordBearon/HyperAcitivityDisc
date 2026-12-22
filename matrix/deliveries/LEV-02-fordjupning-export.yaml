@@ -111,7 +111,7 @@
   title: Följa förlopp över periodgränser
   summary: Jämför två årshjul och växla mellan månad, kvartal och 24 månader i Gantt. Vid återgång till ett år finns
     hela aktiviteten kvar.
-  status: draft
+  status: ready
   delivery: LEV-02
   ui: true
   belongs_to:
@@ -357,7 +357,7 @@
   title: Två årshjul
   summary: Två kalenderår med ett arbete 20 december–10 januari. Visa båda hjulen och återgå till det första. Rätt
     utsnitt i varje hjul, endast ett idag och en aktivitet med oförändrade datum.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: functional
   verifies:
@@ -374,7 +374,7 @@
   summary: Arbete 20 december–10 januari, idag 5 januari inom 24-månadersperioden. Visa sammanhängande Gantt över
     24 månader och återgå till en månad. Ett obrutet intervall och exakt en markering på 5 januari i tvåårsperioden.
     Samma start och slut efter återgång.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: functional
   verifies:
@@ -659,7 +659,7 @@
   title: Månad och kvartal i Gantt
   summary: 30 mars–2 april, idag 7 maj. Byt mellan mars, april, Q1, Q2 och år i Gantt. Rätt två dagar i varje delperiod,
     hela intervallet i året. Idag i Q2 och år, ingen dubblett.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: system
   verifies:
@@ -930,4 +930,16 @@
   test_refs: [TF-040, TF-053, TF-075, TF-078]
   read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
   write_scope: [src/vyer/editor.js, src/vyer/layout.js, src/app/main.js, src/app/styles.css, tests/offline.py, tests/js/layout.test.js]
+  verify_cmd: npm run build && npm test && python tests/offline.py
+
+- id: T-018
+  type: T
+  title: Jämför två år och växla Ganttperiod
+  summary: Visa två årshjul och en obruten tidsaxel över månad, kvartal, helår eller 24 månader med bevarade originaldatum.
+  status: ready
+  delivery: LEV-02
+  implements: [US-018]
+  test_refs: [TF-041, TF-042, TF-053, TF-062]
+  read_refs: [src/plan/dates.js, .agents/skills/design-skill/SKILL.md]
+  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/layout.js, src/vyer/gantt.js, src/vyer/links.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
   verify_cmd: npm run build && npm test && python tests/offline.py
