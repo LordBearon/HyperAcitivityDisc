@@ -865,7 +865,7 @@
   title: Period och överlapp
   summary: Klipp synligt intervall med bevarade original och fördela samtidiga aktiviteter
     på parallella rader.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-011
