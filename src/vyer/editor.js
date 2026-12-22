@@ -60,6 +60,13 @@ export function editActivity(plan, commit, view, activity) {
   const candidates = plan.activities.filter(x=>x.id!==a.id).map(x=>({
     id:x.id,name:(plan.activities.indexOf(x)+1)+" · "+x.title}));
   const predecessors = choices(candidates,plan.dependencies.filter(d=>d.toId===a.id).map(d=>d.fromId));
+  const hasChildren = plan.activities.some(x=>x.parentId===a.id);
+  const parents = plan.activities.flatMap((x,i)=>x.id!==a.id && !x.parentId
+    ? [[x.id,(i+1)+" · "+x.title]] : []);
+  const parent = select("Huvudaktivitet",[["","Ingen – fristående aktivitet"],...parents],
+    a.parentId || "",()=>{});
+  if (hasChildren) fields.push(el("small",{},"En aktivitet med egna delar kan inte bli delaktivitet."));
+  else if (parents.length) fields.push(field("Huvudaktivitet",parent));
   fields.push(field("Prioritet",priority));
   if (predecessors.length) fields.push(el("fieldset",{},el("legend",{},"Föregångare"),...predecessors));
   for (const link of relationships(plan,a)) fields.push(el("small",{},link));
@@ -79,7 +86,7 @@ export function editActivity(plan, commit, view, activity) {
         d.dependencies.push({id:crypto.randomUUID(),fromId,toId:a.id});
       }
     }
-    put(d.activities,{...a,priority:priority.value,title:title.value,notes:notes.value,startDate:start.value,
+    put(d.activities,{...a,parentId:parent.value || null,priority:priority.value,title:title.value,notes:notes.value,startDate:start.value,
       endDate:end.value,trackIds:selected(tracks),actorIds});
   }));
 }

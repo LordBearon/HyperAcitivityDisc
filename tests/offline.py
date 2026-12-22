@@ -205,6 +205,41 @@ def exercise(p):
         click("Visa spår")
         assert save() == before
     print("TF-037 actor focus and JSON OK")
+    family = sample(5)
+    family["activities"] = family["activities"][:4]
+    load(family)
+    p.wait_for_function("document.querySelectorAll('.activity').length === 4")
+    for number in [3, 4]:
+        p.locator(".activity").filter(has_text=f"Plan <{number-1}>").first.click()
+        parent = p.get_by_label("Huvudaktivitet", exact=True)
+        if number == 4:
+            assert parent.locator('option[value="2"]').count() == 0
+        parent.select_option("0")
+        click("Bekräfta")
+    assert p.locator(".child").count() == 2
+    p.locator(".activity").first.click()
+    assert p.get_by_label("Huvudaktivitet", exact=True).count() == 0
+    click("Avbryt")
+    click("Dölj delaktiviteter (2)")
+    assert p.locator("[data-number]").count() == 2
+    click("Gantt")
+    assert p.locator("[data-number]").count() == 2
+    saved = save()
+    assert [a["parentId"] for a in saved["activities"]] == [None,None,"0","0"]
+    assert saved["dependencies"] == family["dependencies"]
+    click("Visa delaktiviteter (2)")
+    assert p.locator("[data-number]").count() == 4
+    invalid = json.loads(json.dumps(saved))
+    invalid["activities"][3]["parentId"] = "2"
+    load(invalid)
+    p.wait_for_timeout(200)
+    assert "HIERARCHY_DEPTH_EXCEEDED" in messages[-1]
+    assert save() == saved
+    p.reload()
+    load(saved)
+    p.locator(".child").first.wait_for()
+    assert save() == saved
+    print("TF-040/078 hierarchy, collapse, invalid import and reload OK")
     assert p.evaluate("localStorage.length") == 0
 
 

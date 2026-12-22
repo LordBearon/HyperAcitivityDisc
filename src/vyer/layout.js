@@ -15,6 +15,7 @@ export function layout(plan,view) {
       [{name,month:i+1,start:position(part.startDate),end:position(part.endDate)+1/count}];
   });
   const visible = plan.activities.flatMap((a,i)=>{
+    if (a.parentId && view.collapsed?.has(a.parentId)) return [];
     const clip = clipIntervalToPeriod(a,period);
     return clip ? [{a,number:i+1,start:position(clip.clippedStart),end:position(clip.clippedEnd)+1/count,...clip}] : [];
   });
