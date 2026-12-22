@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+"""Unit tests for tools/work.py (v0.6.1 requirements & delivery engine)."""
+from __future__ import annotations
+
+import contextlib
+import io
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+import work  # noqa: E402
+
+
+CONTRACT_DOC = """# Metodspecifikation v0.6.1
+
+Inledning.
+
+<!-- AGENT-CONTRACT:START -->
+### AGENTKONTRAKT v0.6.1
+1. Läs alltid via `work.py`.
+2. Håll strikt `write_scope`.
+<!-- AGENT-CONTRACT:END -->
+
+Slut.
+"""
+
+
+def run_cli(*args: str, root: Path) -> tuple[int, str, str]:
+    stdout = io.StringIO()
+    stderr = io.StringIO()
+    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+        code = work.main(["--root", str(root), *args])
+    return code, stdout.getvalue(), stderr.getvalue()
+
+
+def write_yaml(path: Path, data: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        yaml.safe_dump(data, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
+
+
+def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
+    (tmp / "docs").mkdir(parents=True, exist_ok=True)
+    (tmp / "docs/method.md").write_text(CONTRACT_DOC, encoding="utf-8")
+    (tmp / "src/mod_a").mkdir(parents=True, exist_ok=True)
+    (tmp / "src/mod_a/app.py").write_text("VALUE = 1\n", encoding="utf-8")
+
+    write_yaml(
+        tmp / "matrix/config.yaml",
+        {
+            "project_id": "TestProj",
+            "project_name": "TestProj",
+            "method_doc": "docs/method.md",
+            "domains": ["core", "payments"],
+            "max_summary_chars": 200,
+            "token_budgets": {"lean_slice_max": 1200},
+        },
+    )
+    write_yaml(
+        tmp / "matrix/01-behov.yaml",
+        [
+            {
+                "id": "BEH-001",
+                "type": "BEH",
+                "title": "Säker hantering",
+                "summary": "Användaren ska kunna skapa och spara en post lokalt.",
+                "status": "approved",
+                "domain": "core",
+            }
+        ],
+    )
+    write_yaml(
+        tmp / "matrix/02-krav.yaml",
+        [
+            {
+                "id": "FK-001",
+                "type": "FK",
+                "title": "Skapa post",
+                "summary": "Systemet ska tillåta skapande av en ny post.",
+                "status": "approved",
+                "domain": "core",
+                "derives": ["BEH-001"],
+            },
+            {
+                "id": "IFK-001",
+                "type": "IFK",
+                "title": "Offline-drift",
+                "summary": "Appen ska fungera helt utan nätverksanslutning.",
+                "status": "approved",
+                "scope": "global",
+                "domain": "core",
+                "derives": ["BEH-001"],
+            },
+        ],
+    )
+    write_yaml(
+        tmp / "matrix/03-arkitektur.yaml",
+        [
+            {
+                "id": "ARK-001",
+                "type": "ARK",
+                "title": "Enfilsarkitektur",
+                "summary": "Leverera en fristående fil utan externa beroenden.",
+                "status": "approved",
+                "domain": "core",
+                "satisfies": [{"target": "IFK-001", "mode": "AND"}],
+            },
+            {
+                "id": "TK-001",
+                "type": "TK",
+                "title": "Lokal modell",
+                "summary": "Håll posterna i en enkel JSON-modell i minnet.",
+                "status": "approved",
+                "domain": "core",
+                "satisfies": [{"target": "FK-001", "mode": "AND"}],
+                "depends_on": [{"target": "ARK-001", "hardness": "hard"}],
+            },
+            {
+                "id": "BES-001",
+                "type": "BES",
+                "title": "UI-design för skapandevy",
+                "summary": "Ljus layout med tydlig spara-knapp.",
+                "status": "approved",
+                "category": "design",
+                "decides": ["US-001"],
+            },
+            {
+                "id": "DEP-001",
+                "type": "DEP",
+                "title": "Externt API",
+                "summary": "Tredjeparts-API för export.",
+                "status": "draft",
+                "boundary": "external",
+                "hardness": "hard",
+            },
+            {
+                "id": "RISK-001",
+                "type": "RISK",
+                "title": "Dataförlust",
+                "summary": "Osparade ändringar kan förloras vid felaktig import.",
+                "status": "draft",
+                "severity": "critical",
+            },
+        ],
+    )
+    write_yaml(
+        tmp / "matrix/deliveries/LEV-00-bootstrap.yaml",
+        [
+            {
+                "id": "LEV-00",
+                "type": "LEV",
+                "title": "Bootstrap",
+                "summary": "Grundskelett och testramverk.",
+                "status": "done",
+                "order": 0,
+            },
+            {
+                "id": "T-000",
+                "type": "T",
+                "title": "Sätt upp skelett",
+                "summary": "Skapa grundmappar och testkörning.",
+                "status": "done",
+                "delivery": "LEV-00",
+                "implements": ["ARK-001"],
+                "write_scope": ["src/**"],
+                "read_refs": ["src/mod_a/app.py"],
+                "verify_cmd": "pytest",
+            },
+        ],
+    )
+    write_yaml(
+        tmp / "matrix/deliveries/LEV-01-core.yaml",
+        [
+            {
+                "id": "LEV-01",
+                "type": "LEV",
+                "title": "Kärnflöde",
+                "summary": "Första leveransskivan.",
+                "status": "active" if active_delivery else "draft",
+                "order": 1,
+            },
+            {
+                "id": "EP-001",
+                "type": "EP",
+                "title": "Grundhantering",
+                "summary": "Skapa och visa poster.",
+                "status": "draft",
+            },
+            {
+                "id": "US-001",
+                "type": "US",
+                "title": "Skapa en post",
+                "summary": "Användaren skapar en post i formuläret.",
+                "status": "draft",
+                "delivery": "LEV-01",
+                "ui": True,
+                "belongs_to": ["EP-001"],
+                "derives": ["FK-001"],
+                "ac": ["AC-001: Ny post sparas med rätt titel."],
+            },
+            {
+                "id": "TF-001",
+                "type": "TF",
+                "title": "Verifiera skapande",
+                "summary": "Skapa post och kontrollera att den visas i listan.",
+                "status": "draft",
+                "delivery": "LEV-01",
+                "verifies": ["FK-001", "TK-001"],
+                "validates": ["BEH-001", "US-001"],
+                "mitigates": ["RISK-001"],
+            },
+            {
+                "id": "T-001",
+                "type": "T",
+                "title": "Implementera postmodell",
+                "summary": "Skapa enkel postmodell i mod_a.",
+                "status": "ready",
+                "delivery": "LEV-01",
+                "implements": ["US-001", "TK-001"],
+                "depends_on": [{"target": "T-000", "hardness": "hard"}],
+                "write_scope": ["src/mod_a/**"],
+                "read_refs": ["src/mod_a/app.py"],
+                "verify_cmd": "python -m unittest",
+            },
+            {
+                "id": "T-002",
+                "type": "T",
+                "title": "Implementera betalningskoppling",
+                "summary": "Hantera extern koppling med hög risk.",
+                "status": "ready",
+                "delivery": "LEV-01",
+                "min_tier": "strong",
+                "implements": ["US-001"],
+                "depends_on": [{"target": "T-001", "hardness": "hard"}],
+                "write_scope": ["src/payments/**"],
+                "read_refs": ["src/mod_a/app.py"],
+                "verify_cmd": "python -m unittest",
+            },
+            {
+                "id": "EV-001",
+                "type": "EV",
+                "title": "Testutfall T-001",
+                "summary": "Grönt enhetstest för T-001.",
+                "status": "draft",
+                "evidences": ["TF-001", "T-001"],
+            },
+        ],
+    )
+    write_yaml(tmp / "matrix/changes.yaml", [])
+    return tmp
+
+
+class TestWorkCLI(unittest.TestCase):
+    def test_validate_happy_path_and_all_core_commands(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+
+            code, out, err = run_cli("validate", root=root)
+            self.assertEqual(code, 0, f"stderr={err}\nstdout={out}")
+            self.assertIn("OK:", out)
+
+            # contract
+            code, out, _ = run_cli("contract", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("AGENTKONTRAKT v0.6.1", out)
+            self.assertNotIn("Inledning.", out)
+
+            # status
+            code, out, _ = run_cli("status", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("TestProj", out)
+            self.assertIn("LEV-01", out)
+            self.assertIn("T-001", out)
+
+            # context --phase arch
+            code, out, _ = run_cli("context", "--phase", "arch", "--domain", "core", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("Obligatorisk Backend- och Driftchecklista", out)
+            self.assertIn("6. **Legacy-migrering", out)
+            self.assertIn("ARK-001", out)
+
+            # plan
+            code, out, _ = run_cli("plan", "--delivery", "LEV-01", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("Kritisk linje", out)
+            self.assertIn("T-001 -> T-002", out)
+
+            # next: T-001 is runnable (low), T-002 is blocked by T-001
+            code, out, _ = run_cli("next", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("T-001", out)
+            self.assertIn("`low`", out)
+            self.assertNotIn("T-002", out)
+
+            # impact
+            code, out, _ = run_cli("impact", "FK-001", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("Bör omverifieras (T / EV)", out)
+            self.assertIn("T-001", out)
+            self.assertIn("EV-001", out)
+
+    def test_slice_deterministic_block1_and_profiles(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+
+            code1, out1, _ = run_cli("slice", "T-001", "--profile", "lean", root=root)
+            code2, out2, _ = run_cli("slice", "US-001", "--profile", "deep", root=root)
+            code3, out3, _ = run_cli("slice", "T-001", "--profile", "review", root=root)
+            self.assertEqual((code1, code2, code3), (0, 0, 0))
+
+            b1_a = out1.split("\n\n---\n\n")[0]
+            b1_b = out2.split("\n\n---\n\n")[0]
+            b1_c = out3.split("\n\n---\n\n")[0]
+            self.assertEqual(b1_a, b1_b)
+            self.assertEqual(b1_b, b1_c)
+            self.assertIn("AGENTKONTRAKT v0.6.1", b1_a)
+            self.assertIn("IFK-001", b1_a)
+            self.assertIn("ARK-001", b1_a)
+
+            self.assertIn("Tokenuppskattning:", out1)
+            self.assertIn("Full spårbarhetsgren uppåt", out2)
+            self.assertIn("Kravunderlag för oberoende granskning", out3)
+            self.assertIn("Aktuell git diff", out3)
+
+            # Lean budget warning when lean_slice_max is tiny
+            cfg = yaml.safe_load((root / "matrix/config.yaml").read_text(encoding="utf-8"))
+            cfg["token_budgets"]["lean_slice_max"] = 50
+            write_yaml(root / "matrix/config.yaml", cfg)
+            _, out_warn, _ = run_cli("slice", "T-001", "--profile", "lean", root=root)
+            self.assertIn("VARNING:", out_warn)
+
+    def test_validate_broken_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            (root / "matrix/02-krav.yaml").write_text("::: [unclosed\n", encoding="utf-8")
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("YAML-syntaxfel", out)
+
+    def test_validate_broken_reference_and_invalid_direction(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            # Add broken ref and invalid direction (BEH cannot have derives)
+            beh = yaml.safe_load((root / "matrix/01-behov.yaml").read_text(encoding="utf-8"))
+            beh[0]["derives"] = ["FK-999"]
+            write_yaml(root / "matrix/01-behov.yaml", beh)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("ogiltig länkriktning", out)
+            self.assertIn("bruten referens", out)
+
+    def test_validate_depends_on_cycle(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            for item in lev:
+                if item["id"] == "T-001":
+                    item["depends_on"] = [{"target": "T-002", "hardness": "hard"}]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("Cykel i depends_on", out)
+
+    def test_validate_summary_too_long_and_codeblock(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            krav = yaml.safe_load((root / "matrix/02-krav.yaml").read_text(encoding="utf-8"))
+            krav[0]["summary"] = "A" * 250
+            krav[1]["summary"] = "Krav med ```python\nprint(1)\n``` kodblock."
+            write_yaml(root / "matrix/02-krav.yaml", krav)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("max 200", out)
+            self.assertIn("kodblock", out)
+
+    def test_validate_undecided_or_branch_and_missing_design_bes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            # Turn TK-001 into OR branch without deciding BES, and remove design BES-001
+            arch = [n for n in arch if n["id"] != "BES-001"]
+            for n in arch:
+                if n["id"] == "TK-001":
+                    n["satisfies"] = [{"target": "FK-001", "mode": "OR"}]
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("Oavgjord OR-gren", out)
+            self.assertIn("saknar kopplat godkänt design-BES", out)
+
+    def test_validate_missing_read_ref_on_ready_task(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            for item in lev:
+                if item["id"] == "T-001":
+                    item["read_refs"] = ["src/does_not_exist.py"]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("read_ref 'src/does_not_exist.py' existerar inte", out)
+
+    def test_check_scope_and_spikes_import(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001-test")
+
+            # 1. Valid edit inside write_scope (src/mod_a/**)
+            (root / "src/mod_a/app.py").write_text("VALUE = 2\n", encoding="utf-8")
+            git("add", "src/mod_a/app.py")
+            git("commit", "-m", "valid edit")
+            code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
+            self.assertEqual(code, 0, out)
+            self.assertIn("OK:", out)
+
+            # 2. Forbidden import from spikes/ in production code
+            (root / "src/mod_a/app.py").write_text("from spikes.proto import x\n", encoding="utf-8")
+            git("add", "src/mod_a/app.py")
+            git("commit", "-m", "bad spike import")
+            code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("Förbjuden import från spikes/", out)
+
+            # 3. File outside write_scope
+            (root / "src/mod_a/app.py").write_text("VALUE = 3\n", encoding="utf-8")
+            (root / "src/other").mkdir(parents=True, exist_ok=True)
+            (root / "src/other/leak.py").write_text("X = 1\n", encoding="utf-8")
+            git("add", ".")
+            git("commit", "-m", "out of scope")
+            code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("Utanför write_scope: src/other/leak.py", out)
+
+    def test_check_scope_catches_uncommitted_and_untracked_files(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001-uncommitted")
+
+            # Uncommitted edit outside write_scope + untracked file outside write_scope
+            (root / "docs/method.md").write_text(CONTRACT_DOC + "\nextra\n", encoding="utf-8")
+            (root / "src/other").mkdir(parents=True, exist_ok=True)
+            (root / "src/other/untracked.py").write_text("X = 1\n", encoding="utf-8")
+
+            code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("Utanför write_scope: docs/method.md", out)
+            self.assertIn("Utanför write_scope: src/other/untracked.py", out)
+
+    def test_validate_rejects_non_design_bes_and_missing_tf_coverage(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            # Remove category from BES-001 (generic BES must not satisfy design-BES gate)
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            for n in arch:
+                if n["id"] == "BES-001":
+                    n.pop("category", None)
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+            # Remove TF-001 (missing TF coverage for FK-001, US-001, RISK-001)
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            lev = [n for n in lev if n["id"] not in {"TF-001", "EV-001"}]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("saknar kopplat godkänt design-BES", out)
+            self.assertIn("FK-001 (FK): saknar kopplat testfall (TF)", out)
+            self.assertIn("RISK-001 (RISK, critical): saknar kopplat testfall (TF)", out)
+
+    def test_next_excludes_draft_tasks_and_malformed_relations_fail_fast(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            lev.append({
+                "id": "T-003",
+                "type": "T",
+                "title": "Utkast-task",
+                "summary": "Inte redo ännu.",
+                "status": "draft",
+                "delivery": "LEV-01",
+                "implements": ["US-001"],
+                "write_scope": ["src/mod_a/**"],
+            })
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("next", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("T-001", out)
+            self.assertNotIn("T-003", out)
+
+            # Malformed relation items must fail validate AND fail fast on status
+            krav = yaml.safe_load((root / "matrix/02-krav.yaml").read_text(encoding="utf-8"))
+            krav[0]["derives"] = ["BEH-001", {"wrong_key": "BEH-999"}, 12345]
+            write_yaml(root / "matrix/02-krav.yaml", krav)
+
+            code_v, out_v, _ = run_cli("validate", root=root)
+            self.assertEqual(code_v, 1)
+            self.assertIn("ogiltig post i relationen 'derives'", out_v)
+
+            code_s, _, err_s = run_cli("status", root=root)
+            self.assertEqual(code_s, 1)
+            self.assertIn("inläsningsfel", err_s)
+
+    def test_repo_migrated_matrix_validates(self) -> None:
+        code, out, err = run_cli("validate", root=REPO_ROOT)
+        self.assertEqual(code, 0, f"stderr={err}\nstdout={out}")
+        self.assertIn("OK:", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

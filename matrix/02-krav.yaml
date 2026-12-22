@@ -1,0 +1,362 @@
+# Steg 2–3: Funktionella krav (FK, inkl. affärsregler) och icke-funktionella krav (IFK)
+
+- id: FK-001
+  type: FK
+  title: Årshjul
+  summary: Visa helår, valfritt enskilt kalenderkvartal Q1–Q4 och två jämförbara årshjul samtidigt.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-001
+  - BEH-005
+- id: FK-002
+  type: FK
+  title: Gantt
+  summary: Visa månad, kvartal, helår och 24 månader på en sammanhängande tidsaxel.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-001
+  - BEH-005
+- id: FK-003
+  type: FK
+  title: Dagens datum
+  summary: Visa aktuellt datum i hjul och Gantt. Markera dagens position när den omfattas av perioden.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-001
+  - BEH-005
+- id: FK-004
+  type: FK
+  title: Aktiviteter och spår
+  summary: Skapa och redigera aktiviteter med tid, fritt namngivet spår och möjlighet till flera aktörer utan obligatoriskt
+    rollval. Tillåt samtidiga aktiviteter inom samma spår.
+  status: draft
+  domain: plan
+  derives:
+  - BEH-002
+  - BEH-005
+  - BEH-007
+- id: FK-005
+  type: FK
+  title: Delaktiviteter
+  summary: Visa en huvudaktivitets direkta delaktiviteter separat med kopplingen till huvudaktiviteten bevarad.
+    Tillåt endast en nivå under huvudaktiviteten.
+  status: draft
+  domain: plan
+  derives:
+  - BEH-003
+  - BEH-005
+- id: FK-006
+  type: FK
+  title: Beroenden
+  summary: Visa föregångare och efterföljare. Markera när aktiviteter med ett uttryckligt beroende ligger i fel
+    ordning eller efterföljaren börjar före föregångarens slutdag, även om de har olika aktörer. Markeringen är
+    oberoende av aktörsvarningens inställning. Byte på slutdagen ger ingen datumvarning.
+  status: draft
+  domain: plan
+  derives:
+  - BEH-003
+  - BEH-005
+- id: FK-007
+  type: FK
+  title: Prioritet
+  summary: Ange, ändra och visa Hög, Normal, Låg eller Ej angiven per aktivitet. Det ska gå att återgå till Ej angiven
+    utan att värdet ersätts med Normal.
+  status: draft
+  domain: plan
+  derives:
+  - BEH-005
+  - BEH-007
+- id: FK-008
+  type: FK
+  title: Sparfil
+  summary: Ladda ned och återläs hela planen som JSON med datum, spår, aktörer, prioritet, delaktiviteter och beroenden.
+    Filvägen kräver ingen lokal lagring.
+  status: draft
+  domain: lagring
+  derives:
+  - BEH-002
+  - BEH-003
+  - BEH-004
+  - BEH-005
+  - BEH-007
+  - FK-004
+  - FK-005
+  - FK-006
+  - FK-007
+- id: FK-009
+  type: FK
+  title: Välja och ta bort lokal kopia
+  summary: Användaren kan slå på lokalt sparande för aktuell session. Vid ny session, omladdning eller planbyte
+    är automatisk lagring avstängd och endast en neutral fråga visas före öppning eller radering. Kopian kan raderas
+    och filvägen fungerar oberoende.
+  status: draft
+  domain: lagring
+  derives:
+  - BEH-004
+  refs:
+  - docs/pilot-01-underlag.md#fk-009
+- id: FK-010
+  type: FK
+  title: Komplett aktivitetstabell
+  summary: Sammanställ samtliga aktiviteter i planen som tabell för export.
+  status: draft
+  domain: export
+  derives:
+  - BEH-006
+- id: FK-011
+  type: FK
+  title: SVG
+  summary: Exportera årshjul, Gantt och komplett aktivitetstabell som skalbar grafik i SVG-format.
+  status: draft
+  domain: export
+  derives:
+  - BEH-001
+  - BEH-002
+  - BEH-005
+  - BEH-006
+  - BEH-008
+  - FK-001
+  - FK-002
+  - FK-010
+  - FK-015
+  - FK-016
+  - FK-018
+  - IFK-004
+- id: FK-012
+  type: FK
+  title: PowerPoint
+  summary: Exportera till PowerPoint med årshjul och Gantt som skalbara bilder och samtliga aktiviteter i redigerbara
+    tabellceller.
+  status: draft
+  domain: export
+  derives:
+  - BEH-001
+  - BEH-002
+  - BEH-005
+  - BEH-006
+  - BEH-008
+  - FK-001
+  - FK-002
+  - FK-010
+  - FK-015
+  - FK-016
+  - FK-018
+  - IFK-004
+- id: FK-013
+  type: FK
+  title: Samtidighet för en aktör
+  summary: När aktörsvarning är påslagen, markera gemensam aktör vid varje gemensam kalenderdag (inkl. överlämningsdag)
+    oberoende av beroenden. Visningen kan slås av/på separat i både UI och export.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-002
+  - BEH-005
+  - BEH-007
+  - FK-004
+- id: FK-014
+  type: FK
+  title: Gemensamt aktörsval
+  summary: En inställning för aktörshantering ska slå igenom för planens aktiviteter utan att användaren behöver
+    göra om valet på varje aktivitet. Exakt innehåll behöver preciseras.
+  status: draft
+  domain: plan
+  derives:
+  - BEH-002
+  - BEH-007
+- id: FK-015
+  type: FK
+  title: Parallella bågar inom ett aktörsspår
+  summary: I årshjulet ska olika aktiviteter som överlappar i ett aktörsspår visas som separata parallella bågar
+    inom samma spår. Behåll respektive start- och slutdatum utan att användaren behöver skapa fler spår. Visningen
+    gäller även när aktörsvarningar är avstängda.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-001
+  - BEH-002
+  - BEH-005
+  - FK-001
+  - IFK-004
+- id: FK-016
+  type: FK
+  title: Namn och numrerad lista
+  summary: I årshjulet ska namn som inte ryms ersättas med unika nummer kopplade till fullständiga namn i en matchande
+    lista. Kopplingen ska gå att läsa även i SVG och PowerPoint utan klick.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-008
+- id: FK-017
+  type: FK
+  title: Fokusera en månad
+  summary: Vid månadsklick eller inzoomning ska täta aktiviteter kunna säras visuellt med synlig koppling till respektive
+    ursprungsbåge. Återgång återställer tidigare översikt utan ändring av planens data.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-001
+  - BEH-002
+  - BEH-005
+  - BEH-008
+  - FK-015
+- id: FK-018
+  type: FK
+  title: Gemensam aktivitet i årshjulet
+  summary: För två intilliggande aktörsspår ska användaren kunna se samma aktivitet som en sammanhängande båge över
+    båda. Om spåren ligger isär ska det gå att växla mellan berörda aktörers visning utan att tilldela mellanliggande
+    aktörer aktiviteten. Samma aktivitet behåller identitet och datum.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-002
+  - BEH-005
+- id: FK-019
+  type: FK
+  title: Visa slut till start
+  summary: Visa och dölj en riktad förbindelse i årshjul och Gantt för två uttryckligen kopplade aktiviteter. Förbindelsen
+    löper från den första aktivitetens slut till den andras start. Ett glapp förblir en paus utan tillagd arbetstid
+    eller extra aktivitet. Enbart gemensam aktör eller närhet i tid skapar ingen linje.
+  status: draft
+  domain: vyer
+  derives:
+  - BEH-003
+  - BEH-005
+- id: FK-020
+  type: FK
+  title: Välja linjer vid export
+  summary: Välj separat för diagramuttag om sambandslinjer och aktörsvarningar ska ingå i exporten oberoende av
+    aktuell vy. Planinnehåll, vyval och tabellrader påverkas inte.
+  status: draft
+  domain: export
+  derives:
+  - BEH-003
+  - BEH-005
+  - BEH-006
+  - FK-019
+- id: FK-021
+  type: FK
+  title: 'Affärsregel: Aktivt val för lagring'
+  summary: Utan uttryckligt val får appen inte beständigt lagra planen i webbläsaren. Nedladdning ska kunna användas
+    oberoende av detta val.
+  status: draft
+  domain: lagring
+  legacy_ref: BR-001
+  derives:
+  - BEH-004
+  - FK-009
+- id: FK-022
+  type: FK
+  title: 'Affärsregel: En aktivitet över periodgräns'
+  summary: Visa överlappande del i varje berörd period (med tydlig fortsättningsindikation vid periodgräns) utan
+    att ändra ursprungsdatum eller skapa extra poster i helplanens tabell.
+  status: approved
+  domain: vyer
+  legacy_ref: BR-002
+  derives:
+  - BEH-001
+  - BEH-005
+  - BEH-006
+  - FK-001
+  - FK-002
+  - FK-010
+- id: FK-023
+  type: FK
+  title: 'Affärsregel: Varningar är rådgivande'
+  summary: Varken en datumvarning eller en aktörsvarning får flytta datum eller hindra användaren från att spara.
+    Ett gemensamt spår räcker inte för att utlösa någon av varningarna.
+  status: draft
+  domain: plan
+  legacy_ref: BR-003
+  derives:
+  - BEH-002
+  - BEH-003
+  - BEH-005
+  - BEH-007
+  - FK-006
+  - FK-013
+- id: IFK-001
+  type: IFK
+  title: Installationsfri användning
+  summary: En enda applikationsfil ska kunna öppnas i webbläsare utan installation.
+  status: draft
+  scope: global
+  domain: lagring
+  derives:
+  - BEH-004
+- id: IFK-002
+  type: IFK
+  title: Bevara pågående arbete
+  summary: Vid avbruten eller ogiltig import (efter fullständig förhandsvalidering) förblir den öppna planen oförändrad.
+    Ersättning av osparat arbete kräver uttrycklig bekräftelse.
+  status: approved
+  scope: global
+  domain: lagring
+  derives:
+  - BEH-002
+  - BEH-003
+  - BEH-004
+  - BEH-005
+  - BEH-007
+  - FK-008
+- id: IFK-003
+  type: IFK
+  title: Lokal behandling
+  summary: Alla funktioner inklusive SVG- och PowerPoint-export fungerar 100 % lokalt utan nätverk eller externa
+    anrop. Inget planinnehåll lämnar användarens dator.
+  status: approved
+  scope: global
+  domain: lagring
+  derives:
+  - BEH-004
+  - BEH-006
+- id: IFK-004
+  type: IFK
+  title: Identifiera samtidiga aktiviteter
+  summary: I både årshjul och Gantt ska varje överlappande aktivitet kunna identifieras med rätt namn, tidsintervall,
+    spår och aktörskopplingar. Ingen aktivitet får försvinna eller förväxlas med en annan.
+  status: draft
+  scope: domain
+  domain: vyer
+  derives:
+  - BEH-001
+  - BEH-002
+  - BEH-005
+  - FK-001
+  - FK-002
+- id: IFK-005
+  type: IFK
+  title: Läsbar plan i normal omfattning
+  summary: Pröva översikt, fördjupning och statiskt årshjul med 5 respektive 10 spår och 50 aktiviteter. Varje aktivitet
+    ska kunna identifieras via namn eller entydig hänvisning. Ingen gräns för inmatning härleds ur provet.
+  status: draft
+  scope: domain
+  domain: vyer
+  derives:
+  - BEH-008
+- id: FK-024
+  type: FK
+  title: Direktmanipulering (dra aktiviteter) i årshjul och Gantt
+  summary: Aktiviteter ska kunna dras i både årshjul (disc) och Gantt för att flytta i tid, byta spår samt ändra
+    start-/slutdatum via ändpunkter, med datum-tooltip, snäpp mot kalenderdag och avbryt med Esc.
+  status: approved
+  domain: vyer
+  derives:
+  - BEH-007
+  - FK-001
+  - FK-002
+  - FK-004
+- id: FK-025
+  type: FK
+  title: Inbyggd tema- och typsnittsbank med mörkt standardläge
+  summary: Mörkt tema för både UI och arbetsyta som standard med växling (toggle) till ljust läge, samt inbyggd
+    offline-bank av Office-kompatibla typsnitt och färgpaletter som sparas i JSON och gäller i vyer och exporter.
+  status: approved
+  domain: vyer
+  derives:
+  - BEH-006
+  - BEH-008
+  - IFK-003

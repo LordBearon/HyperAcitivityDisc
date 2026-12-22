@@ -1,0 +1,9 @@
+# Leveransskiva LEV-00: Grundplatta (skapas före funktionell produktionskod)
+
+- id: LEV-00
+  type: LEV
+  title: Bootstrap · Grundplatta och verifieringsmiljö
+  summary: Sätter upp källstruktur, byggsteg för fristående HTML-leveransfil, linter och testramverk enligt beslutad
+    ARK innan funktionell kod skrivs.
+  status: draft
+  order: 0

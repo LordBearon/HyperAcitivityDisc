@@ -1,0 +1,765 @@
+# Steg 6–9: Arkitektur (ARK), tekniska krav (TK), beslut (BES), beroenden (DEP) och risker (RISK)
+
+- id: ARK-001
+  type: ARK
+  title: Källstruktur och leveransfil
+  summary: Separata källmoduler i Git (plan, vyer, lagring, export) som byggs deterministiskt utan externa nätberoenden
+    till en enda fristående offline-HTML-fil (dist/hyperactivitydisc.html).
+  status: approved
+  domain: lagring
+  legacy_ref: ADR-001
+  satisfies:
+  - target: IFK-001
+    mode: AND
+  - target: IFK-003
+    mode: AND
+  mitigates:
+  - RISK-003
+- id: ARK-002
+  type: ARK
+  title: Gemensam planmodell
+  summary: En gemensam plan i minnet med stabila ID:n och versionsmärkt JSON. Vyer skapas från planen i stället
+    för separata aktivitetskopior per vy. Okända senare format avvisas utan delimport.
+  status: approved
+  domain: plan
+  legacy_ref: ADR-002
+  satisfies:
+  - target: FK-004
+    mode: AND
+  - target: FK-005
+    mode: AND
+  - target: FK-006
+    mode: AND
+  - target: FK-008
+    mode: AND
+  - target: FK-018
+    mode: AND
+  - target: FK-019
+    mode: AND
+  - target: FK-023
+    mode: AND
+  - target: IFK-002
+    mode: AND
+  mitigates:
+  - RISK-001
+  - RISK-004
+  - RISK-006
+- id: ARK-003
+  type: ARK
+  title: Samma datumregler överallt
+  summary: Inkluderande kalenderdagar vid visning (en endagsaktivitet syns en dag). Start- och slutdag jämförs separat
+    för datumvarningen enligt BES-021 så att överlämning samma dag accepteras.
+  status: approved
+  domain: vyer
+  legacy_ref: ADR-003
+  satisfies:
+  - target: FK-003
+    mode: AND
+  - target: FK-006
+    mode: AND
+  - target: FK-013
+    mode: AND
+  - target: FK-019
+    mode: AND
+  - target: FK-022
+    mode: AND
+  mitigates:
+  - RISK-004
+- id: ARK-004
+  type: ARK
+  title: Session och återstart
+  summary: Aktivering av lokal lagring hålls i arbetsminnet, skild från planfil och lokal kopia enligt BES-022.
+    Tidigare kopia öppnas eller ersätts aldrig automatiskt; vid konflikt avbryts överskrivning och JSON erbjuds.
+  status: approved
+  domain: lagring
+  legacy_ref: ADR-004
+  satisfies:
+  - target: FK-009
+    mode: AND
+  - target: FK-021
+    mode: AND
+  mitigates:
+  - RISK-002
+  - RISK-003
+- id: ARK-005
+  type: ARK
+  title: Grafik och dokument
+  summary: Gemensam SVG-geometri för interaktiv grafik (inkl. direktmanipulering) och statisk SVG, samt lokal inbäddad
+    OOXML-generering för skalbar grafik och redigerbara tabeller i PowerPoint.
+  status: approved
+  domain: vyer
+  legacy_ref: ADR-005
+  satisfies:
+  - target: FK-008
+    mode: AND
+  - target: FK-010
+    mode: AND
+  - target: FK-011
+    mode: AND
+  - target: FK-012
+    mode: AND
+  - target: FK-015
+    mode: AND
+  - target: FK-016
+    mode: AND
+  - target: FK-017
+    mode: AND
+  - target: FK-018
+    mode: AND
+  - target: FK-019
+    mode: AND
+  - target: FK-020
+    mode: AND
+  - target: IFK-004
+    mode: AND
+  - target: IFK-005
+    mode: AND
+  - target: FK-024
+    mode: AND
+  - target: FK-025
+    mode: AND
+  mitigates:
+  - RISK-004
+  - RISK-005
+  - RISK-006
+- id: TK-001
+  type: TK
+  title: En fil vid överlämning
+  summary: Öppna en lokal HTML-fil utan installation. Enligt BES-024 (IFK-003) följer alla resurser med i leveransfilen
+    och inget planinnehåll skickas ut; även export fungerar utan nät.
+  status: draft
+  domain: lagring
+  satisfies:
+  - target: IFK-001
+    mode: AND
+  - target: IFK-003
+    mode: AND
+  mitigates:
+  - RISK-003
+  depends_on:
+  - target: ARK-001
+    hardness: hard
+- id: TK-002
+  type: TK
+  title: En aktivitet, samma identitet
+  summary: En aktivitet har ett stabilt ID. Aktörer, spår, högst en förälder och riktade beroenden refereras med
+    ID. Namn och vyposition är inte nycklar. Flera visningar får inte ge extra tabellposter.
+  status: draft
+  domain: plan
+  satisfies:
+  - target: FK-004
+    mode: AND
+  - target: FK-005
+    mode: AND
+  - target: FK-006
+    mode: AND
+  - target: FK-008
+    mode: AND
+  - target: FK-018
+    mode: AND
+  - target: FK-019
+    mode: AND
+  mitigates:
+  - RISK-004
+  depends_on:
+  - target: ARK-002
+    hardness: hard
+  - target: DEP-001
+    hardness: hard
+  - target: DEP-006
+    hardness: hard
+- id: TK-003
+  type: TK
+  title: Kalenderdagar och perioder
+  summary: Använd kalenderdatum utan klockslag. Bevara hela intervallet. Visa endast skärningen med vald period.
+    Dagens datum hämtas från lokal kalender och omprövas vid ny dag eller återgång. Håll datumavvikelse och aktörsvarning
+    åtskilda.
+  status: draft
+  domain: vyer
+  satisfies:
+  - target: FK-003
+    mode: AND
+  - target: FK-006
+    mode: AND
+  - target: FK-013
+    mode: AND
+  - target: FK-019
+    mode: AND
+  - target: FK-022
+    mode: AND
+  mitigates:
+  - RISK-004
+  depends_on:
+  - target: ARK-003
+    hardness: hard
+  - target: DEP-002
+    hardness: hard
+- id: TK-004
+  type: TK
+  title: Läs in planen utan dataförlust
+  summary: Validera formatversion, obligatoriska fält, unika ID:n, kalenderdatum, relationer och hierarkidjup innan
+    den öppna planen ersätts. Vid avbrott, okänd version, saknad referens eller fel behåll planen och ange orsak.
+    Kräv bekräftelse före ersättning av osparat arbete. Tillåt avsiktliga överlapp.
+  status: draft
+  domain: lagring
+  satisfies:
+  - target: FK-008
+    mode: AND
+  - target: FK-023
+    mode: AND
+  - target: IFK-002
+    mode: AND
+  mitigates:
+  - RISK-001
+  - RISK-006
+  depends_on:
+  - target: ARK-002
+    hardness: hard
+- id: TK-005
+  type: TK
+  title: Avgränsa lokal lagring
+  summary: Håll aktiveringen skild från planen. Återställ till av vid öppning, omladdning och genomfört planbyte.
+    Läs inget planinnehåll i gränssnittet före öppningsval. Validera lokal kopia på samma sätt som JSON. Vid nekad
+    åtkomst eller skrivfel behåll planen i minnet, markera osparat och erbjud JSON. Bekräfta radering först efter
+    kontroll av den egna kopian. Rör inga andra lagringsposter.
+  status: draft
+  domain: lagring
+  satisfies:
+  - target: FK-009
+    mode: AND
+  - target: FK-021
+    mode: AND
+  mitigates:
+  - RISK-002
+  - RISK-003
+  depends_on:
+  - target: ARK-004
+    hardness: hard
+  - target: DEP-004
+    hardness: hard
+  - target: DEP-007
+    hardness: hard
+- id: TK-006
+  type: TK
+  title: Läsbar översikt och fördjupning
+  summary: Bågar, etiketter och hänvisningar ska peka på samma aktivitets-ID. Fördjupning får ändra placering av
+    etiketter utan att flytta perioder. Nummer och namn ska stämma även i en statisk bild. Prova 5 och 10 spår med
+    50 aktiviteter.
+  status: draft
+  domain: vyer
+  satisfies:
+  - target: FK-015
+    mode: AND
+  - target: FK-016
+    mode: AND
+  - target: FK-017
+    mode: AND
+  - target: FK-018
+    mode: AND
+  - target: FK-019
+    mode: AND
+  - target: IFK-004
+    mode: AND
+  - target: IFK-005
+    mode: AND
+  mitigates:
+  - RISK-004
+  - RISK-005
+  depends_on:
+  - target: ARK-005
+    hardness: hard
+  - target: DEP-003
+    hardness: soft
+- id: TK-007
+  type: TK
+  title: Exportera samma planurval
+  summary: Lås planrevision och period för varje uttag. Hjul och Gantt följer valt utsnitt. Tabellen använder hela
+    planen och räknar varje ID en gång. SVG ska kunna öppnas fristående. PowerPoint ska ge skalbara diagram och
+    redigerbara tabellceller. Avbrott får inte ändra planen.
+  status: draft
+  domain: export
+  satisfies:
+  - target: FK-010
+    mode: AND
+  - target: FK-011
+    mode: AND
+  - target: FK-012
+    mode: AND
+  - target: FK-020
+    mode: AND
+  mitigates:
+  - RISK-005
+  depends_on:
+  - target: ARK-005
+    hardness: hard
+  - target: DEP-005
+    hardness: hard
+- id: TK-008
+  type: TK
+  title: Plantext förblir text
+  summary: Behandla inmatad, importerad och lokalt återläst text som data i gränssnitt och exporter. Skapa inga
+    aktiva element eller externa resurslänkar ur fältvärden. Kontrollera korrekt återgivning av specialtecken i
+    varje format.
+  status: draft
+  domain: lagring
+  satisfies:
+  - target: FK-008
+    mode: AND
+  - target: FK-011
+    mode: AND
+  - target: FK-012
+    mode: AND
+  mitigates:
+  - RISK-006
+  depends_on:
+  - target: ARK-005
+    hardness: hard
+- id: BES-001
+  type: BES
+  title: V1 B · Manuell prioritering
+  summary: Gruppen ska själv kunna ange prioritet per aktivitet vid visuell jämförelse. Automatisk konfliktanalys
+    av resurser ingår inte i detta beslut.
+  status: approved
+  decides:
+  - FK-007
+  - US-013
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-006
+- id: BES-002
+  type: BES
+  title: V2 B · Redigerbar tabell
+  summary: Exportera hjul och Gantt som skalbara bilder i PowerPoint och aktivitetstabellen som redigerbar tabell.
+    Helt redigerbara diagramformer krävs inte.
+  status: approved
+  decides:
+  - FK-012
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-006
+- id: BES-003
+  type: BES
+  title: V3 C · Jämförelse och kontinuitet
+  summary: Två årshjul för jämförelse och ett sammanhängande Gantt över 24 månader för förlopp över årsskiftet.
+  status: approved
+  decides:
+  - FK-001
+  - FK-002
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-006
+- id: BES-004
+  type: BES
+  title: V4 · Visa avvikande datum
+  summary: Markera överlapp eller omvänd ordning vid ett angivet beroende. Gruppen bedömer själv om planen behöver
+    ändras. Ingen automatisk omplanering eller blockering på grund av markeringen.
+  status: approved
+  decides:
+  - FK-006
+  - FK-023
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-007
+- id: BES-005
+  type: BES
+  title: V5 · En nivå
+  summary: En huvudaktivitet kan ha flera direkta delaktiviteter. Dessa kan inte i sin tur ha egna delaktiviteter.
+  status: approved
+  decides:
+  - FK-005
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-007
+- id: BES-006
+  type: BES
+  title: V6 · Valbar aktörsvarning
+  summary: Låt användaren visa eller dölja en separat varning om samma aktör deltar i samtidiga aktiviteter. Parallella
+    projekt är tillåtna. Varningen innebär ingen bedömning av kapacitet.
+  status: approved
+  decides:
+  - FK-013
+  - FK-023
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-007
+- id: BES-007
+  type: BES
+  title: V7 · Gemensam inställning
+  summary: Flera aktörer ska kunna anges utan obligatoriska rollval per aktivitet. Hantera gemensamt arbetssätt
+    via meny eller inställningar. Exakta rollalternativ är öppna.
+  status: approved
+  decides:
+  - FK-004
+  - FK-014
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-008
+- id: BES-008
+  type: BES
+  title: V8 · Tillåt överlapp inom spår
+  summary: Flera aktiviteter i samma spår får pågå samtidigt. Spåret medför inget krav på tidsföljd. För uttrycklig
+    överlämning gäller BES-021.
+  status: approved
+  decides:
+  - FK-004
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-008
+- id: BES-009
+  type: BES
+  title: V9 · Fyra prioritetsval
+  summary: Använd Hög, Normal, Låg eller Ej angiven. Ej angiven är skilt från Normal.
+  status: approved
+  decides:
+  - FK-007
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-008
+- id: BES-010
+  type: BES
+  title: V8 · Parallella bågar i aktörsspåret
+  summary: Årshjulet visar överlappande aktiviteter i samma aktörsspår som parallella bågar inom det spåret. Beslutet
+    gäller årshjulet och lämnar Gantts utformning öppen.
+  status: approved
+  decides:
+  - FK-015
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-009
+- id: BES-011
+  type: BES
+  title: V10 · Eget arbete och kommunikation
+  summary: Utgå från 5–10 spår och upp till 50 aktiviteter som provprofil för både eget arbete och presentation.
+    Ingen hård maxgräns eller beslutad gräns för samtidighet.
+  status: approved
+  decides:
+  - FK-016
+  - FK-017
+  - US-011
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-010
+- id: BES-012
+  type: BES
+  title: V11 · Översikt och fördjupning
+  summary: Visa namn där de ryms, annars nummer med matchande lista. Vid månadsklick eller zoom ska täta aktiviteter
+    kunna skiljas åt med synlig förankring i hjulet. Exakt rörelse och utformning är öppna.
+  status: approved
+  decides:
+  - FK-016
+  - FK-017
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-011
+- id: BES-013
+  type: BES
+  title: V12 · JSON och frivillig lokal kopia
+  summary: JSON är ordinarie sparfil. Tillåt aktivering av lokal lagring för den aktuella sessionen. En ny session
+    börjar med automatisk lagring avstängd. Erbjud radering av lokal kopia.
+  status: approved
+  decides:
+  - FK-008
+  - FK-009
+  - FK-021
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-012
+- id: BES-014
+  type: BES
+  title: V13 · Neutral återstart
+  summary: Erbjud öppning eller radering av lokal kopia utan att visa planens namn eller innehåll före val. Automatisk
+    lagring förblir av tills den aktiveras igen.
+  status: approved
+  decides:
+  - FK-009
+  - TK-005
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-013
+- id: BES-015
+  type: BES
+  title: V14 · Gemensam aktivitet
+  summary: För två intilliggande aktörsspår ska det gå att visa en gemensam aktivitetsbåge över båda. För åtskilda
+    spår ska användaren kunna växla. Växlingen preciseras i BES-019.
+  status: approved
+  decides:
+  - FK-018
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-013
+- id: BES-016
+  type: BES
+  title: V15 · Första omfattning
+  summary: Första delen ska omfatta skapa, prioritera, granska årshjul och återuppta via JSON. Dessutom ingår SVG-export
+    av årshjulet samt en Ganttvy. Fördelningen preciseras i BES-017. V15 avgör inte när SVG-export av Gantt eller
+    tabell ska levereras.
+  status: approved
+  decides:
+  - FK-001
+  - FK-002
+  - FK-004
+  - FK-007
+  - FK-008
+  - FK-011
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-014
+- id: BES-017
+  type: BES
+  title: V16 · Helår först
+  summary: Gantt visar helår i första delen. Månad, kvartal och 24 månader tillkommer i nästa. Årshjulets kvartal
+    påverkas inte.
+  status: approved
+  decides:
+  - FK-002
+  - US-012
+  - US-018
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-015
+- id: BES-018
+  type: BES
+  title: V17 · Överlämning och paus
+  summary: Visa beroenden och rådgivande datumvarningar i första delen. En linje ska kunna visas från slutet på
+    ett arbete till starten på nästa, inom eller mellan spår. Delaktiviteter följer senare.
+  status: approved
+  decides:
+  - FK-019
+  - US-013
+  - US-017
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-015
+- id: BES-019
+  type: BES
+  title: V18 · Behåll spårordningen
+  summary: Markera samma aktivitet i de två åtskilda spåren och låt användaren växla fokus mellan dem utan att flytta
+    spår. Gemensam markering visar identitet. Riktningslinjer reserveras för olika aktiviteter. Detta undviker omplacering
+    och gör det lätt att följa arbetet.
+  status: approved
+  decides:
+  - FK-018
+  - US-016
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-016
+- id: BES-020
+  type: BES
+  title: V19 · Eget exportval
+  summary: Visa överlämningar och pauser i årshjul och Gantt. Vid export av diagram ska användaren kunna ta med
+    eller utelämna linjer oberoende av aktuell visning.
+  status: approved
+  decides:
+  - FK-019
+  - FK-020
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-017
+- id: BES-021
+  type: BES
+  title: V20 · Överlämning samma dag
+  summary: När efterföljaren börjar samma kalenderdag som föregångaren slutar visas ingen datumvarning. Tidigare
+    start ger datumvarning. Valet påverkar inte om en aktör deltar samtidigt.
+  status: approved
+  decides:
+  - FK-006
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-017
+- id: BES-022
+  type: BES
+  title: V21 · Nytt lagringsval
+  summary: Automatiskt lokalt sparande ska vara avstängt vid öppning, efter omladdning och efter byte till annan
+    plan. Den sparade kopian kan öppnas eller raderas. Återaktivering kräver nytt aktivt val.
+  status: approved
+  decides:
+  - FK-009
+  - FK-021
+  refs:
+  - docs/pilot-01-underlag.md
+  legacy_ref: SRC-017
+- id: DEP-001
+  type: DEP
+  title: Planens gemensamma fält
+  summary: Fastställ ID:n, kalenderdatum, aktörskopplingar och hur senare fält kan tillkomma utan dataförlust. Jämför
+    samma exempel i hjul, Gantt, JSON och tabell innan berörda uppgifter startar.
+  status: draft
+  boundary: internal
+  hardness: hard
+- id: DEP-002
+  type: DEP
+  title: Datumgräns för beroende
+  summary: Beslutsvillkoret om byte samma dag är uppfyllt genom BES-021 och gränsfallen i AC-032. Detta avser enbart
+    regeln.
+  status: verified
+  boundary: internal
+  hardness: hard
+- id: DEP-003
+  type: DEP
+  title: Exempel på tät plan
+  summary: Ett avidentifierat exempel på faktisk täthet och tänkt visningsstorlek förbättrar läsprovet. Utgå annars
+    från den beslutade syntetiska profilen och redovisa återstående validering.
+  status: draft
+  boundary: external
+  hardness: soft
+- id: DEP-004
+  type: DEP
+  title: Lagringsmiljö
+  summary: Identifiera avsedd webbläsare, profil och start från lokal fil samt möjlighet att prova nekad lagring.
+    Avgränsa garantin till stödda förhållanden. Kravet gäller den frivilliga lokala kopian, inte JSON-flödet.
+  status: draft
+  boundary: external
+  hardness: hard
+- id: DEP-005
+  type: DEP
+  title: Mottagare för PowerPoint
+  summary: Ange målversion eller mottagarmiljö och tillgång till program för kontroll av vektorgrafik, redigerbara
+    celler och flera bilder. SVG får planeras separat.
+  status: draft
+  boundary: external
+  hardness: hard
+- id: DEP-006
+  type: DEP
+  title: Aktörsinställning
+  summary: Bestäm vad det gemensamma menyvalet ändrar och hur återställning fungerar. En aktivitet ska kunna ha
+    flera aktörer utan rolltvång även om inställningen ännu inte är klar.
+  status: draft
+  boundary: internal
+  hardness: hard
+- id: DEP-007
+  type: DEP
+  title: Sessionsval
+  summary: Sessionsgränsen är beslutad i BES-022. Precisera hur användaren varnas innan en redan sparad annan plan
+    ersätts vid aktivt återval. Återstart och planbyte ingår i AC-043.
+  status: draft
+  boundary: internal
+  hardness: hard
+- id: RISK-001
+  type: RISK
+  title: Förlorat arbete
+  summary: Trasig, nyare eller ofullständig plan ersätter arbetskopian. Validera separat och prova avbrott med osparad
+    ändring. Återläsning får inte utlovas för en okänd formatversion.
+  status: draft
+  severity: critical
+- id: RISK-002
+  type: RISK
+  title: Oavsiktlig lokal exponering
+  summary: En tidigare kopia kan bli synlig på delad dator. Visa neutral fråga, håll sparande avstängt vid ny session
+    och erbjud radering. En neutral fråga är inget åtkomstskydd. Även sparade JSON-filer måste hanteras av användaren.
+  status: draft
+  severity: critical
+- id: RISK-003
+  type: RISK
+  title: Falskt sparbesked
+  summary: Lagring kan nekas, bli full eller vara otillgänglig efter flytt av HTML. Märk planen osparad vid fel
+    och behåll filvägen. Skilj initierad hämtning från verifierad fil på disk.
+  status: draft
+  severity: critical
+- id: RISK-004
+  type: RISK
+  title: Fel prioriteringsunderlag
+  summary: Sammanblandning av parallella aktiviteter eller omvänd beroenderiktning kan ge fel beslut. Kontrollera
+    aktörspar och byt riktning i ett motfall. Varningar får aldrig styra datumen.
+  status: draft
+  severity: high
+- id: RISK-005
+  type: RISK
+  title: Feltolkad presentation
+  summary: Export kan dölja bågar, dubblera aktiviteter eller omvandla tabellen till bild. Kontrollera både identitet
+    och läsbarhet i fristående mottagare. Upprepa tidigare SVG-prov när gemensamma aktiviteter tillkommer.
+  status: draft
+  severity: high
+- id: RISK-006
+  type: RISK
+  title: Aktivt innehåll i planfält
+  summary: Import eller export kan tolka text som instruktioner. Validera strukturen, använd formatets textrepresentation
+    och kontrollera lokalt att inga externa resurser hämtas.
+  status: draft
+  severity: critical
+- id: BES-023
+  type: BES
+  title: V22 A · Validera import i sin helhet och bekräfta ersättning
+  summary: 'Fastställer IFK-002: importerad fil valideras helt innan aktiv plan ersätts, och osparade ändringar
+    kräver uttrycklig bekräftelse före planbyte eller ny tom plan.'
+  status: approved
+  decides:
+  - TK-004
+  - ARK-002
+- id: BES-024
+  type: BES
+  title: V23 A · 100 % offline-drift inklusive SVG och PowerPoint
+  summary: 'Fastställer IFK-003: alla funktioner, typsnitt och exporter (inkl. OOXML/PowerPoint) bakas in i leveransfilen
+    och körs helt utan nätverk eller externa anrop.'
+  status: approved
+  decides:
+  - ARK-001
+  - ARK-005
+  - TK-001
+  - TK-007
+- id: BES-025
+  type: BES
+  title: V24 A · Klippt periodutsnitt med bevarat original
+  summary: 'Fastställer FK-022 (BR-002): aktiviteter över periodgränser visas med överlappande del i varje berörd
+    period utan ändrade originaldatum och med exakt en rad i helplanens tabell.'
+  status: approved
+  decides:
+  - FK-022
+  - TK-003
+- id: BES-026
+  type: BES
+  title: V25 A · Aktörsvarning på gemensam kalenderdag, valbar i UI och export
+  summary: Aktörsvarning triggas vid varje gemensam kalenderdag (inkl. överlämningsdag) oberoende av beroenden,
+    och kan slås av eller på separat i både gränssnittet och vid export.
+  status: approved
+  decides:
+  - FK-013
+  - FK-020
+  - US-023
+- id: BES-027
+  type: BES
+  title: V26 A · Godkänd systemarkitektur och modulär offline-byggkedja
+  summary: 'Godkänner ARK-001–ARK-005: modulär källkod i Git som byggs deterministiskt till en fristående offline-HTML-fil
+    med gemensam planmodell, kalenderdagsregler och lokal export.'
+  status: approved
+  decides:
+  - ARK-001
+  - ARK-002
+  - ARK-003
+  - ARK-004
+  - ARK-005
+- id: BES-028
+  type: BES
+  category: design
+  title: 'V27 A · Designbeslut: Mörkt standardläge, light-mode-toggle och tema-/typsnittsbank'
+  summary: 'Mörkt tema för både UI och arbetsyta som standard med toggle till ljust läge, samt inbyggd offline-bank
+    av Office-kompatibla typsnitt och färgpaletter (referens: Statusljus v0.9.10).'
+  status: approved
+  decides:
+  - FK-025
+  - US-010
+  - US-011
+  - US-012
+  - US-013
+  - US-014
+  - US-015
+  - US-016
+  - US-017
+  - US-018
+  - US-019
+  - US-020
+  - US-021
+  - US-022
+  - US-023
+  - US-024
+  - US-025
+- id: BES-029
+  type: BES
+  title: V28 A · Draggable aktiviteter i både årshjul och Gantt i LEV-01
+  summary: Aktiviteter ska kunna dras i både årshjul (disc) och Gantt redan i LEV-01 för att flytta i tid, byta
+    spår och justera start-/slutdatum via ändpunkter, med datum-tooltip och Esc-avbrott.
+  status: approved
+  decides:
+  - FK-024
+  - US-010
+  - US-011
+  - US-012

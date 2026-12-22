@@ -1,0 +1,27 @@
+# Konfiguration för HyperActivityDisc (metod v0.6.1)
+
+project_id: HyperActivityDisc
+project_name: HyperActivityDisc
+method_doc: docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md
+domains:
+- plan
+- vyer
+- lagring
+- export
+max_summary_chars: 400
+token_budgets:
+  status_target: 500
+  lean_slice_max: 2500
+  deep_slice_max: 6000
+  review_slice_max: 5000
+legacy_migration:
+  source_branch: docs/pilot-01
+  source_revision: 11
+  id_mappings:
+    BR-001: FK-021
+    BR-002: FK-022
+    BR-003: FK-023
+    ADR-001..005: ARK-001..005
+    LEV-004: LEV-01
+    LEV-005: LEV-02
+    VAL-001..008: TF-VAL-001..008
