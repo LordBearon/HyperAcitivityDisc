@@ -18,9 +18,8 @@
 - id: ARK-002
   type: ARK
   title: Gemensam planmodell
-  summary: Föreslår en plan i minnet med stabila ID:n och versionsmärkt JSON. Skapa vyer från planen i stället för
-    att lagra separata aktivitetskopior per vy. Det minskar risken för motstridiga datum. Avvisa okända senare format
-    utan delimport.
+  summary: En gemensam plan i minnet med stabila ID:n och versionsmärkt JSON. Vyer skapas från planen i stället
+    för separata aktivitetskopior per vy. Okända senare format avvisas utan delimport.
   status: approved
   domain: plan
   legacy_ref: ADR-002
@@ -48,8 +47,8 @@
 - id: ARK-003
   type: ARK
   title: Samma datumregler överallt
-  summary: Föreslår inkluderande kalenderdagar vid visning. En endagsaktivitet syns en dag. Jämför start- och slutdag
-    separat för datumvarningen enligt V20 så att samma dag accepteras.
+  summary: Inkluderande kalenderdagar vid visning (en endagsaktivitet syns en dag). Start- och slutdag jämförs separat
+    för datumvarningen enligt BES-021 så att överlämning samma dag accepteras.
   status: approved
   domain: vyer
   legacy_ref: ADR-003
@@ -69,9 +68,8 @@
 - id: ARK-004
   type: ARK
   title: Session och återstart
-  summary: Föreslår aktivering i arbetsminnet, skild från planfil och lokal kopia. Följ V21. Tidigare kopia får
-    inte öppnas eller ersättas automatiskt vid planbyte. Vid upptäckt av nyare kopia avbryt överskrivning och erbjud
-    JSON.
+  summary: Aktivering av lokal lagring hålls i arbetsminnet, skild från planfil och lokal kopia enligt BES-022.
+    Tidigare kopia öppnas eller ersätts aldrig automatiskt; vid konflikt avbryts överskrivning och JSON erbjuds.
   status: approved
   domain: lagring
   legacy_ref: ADR-004
@@ -127,8 +125,8 @@
 - id: TK-001
   type: TK
   title: En fil vid överlämning
-  summary: Öppna en lokal HTML-fil utan installation. Föreslagen offlineprofil kräver att nödvändiga resurser följer
-    med och att planinnehåll inte skickas ut. Prova även export utan nät.
+  summary: Öppna en lokal HTML-fil utan installation. Enligt BES-024 (IFK-003) följer alla resurser med i leveransfilen
+    och inget planinnehåll skickas ut; även export fungerar utan nät.
   status: draft
   domain: lagring
   satisfies:

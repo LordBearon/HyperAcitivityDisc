@@ -304,6 +304,8 @@
   validates:
   - US-011
   legacy_ref: AC-027
+  mitigates:
+  - RISK-004
 - id: TF-028
   type: TF
   title: Läsa utan klick
@@ -380,6 +382,8 @@
   validates:
   - US-013
   legacy_ref: AC-032
+  mitigates:
+  - RISK-004
 - id: TF-033
   type: TF
   title: Sätta och ompröva prioritet
@@ -398,6 +402,8 @@
   validates:
   - US-013
   legacy_ref: AC-033
+  mitigates:
+  - RISK-004
 - id: TF-034
   type: TF
   title: Återläsa och redigera
@@ -432,6 +438,8 @@
   validates:
   - US-014
   legacy_ref: AC-035
+  mitigates:
+  - RISK-001
 - id: TF-036
   type: TF
   title: Fristående årshjul i SVG
@@ -451,6 +459,8 @@
   validates:
   - US-015
   legacy_ref: AC-036
+  mitigates:
+  - RISK-005
 - id: TF-050
   type: TF
   title: Arbeta lokalt utan nät
@@ -485,6 +495,8 @@
   validates:
   - US-014
   legacy_ref: AC-054
+  mitigates:
+  - RISK-006
 - id: TF-056
   type: TF
   title: Text vid redigering
@@ -499,6 +511,8 @@
   validates:
   - US-010
   legacy_ref: AC-056
+  mitigates:
+  - RISK-006
 - id: TF-057
   type: TF
   title: Text i årshjulets SVG
@@ -513,6 +527,8 @@
   validates:
   - US-015
   legacy_ref: AC-057
+  mitigates:
+  - RISK-006
 - id: TF-063
   type: TF
   title: Överlämning mellan spår
@@ -606,6 +622,8 @@
   validates:
   - US-014
   legacy_ref: AC-035
+  mitigates:
+  - RISK-001
 - id: TF-073
   type: TF
   title: Förklara en plan
@@ -621,6 +639,8 @@
   legacy_ref: AC-026, AC-027, AC-029, AC-033
   refs:
   - docs/pilot-01-underlag.md#tf-073
+  mitigates:
+  - RISK-004
 - id: TF-074
   type: TF
   title: Återuppta eget arbete

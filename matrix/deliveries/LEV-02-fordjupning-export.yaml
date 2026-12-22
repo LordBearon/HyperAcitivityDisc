@@ -403,6 +403,8 @@
   validates:
   - US-019
   legacy_ref: AC-043
+  mitigates:
+  - RISK-002
 - id: TF-044
   type: TF
   title: Radera eller välj filvägen
@@ -421,6 +423,9 @@
   validates:
   - US-019
   legacy_ref: AC-044
+  mitigates:
+  - RISK-002
+  - RISK-003
 - id: TF-045
   type: TF
   title: Gantt i SVG
@@ -471,6 +476,8 @@
   validates:
   - US-021
   legacy_ref: AC-047
+  mitigates:
+  - RISK-005
 - id: TF-048
   type: TF
   title: Gantt i PowerPoint
@@ -503,6 +510,8 @@
   validates:
   - US-021
   legacy_ref: AC-049
+  mitigates:
+  - RISK-005
 - id: TF-051
   type: TF
   title: Gemensam aktivitet i SVG
@@ -520,6 +529,8 @@
   validates:
   - US-025
   legacy_ref: AC-051
+  mitigates:
+  - RISK-005
 - id: TF-052
   type: TF
   title: Gemensam aktivitet i PowerPoint
@@ -536,6 +547,8 @@
   validates:
   - US-021
   legacy_ref: AC-052
+  mitigates:
+  - RISK-005
 - id: TF-053
   type: TF
   title: Lokal användning vid utökning
@@ -574,6 +587,8 @@
   validates:
   - US-019
   legacy_ref: AC-055
+  mitigates:
+  - RISK-006
 - id: TF-058
   type: TF
   title: Text i Gantt i SVG
@@ -588,6 +603,8 @@
   validates:
   - US-020
   legacy_ref: AC-058
+  mitigates:
+  - RISK-006
 - id: TF-059
   type: TF
   title: Text i tabell i SVG
@@ -602,6 +619,8 @@
   validates:
   - US-024
   legacy_ref: AC-059
+  mitigates:
+  - RISK-006
 - id: TF-060
   type: TF
   title: Text i PowerPoint
@@ -616,6 +635,8 @@
   validates:
   - US-021
   legacy_ref: AC-060
+  mitigates:
+  - RISK-006
 - id: TF-061
   type: TF
   title: Text i SVG med gemensamt arbete
@@ -630,6 +651,8 @@
   validates:
   - US-025
   legacy_ref: AC-061
+  mitigates:
+  - RISK-006
 - id: TF-062
   type: TF
   title: Månad och kvartal i Gantt
@@ -776,6 +799,8 @@
   validates:
   - US-019
   legacy_ref: AC-043, AC-044
+  mitigates:
+  - RISK-003
 - id: TF-VAL-001
   type: TF
   title: 'Verksamhetsvalidering: Rätt period och datum'

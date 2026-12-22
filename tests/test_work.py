@@ -214,6 +214,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
                 "delivery": "LEV-01",
                 "verifies": ["FK-001", "TK-001"],
                 "validates": ["BEH-001", "US-001"],
+                "mitigates": ["RISK-001"],
             },
             {
                 "id": "T-001",
@@ -447,6 +448,81 @@ class TestWorkCLI(unittest.TestCase):
             code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
             self.assertEqual(code, 1)
             self.assertIn("Utanför write_scope: src/other/leak.py", out)
+
+    def test_check_scope_catches_uncommitted_and_untracked_files(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001-uncommitted")
+
+            # Uncommitted edit outside write_scope + untracked file outside write_scope
+            (root / "docs/method.md").write_text(CONTRACT_DOC + "\nextra\n", encoding="utf-8")
+            (root / "src/other").mkdir(parents=True, exist_ok=True)
+            (root / "src/other/untracked.py").write_text("X = 1\n", encoding="utf-8")
+
+            code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("Utanför write_scope: docs/method.md", out)
+            self.assertIn("Utanför write_scope: src/other/untracked.py", out)
+
+    def test_validate_rejects_non_design_bes_and_missing_tf_coverage(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            # Remove category from BES-001 (generic BES must not satisfy design-BES gate)
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            for n in arch:
+                if n["id"] == "BES-001":
+                    n.pop("category", None)
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+            # Remove TF-001 (missing TF coverage for FK-001, US-001, RISK-001)
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            lev = [n for n in lev if n["id"] not in {"TF-001", "EV-001"}]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            self.assertIn("saknar kopplat godkänt design-BES", out)
+            self.assertIn("FK-001 (FK): saknar kopplat testfall (TF)", out)
+            self.assertIn("RISK-001 (RISK, critical): saknar kopplat testfall (TF)", out)
+
+    def test_next_excludes_draft_tasks_and_malformed_relations_fail_fast(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td))
+            lev = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            lev.append({
+                "id": "T-003",
+                "type": "T",
+                "title": "Utkast-task",
+                "summary": "Inte redo ännu.",
+                "status": "draft",
+                "delivery": "LEV-01",
+                "implements": ["US-001"],
+                "write_scope": ["src/mod_a/**"],
+            })
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev)
+
+            code, out, _ = run_cli("next", root=root)
+            self.assertEqual(code, 0)
+            self.assertIn("T-001", out)
+            self.assertNotIn("T-003", out)
+
+            # Malformed relation items must fail validate AND fail fast on status
+            krav = yaml.safe_load((root / "matrix/02-krav.yaml").read_text(encoding="utf-8"))
+            krav[0]["derives"] = ["BEH-001", {"wrong_key": "BEH-999"}, 12345]
+            write_yaml(root / "matrix/02-krav.yaml", krav)
+
+            code_v, out_v, _ = run_cli("validate", root=root)
+            self.assertEqual(code_v, 1)
+            self.assertIn("ogiltig post i relationen 'derives'", out_v)
+
+            code_s, _, err_s = run_cli("status", root=root)
+            self.assertEqual(code_s, 1)
+            self.assertIn("inläsningsfel", err_s)
 
     def test_repo_migrated_matrix_validates(self) -> None:
         code, out, err = run_cli("validate", root=REPO_ROOT)

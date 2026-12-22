@@ -111,19 +111,24 @@ class MatrixGraph:
         return self.root / rel
 
 
-def _parse_relation_items(raw: Any) -> list[tuple[str, dict[str, Any]]]:
-    """Normalize a relation field value into [(target_id, meta_dict), ...]."""
+def _parse_relation_items(raw: Any, *, nid: str = "", rel_name: str = "") -> tuple[list[tuple[str, dict[str, Any]]], list[str]]:
+    """Normalize a relation field value into ([(target_id, meta_dict), ...], errors)."""
     if raw is None:
-        return []
+        return [], []
     items = raw if isinstance(raw, list) else [raw]
     result: list[tuple[str, dict[str, Any]]] = []
+    errors: list[str] = []
     for item in items:
-        if isinstance(item, str):
-            result.append((item, {}))
-        elif isinstance(item, dict) and "target" in item:
+        if isinstance(item, str) and item.strip():
+            result.append((item.strip(), {}))
+        elif isinstance(item, dict) and isinstance(item.get("target"), str) and item["target"].strip():
             meta = {k: v for k, v in item.items() if k != "target"}
-            result.append((str(item["target"]), meta))
-    return result
+            result.append((item["target"].strip(), meta))
+        else:
+            errors.append(
+                f"{nid}: ogiltig post i relationen '{rel_name}': {item!r} (måste vara ID-sträng eller mappning med 'target')."
+            )
+    return result, errors
 
 
 def load_graph(root: Path) -> MatrixGraph:
@@ -189,7 +194,9 @@ def load_graph(root: Path) -> MatrixGraph:
         for rel_name in RELATION_SCHEMA:
             if rel_name not in node:
                 continue
-            for target_id, meta in _parse_relation_items(node[rel_name]):
+            parsed, parse_errs = _parse_relation_items(node[rel_name], nid=nid, rel_name=rel_name)
+            graph.load_errors.extend(parse_errs)
+            for target_id, meta in parsed:
                 edge = Edge(source=nid, relation=rel_name, target=target_id, meta=meta)
                 graph.out_edges[nid].append(edge)
                 graph.in_edges[target_id].append(edge)
@@ -318,7 +325,7 @@ def runnable_tasks(graph: MatrixGraph) -> list[tuple[str, str, list[str]]]:
         if node.get("type") != "T":
             continue
         status = str(node.get("status", "")).lower()
-        if status in DONE_STATUSES or status in {"in_progress", "blocked"}:
+        if status not in READY_TASK_STATUSES:
             continue
         # Must not be blocked by open AVV
         if active_blockers(graph, nid):
@@ -540,6 +547,17 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
                 tnode = graph.nodes.get(e.target)
                 if hardness == "hard" and (not tnode or not is_done(tnode)):
                     ext_blockers[nid].append(e.target)
+                elif hardness == "soft" and (not tnode or not is_done(tnode)):
+                    soft_deps[nid].add(e.target)
+        # US inherits unresolved hard DEP blockers from its parent EP (belongs_to)
+        if graph.nodes[nid].get("type") == "US":
+            for be in graph.out_edges.get(nid, []):
+                if be.relation == "belongs_to" and be.target in graph.nodes:
+                    for ep_dep in graph.out_edges.get(be.target, []):
+                        if ep_dep.relation == "depends_on" and str(ep_dep.meta.get("hardness", "hard")).lower() == "hard":
+                            tnode = graph.nodes.get(ep_dep.target)
+                            if not tnode or not is_done(tnode):
+                                ext_blockers[nid].append(ep_dep.target)
         for avv_id in active_blockers(graph, nid):
             ext_blockers[nid].append(avv_id)
 
@@ -771,16 +789,29 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
 
     # Direct neighbors
     direct_targets = sorted({e.target for e in graph.out_edges.get(nid, []) if e.target in graph.nodes})
-    direct_tfs = sorted({
+    own_tfs = {
         e.source for e in graph.in_edges.get(nid, [])
         if e.relation in {"verifies", "validates"} and e.source in graph.nodes
-    })
-    # Also TFs verifying direct targets (e.g., for T -> US/TK)
-    for dt in direct_targets:
-        for e in graph.in_edges.get(dt, []):
-            if e.relation in {"verifies", "validates"} and e.source in graph.nodes:
-                direct_tfs.append(e.source)
-    direct_tfs = sorted(set(direct_tfs))
+    }
+    target_tfs: set[str] = set()
+    # For Tasks (T), also pull TFs verifying/validating implemented targets (US/TK/FK/IFK)
+    if node.get("type") == "T" or not own_tfs:
+        for dt in direct_targets:
+            for e in graph.in_edges.get(dt, []):
+                if e.relation in {"verifies", "validates"} and e.source in graph.nodes:
+                    target_tfs.add(e.source)
+
+    node_delivery = node.get("delivery")
+    direct_tfs_set = own_tfs | target_tfs
+    if profile == "lean" and node_delivery:
+        # Keep TFs matching this delivery (or without a delivery tag)
+        scoped = {
+            t for t in direct_tfs_set
+            if graph.nodes[t].get("delivery") in {None, node_delivery}
+        }
+        if scoped:
+            direct_tfs_set = scoped
+    direct_tfs = sorted(direct_tfs_set)
 
     direct_bes = sorted({
         e.source for t in [nid, *direct_targets]
@@ -971,23 +1002,30 @@ def cmd_check_scope(graph: MatrixGraph, args: argparse.Namespace) -> int:
         return 1
 
     base = args.base
-    proc = subprocess.run(
-        ["git", "diff", "--name-only", "-z", f"{base}...HEAD"],
-        cwd=graph.root,
-        capture_output=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
-        print(f"FEL: git diff mot '{base}' misslyckades: {err_msg}", file=sys.stderr)
-        return 1
-
-    raw_bytes = proc.stdout
-    changed_files = [
-        p.decode("utf-8", errors="replace")
-        for p in raw_bytes.split(b"\0")
-        if p
+    changed_set: set[str] = set()
+    git_cmds = [
+        (["git", "diff", "--name-only", "-z", f"{base}...HEAD"], True),
+        (["git", "diff", "--name-only", "-z", "HEAD"], False),
+        (["git", "ls-files", "--others", "--exclude-standard", "-z"], False),
     ]
+    for cmd, required in git_cmds:
+        proc = subprocess.run(
+            cmd,
+            cwd=graph.root,
+            capture_output=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            if required:
+                err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
+                print(f"FEL: {' '.join(cmd)} misslyckades: {err_msg}", file=sys.stderr)
+                return 1
+            continue
+        for p in proc.stdout.split(b"\0"):
+            if p:
+                changed_set.add(p.decode("utf-8", errors="replace"))
+
+    changed_files = sorted(changed_set)
 
     violations: list[str] = []
     for f in changed_files:
@@ -1053,7 +1091,8 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
                 errors.append(
                     f"{nid} ({ntype}): ogiltig länkriktning — relationen '{rel_name}' får inte utgå från typ '{ntype}'."
                 )
-            for target_id, meta in _parse_relation_items(node[rel_name]):
+            parsed_items, _ = _parse_relation_items(node[rel_name], nid=nid, rel_name=rel_name)
+            for target_id, meta in parsed_items:
                 if target_id not in graph.nodes:
                     errors.append(f"{nid}: bruten referens '{rel_name}' -> '{target_id}' (noden saknas).")
                     continue
@@ -1132,7 +1171,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
             if not can_reach_beh(nid):
                 errors.append(f"{nid} ({ntype}): saknar obruten spårbarhet uppåt till BEH.")
 
-    # 4. Active delivery checks: OR branches must have deciding BES, UI US must have design BES
+    # 4. Active delivery checks: OR branches, UI design-BES, and TF coverage (§4.4)
     act_levs = active_deliveries(graph)
     if act_levs:
         # Collect targets of OR satisfies edges relevant to active deliveries
@@ -1166,7 +1205,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
                     f"Oavgjord OR-gren i aktiv leverans för '{target_req}' ({', '.join(sorted(sources))}): saknar kopplat godkänt BES."
                 )
 
-        # UI-touching US in active deliveries must have a linked design-BES
+        # UI-touching US in active deliveries must have an explicit design/ui BES
         for uid in sorted(active_us):
             unode = graph.nodes[uid]
             if unode.get("ui") is True:
@@ -1174,13 +1213,44 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
                     e.relation == "decides"
                     and graph.nodes.get(e.source, {}).get("type") == "BES"
                     and is_done(graph.nodes[e.source])
-                    and str(graph.nodes[e.source].get("category", "design")).lower() in {"design", "ui", ""}
+                    and str(graph.nodes[e.source].get("category", "")).lower() in {"design", "ui"}
                     for e in graph.in_edges.get(uid, [])
                 )
                 if not has_design_bes:
                     errors.append(
                         f"{uid}: UI-berörd US i aktiv leverans ({unode.get('delivery')}) saknar kopplat godkänt design-BES."
                     )
+
+        # Applicable requirements (US, FK, IFK) in active deliveries must have at least one TF
+        for rid in sorted(active_reqs):
+            rnode = graph.nodes.get(rid)
+            if not rnode or rnode.get("type") not in {"US", "FK", "IFK"}:
+                continue
+            has_tf = any(
+                e.relation in {"verifies", "validates"}
+                and graph.nodes.get(e.source, {}).get("type") == "TF"
+                for e in graph.in_edges.get(rid, [])
+            )
+            if not has_tf:
+                errors.append(
+                    f"{rid} ({rnode.get('type')}): saknar kopplat testfall (TF) i aktiv leverans."
+                )
+
+        # High/critical risks must have at least one TF verifying or mitigating them
+        for rsk_id, rsk in sorted(graph.nodes.items()):
+            if rsk.get("type") != "RISK":
+                continue
+            if str(rsk.get("severity", "")).lower() not in {"high", "critical"}:
+                continue
+            has_tf = any(
+                e.relation in {"verifies", "mitigates"}
+                and graph.nodes.get(e.source, {}).get("type") == "TF"
+                for e in graph.in_edges.get(rsk_id, [])
+            )
+            if not has_tf:
+                errors.append(
+                    f"{rsk_id} (RISK, {rsk.get('severity')}): saknar kopplat testfall (TF) via verifies/mitigates."
+                )
 
     if warnings:
         print("VARNINGAR:")
@@ -1247,6 +1317,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     root = args.root.resolve() if args.root else Path(__file__).resolve().parent.parent
     graph = load_graph(root)
+
+    if args.command != "validate" and graph.load_errors:
+        print("FEL: Matrisen har inläsningsfel (kör 'python tools/work.py validate'):", file=sys.stderr)
+        for err in graph.load_errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
 
     handlers = {
         "status": cmd_status,
