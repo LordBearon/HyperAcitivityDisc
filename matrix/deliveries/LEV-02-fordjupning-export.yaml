@@ -1,0 +1,882 @@
+# Leveransskiva LEV-02 (tidigare LEV-005): Fördjupning och fler presentationsformat
+
+- id: LEV-02
+  type: LEV
+  title: Fördjupning och fler presentationsformat
+  summary: Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.
+  status: draft
+  order: 2
+  legacy_ref: LEV-005
+  ac:
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+- id: US-016
+  type: US
+  title: Följa en gemensam aktivitet mellan aktörer
+  summary: Planeraren granskar en aktivitet med två aktörer och växlar perspektiv. Vid återgång ska en gemensam
+    aktivitet fortfarande kunna skiljas från två samtidiga arbeten.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-005
+  derives:
+  - FK-004
+  - FK-015
+  - FK-018
+  - IFK-003
+  ac:
+  - 'AC-037 (Gemensam båge och växling): För två intilliggande aktörsspår visas en sammanhängande båge. I åtskilda
+    spår markeras samma aktivitet i båda lägena. Växla fokus utan att flytta spåren och utan att tilldela mellanliggande
+    aktörer aktiviteten. Samma ID och datum består. En annan samtidig aktivitet förblir urskiljbar. Återgång lämnar
+    ursprunglig spårordning intakt. En gemensam aktivitet får ingen riktningslinje mellan sina egna visningar.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+- id: US-022
+  type: US
+  title: Anpassa aktörshanteringen för hela planen
+  summary: Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver
+    förankras före G1.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-004
+  derives:
+  - FK-004
+  - FK-014
+  - IFK-003
+  ac:
+  - 'AC-038 (Gemensamt aktörsval): Ändra en gemensam inställning för aktörshantering. Den slår igenom för två befintliga
+    och en ny aktivitet utan separata omval. Återställ inställningen utan att förlora aktörskopplingar.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  depends_on:
+  - target: DEP-006
+    hardness: hard
+- id: US-023
+  type: US
+  title: Undersöka samtidig medverkan
+  summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
+    och fortsätta utan att flytta aktiviteter.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-005
+  derives:
+  - FK-006
+  - FK-013
+  - FK-015
+  - FK-023
+  - IFK-003
+  ac:
+  - 'AC-039 (Skilja två typer av varning): Visa och dölj samtidighetsvarning för X på två överlappande aktiviteter
+    i olika spår utan beroende. Lägg till ett beroende där efterföljaren börjar före föregångarens slutdag. När
+    aktörsvarningen stängs av är datumavvikelsen kvar. I samma spår syns båda bågarna oavsett inställning. Enbart
+    gemensamt spår ger ingen varning. Sparande tillåts.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  depends_on:
+  - target: DEP-002
+    hardness: hard
+- id: US-017
+  type: US
+  title: Bryta ut arbetet under en huvudaktivitet
+  summary: Planeraren visar och döljer delaktiviteter och öppnar samma struktur efter ett avbrott. Delar ska gå
+    att skilja från förutsättningar.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-004
+  derives:
+  - FK-005
+  - FK-006
+  - FK-008
+  - IFK-003
+  ac:
+  - 'AC-040 (En nivå med bibehållna samband): Lägg två delar under A och ett separat beroende till B. Fäll ihop
+    och öppna igen. Delarna syns under A utan att få inbördes beroende. En del kan inte själv få en del. Spara till
+    JSON och återläs. Förälder, delar, datum och riktning mot B består.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+- id: US-018
+  type: US
+  title: Följa förlopp över periodgränser
+  summary: Jämför två årshjul och växla mellan månad, kvartal och 24 månader i Gantt. Vid återgång till ett år finns
+    hela aktiviteten kvar.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-005
+  derives:
+  - FK-001
+  - FK-002
+  - FK-003
+  - FK-022
+  - IFK-003
+  ac:
+  - 'AC-041 (Två årshjul): 20 december–10 januari syns i båda årens hjul med rätt utsnitt. Bara hjulet som innehåller
+    idag markerar dagens position. Återgång skapar ingen kopia.'
+  - 'AC-042 (Sammanhängande 24 månader): Aktiviteten 20 december–10 januari visas som ett obrutet intervall på en
+    sammanhängande 24-månadersaxel. Dagens datum har högst en tidsposition. Återgång till månad ändrar inte aktivitetens
+    datum.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  - 'AC-062 (Månad och kvartal i Gantt): Växla mellan månad, kvartal och år. 30 mars–2 april visas med rätt utsnitt
+    i mars, april, Q1 och Q2. Dagens datum har rätt position när det ingår. Ingen extra aktivitet skapas.'
+- id: US-019
+  type: US
+  title: Styra en lokal kopia
+  summary: Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller radera
+    kopian. Om lagring inte fungerar återstår JSON.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-004
+  derives:
+  - FK-008
+  - FK-009
+  - FK-021
+  - IFK-003
+  ac:
+  - 'AC-043 (Öppna med nytt aktivt val): Aktivera lagring, ändra planen och starta en ny session. Före öppning visas
+    en neutral fråga utan namn eller innehåll. Öppning ger senaste sparade versionen. Ändra igen utan att aktivera.
+    Nästa start visar efter öppning den tidigare sparade versionen. Upprepa vid omladdning och byte från plan A
+    till B. Redigering i B får inte ersätta sparad A utan nytt val.'
+  - 'AC-044 (Radera eller välj filvägen): Radera utan att öppna. Lokal kopia saknas och erbjuds inte igen. Tidigare
+    JSON kan fortfarande läsas. Vid otillgänglig lagring visas inget falskt sparbesked och aktuell plan kan laddas
+    ned.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  - 'AC-055 (Text vid lokal återläsning): Citattecken, & och vinkelparenteser återges som text vid lokal öppning
+    utan externa hämtningar eller aktivt innehåll.'
+  depends_on:
+  - target: DEP-004
+    hardness: hard
+  - target: DEP-007
+    hardness: hard
+- id: US-020
+  type: US
+  title: Dela tidsplanen som SVG
+  summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-006
+  derives:
+  - FK-011
+  - FK-020
+  - IFK-003
+  - IFK-004
+  ac:
+  - 'AC-045 (Gantt i SVG): Öppna Gantt-SVG utanför appen. Vald period, intervall och aktörskopplingar stämmer med
+    Gantt, även för samtidiga aktiviteter. Ny export efter avbrott ger samma innehåll.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  - 'AC-058 (Text i Gantt i SVG): Öppna Gantt i SVG med citattecken, & och vinkelparenteser i namn. Återgivningen
+    är korrekt utan aktiva element eller externa hämtningar.'
+  - 'AC-066 (Gantt i SVG med eller utan samband): Exportera med linjer när vyn döljer dem och utan linjer när vyn
+    visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten. Datum,
+    vy och antal aktiviteter är oförändrade.'
+- id: US-024
+  type: US
+  title: Lämna ut en komplett aktivitetslista
+  summary: Planeraren granskar en period men behöver ge mottagaren hela listan. Efter avbrutet uttag kan tabellen
+    exporteras på nytt med samma period vald.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-006
+  derives:
+  - FK-010
+  - FK-011
+  - FK-022
+  - IFK-003
+  ac:
+  - 'AC-046 (Tabell i SVG): Exportera tabellen med Q1 valt. I SVG finns även aktiviteter utanför Q1. Varje aktivitet,
+    inklusive delaktiviteter, gemensamt arbete och intervall över årsskifte, finns exakt en gång.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  - 'AC-059 (Text i tabell i SVG): Öppna tabell i SVG med citattecken, & och vinkelparenteser i namn. Återgivningen
+    är korrekt utan aktiva element eller externa hämtningar.'
+- id: US-025
+  type: US
+  title: Dela ett hjul med gemensamma aktiviteter
+  summary: När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till appen.
+    Växla mellan intilliggande och åtskilda spår och exportera på nytt.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-006
+  derives:
+  - FK-011
+  - FK-016
+  - FK-018
+  - IFK-003
+  ac:
+  - 'AC-051 (Gemensam aktivitet i SVG): Öppna exporter för båda spårplaceringarna. Vid intilliggande spår framgår
+    en sammanhängande båge. I båda fallen identifieras ett arbete med två korrekta aktörer, utan koppling till mellanliggande
+    spår. Ingen aktivitet räknas dubbelt.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  - 'AC-061 (Text i SVG med gemensamt arbete): Öppna SVG med gemensamt arbete med citattecken, & och vinkelparenteser
+    i namn. Återgivningen är korrekt utan aktiva element eller externa hämtningar.'
+- id: US-021
+  type: US
+  title: Presentera och bearbeta i PowerPoint
+  summary: Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell får fortsätta på fler bilder
+    utan att aktiviteter försvinner. Avbruten export kan göras om.
+  status: draft
+  delivery: LEV-02
+  ui: true
+  belongs_to:
+  - EP-006
+  derives:
+  - FK-010
+  - FK-012
+  - FK-015
+  - FK-016
+  - FK-018
+  - FK-020
+  - FK-022
+  - IFK-003
+  - IFK-004
+  - IFK-005
+  ac:
+  - 'AC-047 (Årshjul i PowerPoint): Öppna i PowerPoint. Förstora hjulet som skalbar bild. Vid 50 aktiviteter på
+    5 respektive 10 spår kan separata bågar och alla namn eller hänvisningar avläsas utan interaktion.'
+  - 'AC-048 (Gantt i PowerPoint): Förstora Gantt som skalbar bild i PowerPoint. Intervall, samtidighet och kopplingar
+    till aktörer motsvarar vald period.'
+  - 'AC-049 (Redigerbar fullständig tabell): Ändra en tabellcell direkt i PowerPoint. Jämför hela tabellen mot källan
+    även när den kräver flera bilder. Varje aktivitet förekommer en gång oavsett valt kvartal. Ändringen påverkar
+    inte appens plan.'
+  - 'AC-052 (Gemensam aktivitet i PowerPoint): Kontrollera hjulet med två intilliggande och sedan åtskilda aktörsspår.
+    En gemensam båge vid intilliggande spår och entydig koppling till båda aktörerna vid båda placeringarna. Ingen
+    extra aktivitet eller felaktigt tilldelad aktör i tabellen.'
+  - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
+    samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
+    tidigare lokala flöden efter utökning.'
+  - 'AC-060 (Text i PowerPoint): Öppna PowerPoint med citattecken, & och vinkelparenteser i namn. Återgivningen
+    är korrekt utan aktiva element eller externa hämtningar.'
+  - 'AC-067 (Årshjul i PowerPoint med eller utan samband): Exportera med linjer när vyn döljer dem och utan linjer
+    när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten.
+    Datum, vy och antal aktiviteter är oförändrade.'
+  - 'AC-068 (Gantt i PowerPoint med eller utan samband): Exportera med linjer när vyn döljer dem och utan linjer
+    när vyn visar dem. Kontrollera överlämning och paus i det öppnade diagrammet. Valet påverkar endast exporten.
+    Datum, vy och antal aktiviteter är oförändrade.'
+  depends_on:
+  - target: DEP-005
+    hardness: hard
+- id: TF-037
+  type: TF
+  title: Gemensam båge och växling
+  summary: Gemensamt arbete för X och Y samt annan samtidig aktivitet. Lägg spåren intill varandra, separera dem
+    och växla fokus fram och tillbaka. En sammanhängande båge intill, samma ID i båda lägena vid avstånd. Ingen
+    självlänk, mellanaktör eller ändrad ordning. Den andra aktiviteten går att urskilja.
+  status: draft
+  delivery: LEV-02
+  level: functional
+  verifies:
+  - FK-004
+  - FK-015
+  - FK-018
+  - TK-002
+  - TK-006
+  validates:
+  - US-016
+  legacy_ref: AC-037
+- id: TF-038
+  type: TF
+  title: Gemensamt aktörsval
+  summary: DEP-006 preciserat och två befintliga aktiviteter. Byt det gemensamma valet, skapa en tredje och återställ.
+    Alla tre följer beslutad inställning utan omval. Inga aktörskopplingar förloras. Jämför mot beslutet för DEP-006.
+  status: draft
+  delivery: LEV-02
+  level: functional
+  verifies:
+  - FK-004
+  - FK-014
+  validates:
+  - US-022
+  legacy_ref: AC-038
+- id: TF-039
+  type: TF
+  title: Skilja två typer av varning
+  summary: Pröva aktörsvarning för gemensam aktör X i två samtidiga arbeten i olika spår och med överlappande beroende.
+    Aktörsvarning styrs av val, datumvarning är oberoende och sparande tillåts. Pröva även överlämning 10 resp.
+    11 maj (gemensam dag kräver ägarbekräftelse).
+  status: draft
+  delivery: LEV-02
+  level: functional
+  verifies:
+  - FK-006
+  - FK-013
+  - FK-015
+  - FK-023
+  - TK-003
+  validates:
+  - US-023
+  legacy_ref: AC-039
+  refs:
+  - docs/pilot-01-underlag.md#tf-039
+- id: TF-040
+  type: TF
+  title: En nivå med bibehållna samband
+  summary: A med två delar och ett separat beroende till B. Försök lägga del under del, fäll ihop och öppna, återläs
+    via JSON. Inget tredje djup. Delarna hör till A utan påhittad ordning. Datum och beroenderiktning till B består.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-005
+  - FK-006
+  - FK-008
+  - TK-002
+  validates:
+  - US-017
+  legacy_ref: AC-040
+- id: TF-041
+  type: TF
+  title: Två årshjul
+  summary: Två kalenderår med ett arbete 20 december–10 januari. Visa båda hjulen och återgå till det första. Rätt
+    utsnitt i varje hjul, endast ett idag och en aktivitet med oförändrade datum.
+  status: draft
+  delivery: LEV-02
+  level: functional
+  verifies:
+  - FK-001
+  - FK-003
+  - FK-022
+  - TK-003
+  validates:
+  - US-018
+  legacy_ref: AC-041
+- id: TF-042
+  type: TF
+  title: Sammanhängande 24 månader
+  summary: Arbete 20 december–10 januari, idag 5 januari inom 24-månadersperioden. Visa sammanhängande Gantt över
+    24 månader och återgå till en månad. Ett obrutet intervall och exakt en markering på 5 januari i tvåårsperioden.
+    Samma start och slut efter återgång.
+  status: draft
+  delivery: LEV-02
+  level: functional
+  verifies:
+  - FK-002
+  - FK-003
+  - FK-022
+  - TK-003
+  validates:
+  - US-018
+  legacy_ref: AC-042
+- id: TF-043
+  type: TF
+  title: Öppna med nytt aktivt val
+  summary: Stödd miljö, A med igenkännbar text och ursprungsvärde. Aktivera, ändra A och starta om. Pröva öppning,
+    omladdning och byte till B var för sig. Ändra utan återaktivering och öppna igen. Endast neutralt erbjudande
+    om öppning eller radering, varken namn eller annat innehåll före öppning. Första ändringen finns kvar, inga
+    senare ändringar skrivs i något av de tre fallen.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-009
+  - FK-021
+  - TK-004
+  - TK-005
+  validates:
+  - US-019
+  legacy_ref: AC-043
+- id: TF-044
+  type: TF
+  title: Radera eller välj filvägen
+  summary: A som lokal kopia och separat JSON samt orelaterad lagringspost. Radera utan att öppna, starta om, läs
+    JSON och prova nekad skrivning. Ingen fråga om borttagen A. Övrig post och JSON intakta. Vid fel finns arbetet
+    kvar och filvägen erbjuds utan falskt sparbesked.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-008
+  - FK-009
+  - FK-021
+  - TK-004
+  - TK-005
+  validates:
+  - US-019
+  legacy_ref: AC-044
+- id: TF-045
+  type: TF
+  title: Gantt i SVG
+  summary: Överlappande aktiviteter med kända aktörer i vald Ganttperiod. Avbryt uttag, exportera igen och öppna
+    SVG separat. Period, intervall och aktörer matchar utsnittet även vid samtidighet. Avbrottet ändrar inget.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-011
+  - IFK-004
+  - TK-007
+  validates:
+  - US-020
+  legacy_ref: AC-045
+- id: TF-046
+  type: TF
+  title: Tabell i SVG
+  summary: Q1 valt med arbete i Q4, delaktivitet, gemensamt arbete och årsskifte. Öppna tabellens SVG externt och
+    jämför hela ID-listan. Exakt en rad per aktivitet i planen även utanför Q1, utan bortfall eller dubletter.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-010
+  - FK-011
+  - FK-022
+  - TK-002
+  - TK-007
+  validates:
+  - US-024
+  legacy_ref: AC-046
+- id: TF-047
+  type: TF
+  title: Årshjul i PowerPoint
+  summary: Båda täta planerna och mottagare enligt DEP-005. Öppna PowerPoint och förstora årshjulet. Skalbart diagram,
+    separata bågar och läsbara namn eller nummer för alla 50 arbeten i varje plan.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-012
+  - FK-015
+  - FK-016
+  - IFK-005
+  - TK-006
+  - TK-007
+  validates:
+  - US-021
+  legacy_ref: AC-047
+- id: TF-048
+  type: TF
+  title: Gantt i PowerPoint
+  summary: Gantt med samtidighet och bestämd period, DEP-005 klar. Förstora diagrammet i mottagarens PowerPoint.
+    Skalbar grafik med rätt period, intervall och samtliga aktörspar.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-012
+  - IFK-004
+  - TK-007
+  validates:
+  - US-021
+  legacy_ref: AC-048
+- id: TF-049
+  type: TF
+  title: Redigerbar fullständig tabell
+  summary: Lång tabell över flera bilder med Q1 valt, DEP-005 klar. Jämför samtliga rader med helplanen och ändra
+    en cell i PowerPoint. Varje aktivitet en gång även utanför Q1. Cellen kan ändras direkt och källplanen är oförändrad.
+  status: draft
+  delivery: LEV-02
+  level: acceptance
+  verifies:
+  - FK-010
+  - FK-012
+  - FK-022
+  - TK-002
+  - TK-007
+  validates:
+  - US-021
+  legacy_ref: AC-049
+- id: TF-051
+  type: TF
+  title: Gemensam aktivitet i SVG
+  summary: Två aktörer på samma arbete i både angränsande och åtskilda spår. Öppna båda hjulens SVG utan appen.
+    Gemensam båge vid närhet och entydig identitet i båda fallen, ingen extra aktivitet eller felaktig mellanaktör.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-011
+  - FK-016
+  - FK-018
+  - TK-006
+  - TK-007
+  validates:
+  - US-025
+  legacy_ref: AC-051
+- id: TF-052
+  type: TF
+  title: Gemensam aktivitet i PowerPoint
+  summary: Samma två placeringar som TF-051, DEP-005 klar. Öppna hjul och tabell i PowerPoint. Gemensam båge vid
+    närhet. Ett arbete med rätt två aktörer i båda fallen och en enda tabellrad.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-012
+  - FK-018
+  - TK-006
+  - TK-007
+  validates:
+  - US-021
+  legacy_ref: AC-052
+- id: TF-053
+  type: TF
+  title: Lokal användning vid utökning
+  summary: LEV-005 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
+    utan nät, kontrollera även anrop med nät. Samma data och exportinnehåll. Inga externa planöverföringar och ingen
+    förlorad lokal funktion.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - IFK-003
+  - TK-001
+  validates:
+  - US-016
+  - US-017
+  - US-018
+  - US-019
+  - US-020
+  - US-021
+  - US-022
+  - US-023
+  - US-024
+  - US-025
+  legacy_ref: AC-053
+- id: TF-055
+  type: TF
+  title: Text vid lokal återläsning
+  summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna den lokala
+    kopian efter aktivt val och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller
+    externa hämtningar från namn.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - TK-008
+  validates:
+  - US-019
+  legacy_ref: AC-055
+- id: TF-058
+  type: TF
+  title: Text i Gantt i SVG
+  summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna Gantt i SVG
+    och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar
+    från namn.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - TK-008
+  validates:
+  - US-020
+  legacy_ref: AC-058
+- id: TF-059
+  type: TF
+  title: Text i tabell i SVG
+  summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna tabellen i
+    SVG och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar
+    från namn.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - TK-008
+  validates:
+  - US-024
+  legacy_ref: AC-059
+- id: TF-060
+  type: TF
+  title: Text i PowerPoint
+  summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna alla tre underlagen
+    i PowerPoint och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa
+    hämtningar från namn.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - TK-008
+  validates:
+  - US-021
+  legacy_ref: AC-060
+- id: TF-061
+  type: TF
+  title: Text i SVG med gemensamt arbete
+  summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna SVG med en
+    gemensam aktivitet i åtskilda spår och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva
+    element eller externa hämtningar från namn.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - TK-008
+  validates:
+  - US-025
+  legacy_ref: AC-061
+- id: TF-062
+  type: TF
+  title: Månad och kvartal i Gantt
+  summary: 30 mars–2 april, idag 7 maj. Byt mellan mars, april, Q1, Q2 och år i Gantt. Rätt två dagar i varje delperiod,
+    hela intervallet i året. Idag i Q2 och år, ingen dubblett.
+  status: draft
+  delivery: LEV-02
+  level: system
+  verifies:
+  - FK-002
+  - FK-003
+  - FK-022
+  validates:
+  - US-018
+  legacy_ref: AC-062
+- id: TF-066
+  type: TF
+  title: Gantt i SVG med eller utan samband
+  summary: Överlämning mellan spår och paus inom ett spår. Exportera Gantt i SVG fyra gånger. Kombinera synlig och
+    dold vy med båda exportvalen. Öppna varje uttag separat. Linjer från slut till start för båda sambanden exakt
+    när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess rader
+    före och efter.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-011
+  - FK-020
+  - TK-007
+  validates:
+  - US-020
+  legacy_ref: AC-066
+- id: TF-067
+  type: TF
+  title: Årshjul i PowerPoint med eller utan samband
+  summary: Överlämning mellan spår och paus inom ett spår. Exportera årshjulet i PowerPoint fyra gånger. Kombinera
+    synlig och dold vy med båda exportvalen. Öppna varje uttag separat. Linjer från slut till start för båda sambanden
+    exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess
+    rader före och efter.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-012
+  - FK-020
+  - TK-007
+  validates:
+  - US-021
+  legacy_ref: AC-067
+- id: TF-068
+  type: TF
+  title: Gantt i PowerPoint med eller utan samband
+  summary: Överlämning mellan spår och paus inom ett spår. Exportera Gantt i PowerPoint fyra gånger. Kombinera synlig
+    och dold vy med båda exportvalen. Öppna varje uttag separat. Linjer från slut till start för båda sambanden
+    exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess
+    rader före och efter.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-012
+  - FK-020
+  - TK-007
+  validates:
+  - US-021
+  legacy_ref: AC-068
+- id: TF-072
+  type: TF
+  title: Annan lokal plan
+  summary: DEP-004 och DEP-007 klara, sparad A och öppen B. Aktivera lagring på nytt, avböj ersättning och prova
+    även en nyare lokal kopia. A förblir intakt, inget falskt sparbesked. B kan sparas som fil. Exakt överskrivningsregel
+    följer DEP-007.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-009
+  - FK-021
+  - TK-005
+  validates:
+  - US-019
+  legacy_ref: AC-043, AC-044
+- id: TF-075
+  type: TF
+  title: Skilja del från beroende
+  summary: A har en del D och föregås av B. Låt användaren visa sammanhanget för A och återgå till översikt. D känns
+    igen som del och B som föregångare. Inget beroende uppstår bara genom hierarkin.
+  status: draft
+  delivery: LEV-02
+  level: acceptance
+  verifies:
+  - FK-005
+  - FK-006
+  validates:
+  - US-017
+  legacy_ref: AC-040
+- id: TF-077
+  type: TF
+  title: Läsbar helhet efter utökning
+  summary: Tät plan, årsskifte, gemensamt arbete, valda Q1-diagram och DEP-005 klar. Låt mötesledaren själv ta ut
+    alla tre vyer i båda formaten, öppna samtliga sex uttag externt och jämför med en fryst lista per ID. Båda diagramtyper
+    i båda formaten följer Q1. Båda tabellerna omfattar helplanen. Inga bortfall, extra poster eller felkopplingar.
+  status: draft
+  delivery: LEV-02
+  level: acceptance
+  verifies:
+  - FK-010
+  - FK-011
+  - FK-012
+  - IFK-005
+  validates:
+  - US-020
+  - US-021
+  - US-024
+  - US-025
+  legacy_ref: AC-045, AC-046, AC-047, AC-048, AC-049, AC-051
+- id: TF-078
+  type: TF
+  title: Otillåtet djup i sparfil
+  summary: Öppen giltig plan och JSON med del under del. Försök läsa in filen och öppna därefter giltig plan med
+    en nivå. Fel för djupet utan delbyte. Giltigt hierarkidjup kan återläsas.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-005
+  - FK-008
+  - TK-004
+  validates:
+  - US-017
+  legacy_ref: AC-040
+- id: TF-079
+  type: TF
+  title: Lokal kopia går inte att läsa
+  summary: Skadad lokal kopia samt giltig JSON i stödd miljö. Välj öppna, återgå efter felet och läs in JSON. Ingen
+    delvis öppnad plan och ingen automatisk skrivning. Filen återställer arbetet.
+  status: draft
+  delivery: LEV-02
+  level: integration
+  verifies:
+  - FK-009
+  - TK-004
+  - TK-005
+  validates:
+  - US-019
+  legacy_ref: AC-043, AC-044
+- id: TF-VAL-001
+  type: TF
+  title: 'Verksamhetsvalidering: Rätt period och datum'
+  summary: Låt en planerare visa dagens läge i varje tillgänglig period, även utanför urvalet. Jämför med kalenderfacit.
+    Komplettera med två år och korta Ganttperioder i LEV-005. Bedöm enligt MAL-001 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-001
+  validates:
+  - BEH-001
+  refs:
+  - docs/pilot-01-underlag.md#mal-001
+- id: TF-VAL-002
+  type: TF
+  title: 'Verksamhetsvalidering: Inga missade parallella aktiviteter'
+  summary: Låt två läsare var för sig ange alla arbeten den 7 maj med rätt spår och aktörer. Jämför per ID och räkna
+    även extra svar. Bedöm enligt MAL-002 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-002
+  validates:
+  - BEH-002
+  refs:
+  - docs/pilot-01-underlag.md#mal-002
+- id: TF-VAL-003
+  type: TF
+  title: 'Verksamhetsvalidering: Rätt tolkning av samband'
+  summary: Pröva riktningen mellan två arbeten i LEV-004. Bedöm hela målet först när även en del kan skiljas från
+    ett beroende i LEV-005. Bedöm enligt MAL-003 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-003
+  validates:
+  - BEH-003
+  refs:
+  - docs/pilot-01-underlag.md#mal-003
+- id: TF-VAL-004
+  type: TF
+  title: 'Verksamhetsvalidering: Återuppta utan ofrivillig lagring'
+  summary: Låt planeraren återuppta via fil utan lokal aktivering. Utöka med frivillig kopia, återöppning och radering
+    i LEV-005. Jämför plan och beständiga poster. Bedöm enligt MAL-004 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-004
+  validates:
+  - BEH-004
+  refs:
+  - docs/pilot-01-underlag.md#mal-004
+- id: TF-VAL-005
+  type: TF
+  title: 'Verksamhetsvalidering: Motivera vad som ska ske först'
+  summary: Använd motfallet i MAL-005. Prova först med hjul och därefter separat med Gantt. Dokumentera gruppens
+    motivering, de fyra svaren och återlästa val per aktivitet. Bedöm enligt MAL-005 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-005
+  validates:
+  - BEH-005
+  refs:
+  - docs/pilot-01-underlag.md#mal-005
+- id: TF-VAL-006
+  type: TF
+  title: 'Verksamhetsvalidering: Användbara mötesunderlag'
+  summary: Ge mottagaren enbart hjul-SVG först. Komplettera med övriga fem uttag i LEV-005. Stäm av samtliga mot
+    källplanen före helhetsbedömning. Bedöm enligt MAL-006 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-006
+  validates:
+  - BEH-006
+  refs:
+  - docs/pilot-01-underlag.md#mal-006
+- id: TF-VAL-007
+  type: TF
+  title: 'Verksamhetsvalidering: Redigera från två startlägen'
+  summary: Låt samma person ändra ett arbete från tom start och efter återläsning. Jämför de två resultaten med
+    avsedd ändring. Bedöm enligt MAL-007 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-007
+  validates:
+  - BEH-007
+  refs:
+  - docs/pilot-01-underlag.md#mal-007
+- id: TF-VAL-008
+  type: TF
+  title: 'Verksamhetsvalidering: Samma plan fungerar enskilt och gemensamt'
+  summary: Låt planeraren reda ut en tät månad. Be sedan en kollega peka ut samma arbeten utan muntlig hjälp och
+    jämför namn, tid och spår. Bedöm enligt MAL-008 och dess mätmetod.
+  status: draft
+  delivery: LEV-02
+  level: VAL
+  legacy_ref: VAL-008
+  validates:
+  - BEH-008
+  refs:
+  - docs/pilot-01-underlag.md#mal-008

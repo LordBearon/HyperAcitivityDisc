@@ -1,0 +1,97 @@
+# Steg 1: Användarbehov (BEH)
+
+- id: BEH-001
+  type: BEH
+  title: Orientera sig i tid
+  summary: Se vad som händer under en vald period och var dagens datum ligger i förhållande till den. Perspektiven
+    omfattar både årshjul och Gantt.
+  status: draft
+  domain: vyer
+  triage: NYTT
+  legacy_ref: SRC-001, SRC-003
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-001
+- id: BEH-002
+  type: BEH
+  title: Förstå samtidighet och ansvar
+  summary: Skilja samtidiga aktiviteter i fritt namngivna spår och se aktörerna på respektive aktivitet. Ett spår
+    är inte liktydigt med en aktör.
+  status: draft
+  domain: plan
+  triage: NYTT
+  legacy_ref: SRC-001, SRC-003, SRC-005
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-002
+- id: BEH-003
+  type: BEH
+  title: Förklara en aktivitets sammanhang
+  summary: Ur översikten kunna urskilja vad som ingår i en aktivitet och vad den är beroende av. Del av och beroende
+    av är olika frågor.
+  status: draft
+  domain: plan
+  triage: NYTT
+  legacy_ref: SRC-001
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-003
+- id: BEH-004
+  type: BEH
+  title: Behålla kontroll över planen
+  summary: Öppna verktyget utan installation, återuppta arbete från en egen fil och själv avgöra om webbläsaren
+    får lagra planen beständigt.
+  status: draft
+  domain: lagring
+  triage: NYTT
+  legacy_ref: SRC-002, SRC-003
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-004
+- id: BEH-005
+  type: BEH
+  title: Prioritera tillsammans
+  summary: Arbetsgruppen behöver kunna motivera vad som bör ske först utifrån en gemensam bild av tid, samtidighet
+    och samband. Själva beslutet ligger hos gruppen.
+  status: draft
+  domain: vyer
+  triage: NYTT
+  legacy_ref: SRC-001, SRC-004
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-005
+- id: BEH-006
+  type: BEH
+  title: Ta med planen till mötet
+  summary: Ta ut årshjul, en tabell över samtliga aktiviteter och Gantt i såväl SVG som PowerPoint för användning
+    utanför appen.
+  status: draft
+  domain: export
+  triage: NYTT
+  legacy_ref: SRC-004
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-006
+- id: BEH-007
+  type: BEH
+  title: Underhålla arbetsgruppens plan
+  summary: Skapa en plan från tomt läge, ändra aktiviteter och fortsätta i en återläst plan utan extern redigering.
+  status: draft
+  domain: plan
+  triage: NYTT
+  legacy_ref: SRC-005
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-007
+- id: BEH-008
+  type: BEH
+  title: Förbereda och kommunicera planen
+  summary: Den som arbetar själv behöver kunna reda ut detaljer och sedan visa helheten för andra utan att bygga
+    en separat mötesplan.
+  status: draft
+  domain: vyer
+  triage: NYTT
+  legacy_ref: SRC-010, SRC-011
+  refs:
+  - docs/pilot-01-underlag.md
+  - docs/pilot-01-underlag.md#mal-008

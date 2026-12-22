@@ -1,0 +1,1266 @@
+#!/usr/bin/env python3
+"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.1).
+
+Supports all 9 core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md §4:
+  status, contract, context, plan, next, slice, impact, check-scope, validate
+"""
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+import fnmatch
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import sys
+from typing import Any
+
+import yaml
+
+# ---------------------------------------------------------------------------
+# Normative relation schema (v0.6.1 §3.3 + §3.4)
+# ---------------------------------------------------------------------------
+
+VALID_NODE_TYPES = {
+    "BEH", "FK", "IFK", "US", "EP", "TK", "ARK", "DEP", "RISK",
+    "TF", "T", "EV", "ACC", "LEV", "BES", "CR", "AVV",
+}
+
+# relation_field -> (allowed_source_types, allowed_target_types)
+RELATION_SCHEMA: dict[str, tuple[set[str], set[str]]] = {
+    "derives": ({"FK", "IFK", "US"}, {"BEH", "FK", "IFK"}),
+    "belongs_to": ({"US"}, {"EP"}),
+    "satisfies": ({"TK", "ARK"}, {"FK", "IFK", "US"}),
+    "decides": ({"BES"}, {"ARK", "TK", "US", "FK"}),
+    "depends_on": ({"EP", "US", "TK", "T"}, {"EP", "US", "TK", "T", "DEP", "ARK"}),
+    "mitigates": ({"TK", "ARK", "TF"}, {"RISK"}),
+    "verifies": ({"TF"}, {"FK", "IFK", "TK", "RISK"}),
+    "validates": ({"TF"}, {"BEH", "US"}),
+    "implements": ({"T"}, {"US", "TK", "FK", "IFK", "ARK"}),
+    "evidences": ({"EV"}, {"TF", "T"}),
+    "accepts": ({"ACC"}, {"LEV", "EP", "US"}),
+    "amends": ({"CR"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "TF"}),
+    "blocks": ({"AVV"}, {"T", "TF", "US", "EP"}),
+}
+
+DONE_STATUSES = {"done", "completed", "verified", "approved", "accepted", "closed", "resolved", "locked"}
+ACTIVE_DELIVERY_STATUSES = {"active", "in_progress"}
+READY_TASK_STATUSES = {"ready"}
+OPEN_AVV_STATUSES = {"open", "active", "in_progress", "draft"}
+
+CONTRACT_START = "<!-- AGENT-CONTRACT:START -->"
+CONTRACT_END = "<!-- AGENT-CONTRACT:END -->"
+
+BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.1 §2.1)
+
+Varje arkitekturförslag (`ARK`, `TK`, `RISK`, `BES`) måste uttryckligen besvara dessa 6 punkter (och ge 2–3 alternativ i klartext för väsentliga vägval):
+
+1. **Datamodell & sanning:** Vilka entiteter är beständiga snapshots (t.ex. lagda ordrar/kvitton) och vilka är föränderlig masterdata (t.ex. produktkatalog)? Hur hanteras databasmigreringar över tid?
+2. **Integritet & felhantering:** Hur skyddas kritiska flöden mot dubbelklick, nätverksavbrott, samtidiga köp och dubbla webhooks (transaktioner, låsning, idempotens)?
+3. **Säkerhet & behörighet:** Hur separeras publik kund, administratör och bakgrundsjobb/webhooks? Hur hanteras hemligheter och API-nycklar?
+4. **Drift, miljöer & observerbarhet:** Hur ser lokal utvecklingsmiljö, test/staging och produktion ut? Hur driftsätts koden och var syns fel och loggar när något går sönder?
+5. **Backup & återställning:** Hur säkerhetskopieras databas och uppladdad media, och hur verifieras att återställning faktiskt fungerar?
+6. **Legacy-migrering (vid ombyggnad):** Vilken data och vilka URL:er/integrationer måste migreras från det gamla systemet, och vad slängs enligt `BEH`-triagen?
+"""
+
+SENSITIVE_SCOPE_KEYWORDS = ("auth", "payment", "pay", "db", "schema", "migration", "contract", "security", "crypto")
+SPIKE_IMPORT_PATTERNS = [
+    re.compile(r"^\s*(?:from|import)\s+spikes(?:\.|\b)", re.MULTILINE),
+    re.compile(r"""(?:from|import|require\s*\()\s*['"](?:\.\.?/)*spikes/""", re.MULTILINE),
+    re.compile(r"""import\s*\(\s*['"](?:\.\.?/)*spikes/""", re.MULTILINE),
+]
+
+
+# ---------------------------------------------------------------------------
+# Graph representation
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Edge:
+    source: str
+    relation: str
+    target: str
+    meta: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class MatrixGraph:
+    root: Path
+    config: dict[str, Any]
+    nodes: dict[str, dict[str, Any]] = field(default_factory=dict)
+    node_files: dict[str, Path] = field(default_factory=dict)
+    out_edges: dict[str, list[Edge]] = field(default_factory=lambda: defaultdict(list))
+    in_edges: dict[str, list[Edge]] = field(default_factory=lambda: defaultdict(list))
+    load_errors: list[str] = field(default_factory=list)
+
+    @property
+    def matrix_dir(self) -> Path:
+        return self.root / "matrix"
+
+    @property
+    def max_summary_chars(self) -> int:
+        return int(self.config.get("max_summary_chars", 400))
+
+    @property
+    def token_budgets(self) -> dict[str, int]:
+        return dict(self.config.get("token_budgets", {}))
+
+    def method_doc_path(self) -> Path:
+        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.1.md")
+        return self.root / rel
+
+
+def _parse_relation_items(raw: Any) -> list[tuple[str, dict[str, Any]]]:
+    """Normalize a relation field value into [(target_id, meta_dict), ...]."""
+    if raw is None:
+        return []
+    items = raw if isinstance(raw, list) else [raw]
+    result: list[tuple[str, dict[str, Any]]] = []
+    for item in items:
+        if isinstance(item, str):
+            result.append((item, {}))
+        elif isinstance(item, dict) and "target" in item:
+            meta = {k: v for k, v in item.items() if k != "target"}
+            result.append((str(item["target"]), meta))
+    return result
+
+
+def load_graph(root: Path) -> MatrixGraph:
+    matrix_dir = root / "matrix"
+    config_path = matrix_dir / "config.yaml"
+    load_errors: list[str] = []
+    config: dict[str, Any] = {}
+
+    if not config_path.exists():
+        load_errors.append(f"Saknar konfigurationsfil: {config_path.relative_to(root)}")
+    else:
+        try:
+            loaded = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                config = loaded
+            else:
+                load_errors.append(f"Ogiltigt format i {config_path.relative_to(root)}: förväntade YAML-mappning.")
+        except yaml.YAMLError as exc:
+            load_errors.append(f"YAML-syntaxfel i {config_path.relative_to(root)}: {exc}")
+
+    graph = MatrixGraph(root=root, config=config, load_errors=load_errors)
+
+    if not matrix_dir.exists():
+        graph.load_errors.append("Saknar katalog: matrix/")
+        return graph
+
+    yaml_files = sorted(
+        p for p in matrix_dir.rglob("*.yaml")
+        if p.name != "config.yaml"
+    )
+    for path in yaml_files:
+        rel = path.relative_to(root)
+        try:
+            content = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            graph.load_errors.append(f"YAML-syntaxfel i {rel}: {exc}")
+            continue
+        if content is None:
+            continue
+        if not isinstance(content, list):
+            graph.load_errors.append(f"Ogiltig struktur i {rel}: toppnivån måste vara en YAML-lista av noder.")
+            continue
+        for idx, item in enumerate(content):
+            if not isinstance(item, dict):
+                graph.load_errors.append(f"Ogiltig nod #{idx + 1} i {rel}: måste vara en mappning.")
+                continue
+            nid = item.get("id")
+            ntype = item.get("type")
+            if not nid or not isinstance(nid, str):
+                graph.load_errors.append(f"Nod #{idx + 1} i {rel} saknar giltigt sträng-id.")
+                continue
+            if nid in graph.nodes:
+                prev = graph.node_files[nid].relative_to(root)
+                graph.load_errors.append(f"Dubblett-ID '{nid}' i {rel} (redan definierat i {prev}).")
+                continue
+            if not ntype or ntype not in VALID_NODE_TYPES:
+                graph.load_errors.append(f"Nod '{nid}' i {rel} har ogiltig typ '{ntype}'.")
+            graph.nodes[nid] = item
+            graph.node_files[nid] = path
+
+    # Build edges
+    for nid, node in graph.nodes.items():
+        for rel_name in RELATION_SCHEMA:
+            if rel_name not in node:
+                continue
+            for target_id, meta in _parse_relation_items(node[rel_name]):
+                edge = Edge(source=nid, relation=rel_name, target=target_id, meta=meta)
+                graph.out_edges[nid].append(edge)
+                graph.in_edges[target_id].append(edge)
+
+    return graph
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def extract_contract(graph: MatrixGraph) -> str:
+    doc_path = graph.method_doc_path()
+    if not doc_path.exists():
+        raise FileNotFoundError(f"Metodspecifikation saknas: {doc_path}")
+    text = doc_path.read_text(encoding="utf-8")
+    start_idx = text.find(CONTRACT_START)
+    end_idx = text.find(CONTRACT_END)
+    if start_idx == -1 or end_idx == -1 or end_idx <= start_idx:
+        raise ValueError(
+            f"Kunde inte hitta giltiga {CONTRACT_START} / {CONTRACT_END}-markörer i {doc_path}"
+        )
+    return text[start_idx + len(CONTRACT_START):end_idx].strip()
+
+
+def estimate_tokens(text: str) -> int:
+    # Deterministic, model-neutral approximation (~4 chars per token)
+    return max(1, (len(text) + 3) // 4)
+
+
+def is_done(node: dict[str, Any]) -> bool:
+    return str(node.get("status", "")).lower() in DONE_STATUSES
+
+
+def active_blockers(graph: MatrixGraph, nid: str) -> list[str]:
+    blockers = []
+    for edge in graph.in_edges.get(nid, []):
+        if edge.relation == "blocks":
+            avv = graph.nodes.get(edge.source)
+            if avv and str(avv.get("status", "open")).lower() in OPEN_AVV_STATUSES:
+                blockers.append(edge.source)
+    return sorted(blockers)
+
+
+def active_deliveries(graph: MatrixGraph) -> set[str]:
+    return {
+        nid for nid, node in graph.nodes.items()
+        if node.get("type") == "LEV" and str(node.get("status", "")).lower() in ACTIVE_DELIVERY_STATUSES
+    }
+
+
+def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
+    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.1 §4.3."""
+    node = graph.nodes[tid]
+    reasons: list[str] = []
+
+    min_tier = str(node.get("min_tier", "")).lower()
+    if min_tier == "strong":
+        reasons.append("min_tier=strong")
+
+    # Retry escalation
+    if int(node.get("retry_count", 0) or 0) >= 2:
+        reasons.append("eskalerad (retry_count>=2)")
+
+    # Write scope breadth and sensitive areas
+    write_scope = node.get("write_scope") or []
+    top_modules: set[str] = set()
+    for pat in write_scope:
+        p = str(pat).strip("/")
+        parts = [seg for seg in p.split("/") if seg and not seg.startswith("*")]
+        if parts:
+            # Treat src/<module> as module key, ignore tests/
+            if parts[0] != "tests":
+                mod = "/".join(parts[:2]) if parts[0] in {"src", "app", "lib"} and len(parts) > 1 else parts[0]
+                top_modules.add(mod)
+        low_p = p.lower()
+        for kw in SENSITIVE_SCOPE_KEYWORDS:
+            if kw in low_p:
+                reasons.append(f"känslig scope ({kw})")
+                break
+    if len(top_modules) > 1:
+        reasons.append(f"flera moduler ({len(top_modules)})")
+
+    # Inspect directly implemented targets + 1 hop dependencies
+    related_ids = {tid}
+    for e in graph.out_edges.get(tid, []):
+        if e.relation in {"implements", "depends_on"}:
+            related_ids.add(e.target)
+            for e2 in graph.out_edges.get(e.target, []):
+                if e2.relation in {"depends_on", "mitigates", "satisfies", "derives"}:
+                    related_ids.add(e2.target)
+
+    has_tf = False
+    for rid in related_ids:
+        rnode = graph.nodes.get(rid)
+        if not rnode:
+            continue
+        rtype = rnode.get("type")
+        if rtype == "IFK" and str(rnode.get("scope", "")).lower() == "global":
+            reasons.append(f"global IFK ({rid})")
+        if rtype == "DEP" and str(rnode.get("boundary", "external")).lower() == "external":
+            reasons.append(f"externt DEP ({rid})")
+        if rtype == "RISK" and str(rnode.get("severity", "high")).lower() in {"high", "critical"}:
+            reasons.append(f"hög/kritisk RISK ({rid})")
+        # Check if any TF verifies/validates this implemented target
+        for ie in graph.in_edges.get(rid, []):
+            if ie.relation in {"verifies", "validates"}:
+                has_tf = True
+
+    if not has_tf:
+        reasons.append("saknar kopplat TF")
+
+    # Deduplicate reasons deterministically
+    unique_reasons = list(dict.fromkeys(reasons))
+    tier = "strong" if unique_reasons else "low"
+    if min_tier == "low" and not unique_reasons:
+        tier = "low"
+    return tier, unique_reasons
+
+
+def runnable_tasks(graph: MatrixGraph) -> list[tuple[str, str, list[str]]]:
+    """Return sorted list of (T-ID, tier, reasons) for tasks ready to run."""
+    results: list[tuple[str, str, list[str]]] = []
+    for nid in sorted(graph.nodes):
+        node = graph.nodes[nid]
+        if node.get("type") != "T":
+            continue
+        status = str(node.get("status", "")).lower()
+        if status in DONE_STATUSES or status in {"in_progress", "blocked"}:
+            continue
+        # Must not be blocked by open AVV
+        if active_blockers(graph, nid):
+            continue
+        # All hard depends_on must be done
+        hard_blocked = False
+        for e in graph.out_edges.get(nid, []):
+            if e.relation == "depends_on":
+                hardness = str(e.meta.get("hardness", "hard")).lower()
+                if hardness == "hard":
+                    tnode = graph.nodes.get(e.target)
+                    if not tnode or not is_done(tnode):
+                        hard_blocked = True
+                        break
+        if hard_blocked:
+            continue
+        tier, reasons = compute_task_tier(graph, nid)
+        results.append((nid, tier, reasons))
+    return results
+
+
+def glob_matches(filepath: str, pattern: str) -> bool:
+    """Match POSIX relative filepath against glob pattern supporting **."""
+    fp = PurePosixPath(filepath).as_posix().lstrip("./")
+    pat = PurePosixPath(pattern).as_posix().lstrip("./")
+    if "**" not in pat:
+        return fnmatch.fnmatchcase(fp, pat)
+    # Convert glob with ** to regex
+    regex_parts = []
+    i = 0
+    n = len(pat)
+    while i < n:
+        if pat[i:i + 3] == "**/":
+            regex_parts.append("(?:.*/)?")
+            i += 3
+        elif pat[i:i + 2] == "**":
+            regex_parts.append(".*")
+            i += 2
+        elif pat[i] == "*":
+            regex_parts.append("[^/]*")
+            i += 1
+        elif pat[i] == "?":
+            regex_parts.append("[^/]")
+            i += 1
+        else:
+            regex_parts.append(re.escape(pat[i]))
+            i += 1
+    return re.fullmatch("".join(regex_parts), fp) is not None
+
+
+# ---------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------
+
+def cmd_contract(graph: MatrixGraph, _args: argparse.Namespace) -> int:
+    try:
+        print(extract_contract(graph))
+        return 0
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"FEL: {exc}", file=sys.stderr)
+        return 1
+
+
+def cmd_status(graph: MatrixGraph, _args: argparse.Namespace) -> int:
+    proj = graph.config.get("project_name") or graph.config.get("project_id") or "Projekt"
+    counts: dict[str, int] = defaultdict(int)
+    for n in graph.nodes.values():
+        counts[str(n.get("type", "?"))] += 1
+
+    lines = [
+        f"# Status · {proj}",
+        "",
+        f"**Noder:** {len(graph.nodes)} totalt ("
+        + ", ".join(f"{k}:{counts[k]}" for k in ("BEH", "FK", "IFK", "ARK", "TK", "BES", "DEP", "RISK", "EP", "US", "TF", "T") if counts[k])
+        + ")",
+        "",
+        "## Leveranser (LEV)",
+    ]
+    levs = sorted(
+        (n for n in graph.nodes.values() if n.get("type") == "LEV"),
+        key=lambda x: (x.get("order", 999), x["id"]),
+    )
+    for lev in levs:
+        lid = lev["id"]
+        us_list = [n for n in graph.nodes.values() if n.get("type") == "US" and n.get("delivery") == lid]
+        t_list = [n for n in graph.nodes.values() if n.get("type") == "T" and n.get("delivery") == lid]
+        us_done = sum(1 for u in us_list if is_done(u))
+        t_done = sum(1 for t in t_list if is_done(t))
+        lines.append(
+            f"- **{lid}** [{lev.get('status', 'draft')}] {lev.get('title', '')} — "
+            f"US: {us_done}/{len(us_list)}, T: {t_done}/{len(t_list)}"
+        )
+
+    lines.extend(["", "## Epics (EP)"])
+    eps = sorted((n for n in graph.nodes.values() if n.get("type") == "EP"), key=lambda x: x["id"])
+    for ep in eps:
+        eid = ep["id"]
+        us_in_ep = [graph.nodes[e.source] for e in graph.in_edges.get(eid, []) if e.relation == "belongs_to" and e.source in graph.nodes]
+        done_us = sum(1 for u in us_in_ep if is_done(u))
+        lines.append(f"- **{eid}** [{ep.get('status', 'draft')}] {ep.get('title', '')} — US: {done_us}/{len(us_in_ep)}")
+
+    open_bes = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "BES" and not is_done(n))
+    open_avv = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "AVV" and str(n.get("status", "open")).lower() in OPEN_AVV_STATUSES)
+    open_cr = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "CR" and not is_done(n))
+    open_dep = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "DEP" and not is_done(n))
+    draft_ark = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "ARK" and not is_done(n))
+
+    lines.extend([
+        "",
+        "## Öppna styrningsobjekt",
+        f"- **Öppna BES:** {', '.join(open_bes) if open_bes else 'Inga'}",
+        f"- **Öppna AVV:** {', '.join(open_avv) if open_avv else 'Inga'}",
+        f"- **Öppna CR:** {', '.join(open_cr) if open_cr else 'Inga'}",
+        f"- **Ej låsta ARK:** {', '.join(draft_ark) if draft_ark else 'Inga'}",
+        f"- **Öppna DEP:** {', '.join(open_dep) if open_dep else 'Inga'}",
+        "",
+        "## Nästa körbara Tasks",
+    ])
+    nxt = runnable_tasks(graph)
+    if not nxt:
+        lines.append("- Inga körbara Tasks ännu.")
+    else:
+        for tid, tier, reasons in nxt[:5]:
+            t = graph.nodes[tid]
+            rtxt = f" ({', '.join(reasons)})" if reasons else ""
+            lines.append(f"- **{tid}** [{tier}] {t.get('title', '')}{rtxt}")
+
+    print("\n".join(lines))
+    return 0
+
+
+def cmd_context(graph: MatrixGraph, args: argparse.Namespace) -> int:
+    if args.phase != "arch":
+        print(f"FEL: Okänd fas '{args.phase}'. Stödda faser: arch", file=sys.stderr)
+        return 1
+
+    domain = args.domain
+    lines = [
+        f"# Arkitektur- och driftunderlag · {graph.config.get('project_name', 'Projekt')}"
+        + (f" (domän: {domain})" if domain else " (alla domäner)"),
+        "",
+        BACKEND_OPS_CHECKLIST.strip(),
+        "",
+    ]
+
+    def match_domain(n: dict[str, Any]) -> bool:
+        if not domain:
+            return True
+        if n.get("type") == "IFK" and str(n.get("scope", "")).lower() == "global":
+            return True
+        return str(n.get("domain", "")).lower() == domain.lower()
+
+    for section_title, ntype in [
+        ("Behov (BEH)", "BEH"),
+        ("Funktionella krav (FK)", "FK"),
+        ("Icke-funktionella krav (IFK)", "IFK"),
+        ("Befintlig arkitektur (ARK)", "ARK"),
+        ("Tekniska krav (TK)", "TK"),
+        ("Bindande beslut (BES)", "BES"),
+        ("Externa/interna beroenden (DEP)", "DEP"),
+        ("Kända risker (RISK)", "RISK"),
+    ]:
+        items = sorted(
+            (n for n in graph.nodes.values() if n.get("type") == ntype and (match_domain(n) or ntype in {"BES", "DEP", "RISK"})),
+            key=lambda x: x["id"],
+        )
+        if not items:
+            continue
+        lines.append(f"## {section_title}")
+        for n in items:
+            extra = ""
+            if ntype == "RISK" and n.get("severity"):
+                extra = f" [{n['severity']}]"
+            elif ntype == "DEP" and n.get("hardness"):
+                extra = f" [{n.get('boundary', 'external')}/{n['hardness']}]"
+            lines.append(f"- **{n['id']}** ({n.get('status', 'draft')}){extra} {n.get('title', '')}: {n.get('summary', '')}")
+        lines.append("")
+
+    print("\n".join(lines))
+    return 0
+
+
+def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
+    delivery_filter = args.delivery
+    plan_types = {"EP", "US", "TK", "T"}
+    selected: set[str] = set()
+    for nid, node in graph.nodes.items():
+        if node.get("type") not in plan_types:
+            continue
+        if delivery_filter:
+            if node.get("delivery") == delivery_filter:
+                selected.add(nid)
+            elif node.get("type") == "EP":
+                # Include EP if any US in this delivery belongs to it
+                if any(
+                    e.relation == "belongs_to" and graph.nodes.get(e.source, {}).get("delivery") == delivery_filter
+                    for e in graph.in_edges.get(nid, [])
+                ):
+                    selected.add(nid)
+        else:
+            selected.add(nid)
+
+    # Build hard dependency DAG among selected nodes (plus external DEP status)
+    hard_deps: dict[str, set[str]] = {nid: set() for nid in selected}
+    soft_deps: dict[str, set[str]] = {nid: set() for nid in selected}
+    ext_blockers: dict[str, list[str]] = defaultdict(list)
+
+    for nid in selected:
+        for e in graph.out_edges.get(nid, []):
+            if e.relation != "depends_on":
+                continue
+            hardness = str(e.meta.get("hardness", "hard")).lower()
+            if e.target in selected:
+                if hardness == "hard":
+                    hard_deps[nid].add(e.target)
+                else:
+                    soft_deps[nid].add(e.target)
+            else:
+                tnode = graph.nodes.get(e.target)
+                if hardness == "hard" and (not tnode or not is_done(tnode)):
+                    ext_blockers[nid].append(e.target)
+        for avv_id in active_blockers(graph, nid):
+            ext_blockers[nid].append(avv_id)
+
+    # Kahn's algorithm in waves (topological layers)
+    in_deg = {nid: len(hard_deps[nid]) for nid in selected}
+    dependents: dict[str, list[str]] = defaultdict(list)
+    for nid, deps in hard_deps.items():
+        for d in deps:
+            dependents[d].append(nid)
+
+    waves: list[list[str]] = []
+    remaining = set(selected)
+    while remaining:
+        wave = sorted(nid for nid in remaining if in_deg[nid] == 0)
+        if not wave:
+            break  # cycle detected
+        waves.append(wave)
+        for nid in wave:
+            remaining.remove(nid)
+            for dep_of in dependents[nid]:
+                in_deg[dep_of] -= 1
+
+    # Critical path (longest chain in hard_deps DAG)
+    memo_depth: dict[str, tuple[int, list[str]]] = {}
+
+    def longest_chain(nid: str, visiting: set[str]) -> tuple[int, list[str]]:
+        if nid in memo_depth:
+            return memo_depth[nid]
+        if nid in visiting:
+            return (0, [nid])
+        visiting.add(nid)
+        best_len = 0
+        best_path: list[str] = []
+        for dep in sorted(hard_deps.get(nid, set())):
+            dlen, dpath = longest_chain(dep, visiting)
+            if dlen > best_len:
+                best_len = dlen
+                best_path = dpath
+        visiting.remove(nid)
+        res = (best_len + 1, best_path + [nid])
+        memo_depth[nid] = res
+        return res
+
+    crit_path: list[str] = []
+    for nid in sorted(selected):
+        _, path = longest_chain(nid, set())
+        if len(path) > len(crit_path):
+            crit_path = path
+
+    header = f"# Byggplan · {delivery_filter}" if delivery_filter else "# Byggplan · Alla leveranser"
+    lines = [header, ""]
+
+    if remaining:
+        lines.append(f"**VARNING:** Cykel upptäckt bland noder: {', '.join(sorted(remaining))}")
+        lines.append("")
+
+    runnable_ids = []
+    blocked_ids = []
+    for nid in sorted(selected):
+        if is_done(graph.nodes[nid]):
+            continue
+        unresolved_hard = [d for d in sorted(hard_deps[nid]) if not is_done(graph.nodes[d])] + sorted(set(ext_blockers[nid]))
+        if unresolved_hard:
+            blocked_ids.append((nid, unresolved_hard))
+        else:
+            runnable_ids.append(nid)
+
+    lines.append("## Kritisk linje (längsta hårda beroendekedja)")
+    lines.append(" -> ".join(crit_path) if crit_path else "_Ingen beroendekedja._")
+    lines.append("")
+
+    lines.append("## Topologiska byggvågor (parallella spår)")
+    for idx, wave in enumerate(waves, start=1):
+        lines.append(f"### Våg {idx}")
+        for nid in wave:
+            node = graph.nodes[nid]
+            blk = sorted(set(ext_blockers[nid]))
+            blk_str = f" · Blockerad av: {', '.join(blk)}" if blk else ""
+            sft = sorted(soft_deps[nid])
+            sft_str = f" · Mjukt beroende: {', '.join(sft)}" if sft else ""
+            lines.append(f"- **{nid}** [{node.get('status', 'draft')}] {node.get('title', '')}{blk_str}{sft_str}")
+        lines.append("")
+
+    lines.append("## Sammanfattning: Körbara vs Blockerade")
+    lines.append(f"- **Körbara spår ({len(runnable_ids)}):** {', '.join(runnable_ids) if runnable_ids else 'Inga'}")
+    lines.append(f"- **Blockerade spår ({len(blocked_ids)}):**")
+    for nid, reasons in blocked_ids:
+        lines.append(f"  - `{nid}` väntar på: {', '.join(reasons)}")
+
+    print("\n".join(lines))
+    return 0 if not remaining else 1
+
+
+def cmd_next(graph: MatrixGraph, _args: argparse.Namespace) -> int:
+    nxt = runnable_tasks(graph)
+    lines = ["# Nästa körbara Tasks", ""]
+    if not nxt:
+        lines.append("Inga körbara Tasks tillgängliga (antingen saknas Tasks eller så är alla blockerade/klara).")
+        print("\n".join(lines))
+        return 0
+
+    lines.append("| Task | Leverans | Tier | Motivering | Verifiering |")
+    lines.append("|---|---|---|---|---|")
+    for tid, tier, reasons in nxt:
+        node = graph.nodes[tid]
+        deliv = node.get("delivery", "-")
+        rtxt = ", ".join(reasons) if reasons else "isolerad modul med TF"
+        vcmd = node.get("verify_cmd") or "-"
+        lines.append(f"| **{tid}** · {node.get('title', '')} | {deliv} | `{tier}` | {rtxt} | `{vcmd}` |")
+
+    print("\n".join(lines))
+    return 0
+
+
+def _build_block1(graph: MatrixGraph) -> str:
+    """Deterministic static project prefix (identical across slice calls, zero timestamps)."""
+    contract = extract_contract(graph)
+    global_ifks = sorted(
+        (n for n in graph.nodes.values() if n.get("type") == "IFK" and str(n.get("scope", "")).lower() == "global"),
+        key=lambda x: x["id"],
+    )
+    locked_arks = sorted(
+        (n for n in graph.nodes.values() if n.get("type") == "ARK" and str(n.get("status", "")).lower() in {"approved", "locked"}),
+        key=lambda x: x["id"],
+    )
+
+    lines = [
+        "# BLOCK 1 · STATISKT PROJEKTPREFIX",
+        "",
+        contract,
+        "",
+        "## Globala icke-funktionella krav (IFK)",
+    ]
+    if global_ifks:
+        for n in global_ifks:
+            lines.append(f"- **{n['id']}** [{n.get('status', 'draft')}] {n.get('title', '')}: {n.get('summary', '')}")
+    else:
+        lines.append("- Inga globala IFK registrerade.")
+
+    lines.extend(["", "## Låsta arkitekturbeslut (ARK)"])
+    if locked_arks:
+        for n in locked_arks:
+            lines.append(f"- **{n['id']}** [{n.get('status', 'approved')}] {n.get('title', '')}: {n.get('summary', '')}")
+    else:
+        lines.append("- Inga låsta ARK ännu (arkitektur är i utkast/beslutsfas).")
+
+    return "\n".join(lines)
+
+
+def _format_node_brief(node: dict[str, Any]) -> str:
+    return f"- **{node['id']}** ({node.get('type')}, {node.get('status', 'draft')}) {node.get('title', '')}: {node.get('summary', '')}"
+
+
+def _collect_ancestors(graph: MatrixGraph, start_id: str) -> list[str]:
+    """Collect upward traceability nodes (BEH, FK, IFK, US, EP, TK, ARK)."""
+    visited: set[str] = set()
+    queue: deque[str] = deque([start_id])
+    while queue:
+        cur = queue.popleft()
+        for e in graph.out_edges.get(cur, []):
+            if e.relation in {"implements", "derives", "satisfies", "belongs_to", "verifies", "validates"}:
+                if e.target in graph.nodes and e.target not in visited:
+                    visited.add(e.target)
+                    queue.append(e.target)
+    return sorted(visited)
+
+
+def _git_diff_text(root: Path, base: str = "origin/main") -> str:
+    try:
+        proc = subprocess.run(
+            ["git", "diff", f"{base}...HEAD"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout.strip()
+        proc2 = subprocess.run(
+            ["git", "diff"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc2.returncode == 0 and proc2.stdout.strip():
+            return proc2.stdout.strip()
+    except OSError:
+        pass
+    return ""
+
+
+def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
+    nid = args.id
+    if nid not in graph.nodes:
+        print(f"FEL: Okänt ID '{nid}'.", file=sys.stderr)
+        return 1
+
+    profile = args.profile
+    node = graph.nodes[nid]
+
+    try:
+        block1 = _build_block1(graph)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"FEL: {exc}", file=sys.stderr)
+        return 1
+
+    b2: list[str] = [
+        f"# BLOCK 2 · UPPGIFTSSPECIFIKT UTSNITT ({nid} · profil: {profile})",
+        "",
+        f"## Fokusnod: {nid} · {node.get('title', '')}",
+        f"- **Typ:** `{node.get('type')}` | **Status:** `{node.get('status', 'draft')}`"
+        + (f" | **Leverans:** `{node['delivery']}`" if node.get("delivery") else ""),
+        f"- **Sammanfattning:** {node.get('summary', '')}",
+    ]
+    if node.get("ac"):
+        b2.append("- **Acceptansvillkor (AC):**")
+        for ac in node["ac"]:
+            b2.append(f"  - {ac}")
+    if node.get("write_scope"):
+        b2.append("- **write_scope:** " + ", ".join(f"`{p}`" for p in node["write_scope"]))
+    if node.get("read_refs"):
+        b2.append("- **read_refs:** " + ", ".join(f"`{p}`" for p in node["read_refs"]))
+    if node.get("verify_cmd"):
+        b2.append(f"- **verify_cmd:** `{node['verify_cmd']}`")
+    if node.get("refs"):
+        b2.append("- **refs:** " + ", ".join(f"`{p}`" for p in node["refs"]))
+    b2.append("")
+
+    # Direct neighbors
+    direct_targets = sorted({e.target for e in graph.out_edges.get(nid, []) if e.target in graph.nodes})
+    direct_tfs = sorted({
+        e.source for e in graph.in_edges.get(nid, [])
+        if e.relation in {"verifies", "validates"} and e.source in graph.nodes
+    })
+    # Also TFs verifying direct targets (e.g., for T -> US/TK)
+    for dt in direct_targets:
+        for e in graph.in_edges.get(dt, []):
+            if e.relation in {"verifies", "validates"} and e.source in graph.nodes:
+                direct_tfs.append(e.source)
+    direct_tfs = sorted(set(direct_tfs))
+
+    direct_bes = sorted({
+        e.source for t in [nid, *direct_targets]
+        for e in graph.in_edges.get(t, [])
+        if e.relation == "decides" and e.source in graph.nodes
+    })
+
+    if profile == "lean":
+        reqs = [graph.nodes[t] for t in direct_targets if graph.nodes[t].get("type") in {"FK", "IFK", "US", "TK", "ARK"}]
+        if reqs:
+            b2.append("## Direkt kopplade krav och TK")
+            b2.extend(_format_node_brief(r) for r in reqs)
+            b2.append("")
+        if direct_bes:
+            b2.append("## Berörda beslut (BES)")
+            b2.extend(_format_node_brief(graph.nodes[b]) for b in direct_bes)
+            b2.append("")
+        if direct_tfs:
+            b2.append("## Kopplade testfall (TF)")
+            b2.extend(_format_node_brief(graph.nodes[t]) for t in direct_tfs)
+            b2.append("")
+
+    elif profile == "deep":
+        ancestors = _collect_ancestors(graph, nid)
+        b2.append("## Full spårbarhetsgren uppåt")
+        if ancestors:
+            for aid in ancestors:
+                b2.append(_format_node_brief(graph.nodes[aid]))
+        else:
+            b2.append("- Inga uppströmsnoder.")
+        b2.append("")
+
+        # 1-2 hops of dependencies, DEP, RISK, BES, AVV
+        hop_nodes: set[str] = set()
+        frontier = {nid, *ancestors}
+        for _ in range(2):
+            nxt_f: set[str] = set()
+            for cur in frontier:
+                for e in graph.out_edges.get(cur, []):
+                    if e.relation in {"depends_on", "mitigates"} and e.target in graph.nodes:
+                        hop_nodes.add(e.target)
+                        nxt_f.add(e.target)
+                for e in graph.in_edges.get(cur, []):
+                    if e.relation in {"decides", "blocks", "amends"} and e.source in graph.nodes:
+                        hop_nodes.add(e.source)
+            frontier = nxt_f
+
+        for title, types in [
+            ("Beroenden & Risker (DEP / RISK)", {"DEP", "RISK"}),
+            ("Beslutshistorik (BES)", {"BES"}),
+            ("Avvikelser & Ändringsbegäran (AVV / CR)", {"AVV", "CR"}),
+        ]:
+            subset = sorted(h for h in hop_nodes if graph.nodes[h].get("type") in types)
+            if subset:
+                b2.append(f"## {title}")
+                b2.extend(_format_node_brief(graph.nodes[h]) for h in subset)
+                b2.append("")
+        if direct_tfs:
+            b2.append("## Kopplade testfall (TF)")
+            b2.extend(_format_node_brief(graph.nodes[t]) for t in direct_tfs)
+            b2.append("")
+
+    elif profile == "review":
+        ancestors = _collect_ancestors(graph, nid)
+        review_nodes = [
+            graph.nodes[a] for a in ancestors
+            if graph.nodes[a].get("type") in {"BEH", "FK", "IFK", "US"}
+        ]
+        b2.append("## Kravunderlag för oberoende granskning (utan utförarresonemang)")
+        if review_nodes:
+            for rn in review_nodes:
+                b2.append(_format_node_brief(rn))
+                for ac in rn.get("ac") or []:
+                    b2.append(f"  - AC: {ac}")
+        else:
+            b2.append("- Inga uppströms BEH/FK/IFK/US.")
+        b2.append("")
+        b2.append("## Testfall att verifiera (TF)")
+        if direct_tfs:
+            b2.extend(_format_node_brief(graph.nodes[t]) for t in direct_tfs)
+        else:
+            b2.append("- Inga kopplade TF.")
+        b2.append("")
+        diff_text = _git_diff_text(graph.root, args.base)
+        b2.append("## Aktuell git diff")
+        if diff_text:
+            b2.append("```diff")
+            b2.append(diff_text)
+            b2.append("```")
+        else:
+            b2.append("_Ingen git diff detekterad mot basen._")
+        b2.append("")
+
+    block2 = "\n".join(b2)
+    output = block1 + "\n\n---\n\n" + block2
+    tokens = estimate_tokens(output)
+
+    footer = [f"\n---\n**Tokenuppskattning:** ~{tokens} tokens (Block 1: ~{estimate_tokens(block1)}, Block 2: ~{estimate_tokens(block2)})"]
+    lean_max = graph.token_budgets.get("lean_slice_max", 2500)
+    if profile == "lean" and tokens > lean_max:
+        footer.append(
+            f"**VARNING:** `--profile lean`-utsnittet (~{tokens} tokens) överskrider budgeten ({lean_max} tokens). "
+            "Överväg att dela upp uppgiften före kodning."
+        )
+
+    print(output + "\n".join(footer))
+    return 0
+
+
+def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
+    start_id = args.id
+    if start_id not in graph.nodes:
+        print(f"FEL: Okänt ID '{start_id}'.", file=sys.stderr)
+        return 1
+
+    # Downstream traversal:
+    # - incoming edges where child points UP to parent: derives, satisfies, implements, verifies, validates,
+    #   evidences, accepts, depends_on, belongs_to, mitigates
+    # - outgoing edges where governing node impacts target: decides (BES->target), amends (CR->target), blocks (AVV->target)
+    upward_relations = {
+        "derives", "satisfies", "implements", "verifies", "validates",
+        "evidences", "accepts", "depends_on", "belongs_to", "mitigates",
+    }
+    forward_impact_relations = {"decides", "amends", "blocks"}
+
+    visited: dict[str, int] = {start_id: 0}
+    queue: deque[str] = deque([start_id])
+    while queue:
+        cur = queue.popleft()
+        dist = visited[cur]
+        for e in graph.in_edges.get(cur, []):
+            if e.relation in upward_relations and e.source in graph.nodes and e.source not in visited:
+                visited[e.source] = dist + 1
+                queue.append(e.source)
+        for e in graph.out_edges.get(cur, []):
+            if e.relation in forward_impact_relations and e.target in graph.nodes and e.target not in visited:
+                visited[e.target] = dist + 1
+                queue.append(e.target)
+
+    affected = [(nid, d) for nid, d in visited.items() if nid != start_id]
+    affected.sort(key=lambda x: (x[1], x[0]))
+
+    snode = graph.nodes[start_id]
+    lines = [
+        f"# Konsekvensanalys (impact) · {start_id}",
+        f"**Startnod:** `{start_id}` ({snode.get('type')}) — {snode.get('title', '')}",
+        f"**Påverkade noder nedströms:** {len(affected)}",
+        "",
+    ]
+
+    by_type: dict[str, list[tuple[str, int]]] = defaultdict(list)
+    for nid, dist in affected:
+        by_type[str(graph.nodes[nid].get("type", "?"))].append((nid, dist))
+
+    reverify = [nid for nid, _ in affected if graph.nodes[nid].get("type") in {"T", "EV"}]
+    if reverify:
+        lines.append("## Bör omverifieras (T / EV)")
+        for nid in sorted(reverify):
+            n = graph.nodes[nid]
+            lines.append(f"- **{nid}** [{n.get('status', 'draft')}] {n.get('title', '')}")
+        lines.append("")
+
+    if affected:
+        lines.append("## Alla påverkade noder per typ")
+        for ntype in sorted(by_type):
+            items = ", ".join(f"`{nid}` (avstånd {d})" for nid, d in by_type[ntype])
+            lines.append(f"- **{ntype} ({len(by_type[ntype])}):** {items}")
+    else:
+        lines.append("_Inga nedströmsnoder påverkas._")
+
+    print("\n".join(lines))
+    return 0
+
+
+def cmd_check_scope(graph: MatrixGraph, args: argparse.Namespace) -> int:
+    tid = args.task_id
+    if tid not in graph.nodes:
+        print(f"FEL: Okänd Task '{tid}'.", file=sys.stderr)
+        return 1
+    node = graph.nodes[tid]
+    if node.get("type") != "T":
+        print(f"FEL: '{tid}' har typ '{node.get('type')}', förväntade 'T'.", file=sys.stderr)
+        return 1
+
+    write_scope = node.get("write_scope") or []
+    if not write_scope:
+        print(f"FEL: Task '{tid}' saknar write_scope.", file=sys.stderr)
+        return 1
+
+    base = args.base
+    proc = subprocess.run(
+        ["git", "diff", "--name-only", "-z", f"{base}...HEAD"],
+        cwd=graph.root,
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        err_msg = proc.stderr.decode("utf-8", errors="replace").strip()
+        print(f"FEL: git diff mot '{base}' misslyckades: {err_msg}", file=sys.stderr)
+        return 1
+
+    raw_bytes = proc.stdout
+    changed_files = [
+        p.decode("utf-8", errors="replace")
+        for p in raw_bytes.split(b"\0")
+        if p
+    ]
+
+    violations: list[str] = []
+    for f in changed_files:
+        if not any(glob_matches(f, pat) for pat in write_scope):
+            violations.append(f"Utanför write_scope: {f}")
+
+    # Verify no production code imports from spikes/
+    spike_violations: list[str] = []
+    code_exts = {".py", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs", ".html"}
+    non_prod_roots = {"spikes", "tests", "docs", "matrix", "tools", ".git", ".github"}
+    for path in sorted(graph.root.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in code_exts:
+            continue
+        rel = path.relative_to(graph.root)
+        if rel.parts and rel.parts[0] in non_prod_roots:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for pat in SPIKE_IMPORT_PATTERNS:
+            if pat.search(text):
+                spike_violations.append(f"Förbjuden import från spikes/ i produktionskod: {rel.as_posix()}")
+                break
+
+    if violations or spike_violations:
+        print(f"BLOCKERAD: SCOPE-KONTROLL MISSLYCKADES för {tid}")
+        for v in violations:
+            print(f"- {v}")
+        for sv in spike_violations:
+            print(f"- {sv}")
+        return 1
+
+    print(f"OK: {tid} klarade check-scope ({len(changed_files)} ändrade filer inom write_scope, inga spikes/-importer).")
+    return 0
+
+
+def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
+    errors: list[str] = list(graph.load_errors)
+    warnings: list[str] = []
+
+    max_chars = graph.max_summary_chars
+
+    # 1. Node text hygiene + relation target existence + link direction checks
+    for nid, node in sorted(graph.nodes.items()):
+        ntype = node.get("type")
+        summary = node.get("summary")
+        if summary is None or not isinstance(summary, str) or not summary.strip():
+            errors.append(f"{nid}: saknar giltig 'summary'.")
+        else:
+            if "```" in summary:
+                errors.append(f"{nid}: 'summary' innehåller kodblock (```), vilket är förbjudet i matrisen.")
+            if len(summary) > max_chars:
+                errors.append(
+                    f"{nid}: 'summary' är {len(summary)} tecken (max {max_chars}). Flytta fördjupning till docs/."
+                )
+
+        # Check all relation fields on this node
+        for rel_name, (allowed_src, allowed_tgt) in RELATION_SCHEMA.items():
+            if rel_name not in node:
+                continue
+            if ntype not in allowed_src:
+                errors.append(
+                    f"{nid} ({ntype}): ogiltig länkriktning — relationen '{rel_name}' får inte utgå från typ '{ntype}'."
+                )
+            for target_id, meta in _parse_relation_items(node[rel_name]):
+                if target_id not in graph.nodes:
+                    errors.append(f"{nid}: bruten referens '{rel_name}' -> '{target_id}' (noden saknas).")
+                    continue
+                ttype = graph.nodes[target_id].get("type")
+                if ttype not in allowed_tgt:
+                    errors.append(
+                        f"{nid} ({ntype}): ogiltig länkriktning '{rel_name}' -> {target_id} ({ttype})."
+                    )
+                if rel_name == "satisfies" and "mode" in meta:
+                    if str(meta["mode"]).upper() not in {"AND", "OR"}:
+                        errors.append(f"{nid}: ogiltigt satisfies.mode '{meta['mode']}' (måste vara AND eller OR).")
+                if rel_name == "depends_on" and "hardness" in meta:
+                    if str(meta["hardness"]).lower() not in {"hard", "soft"}:
+                        errors.append(f"{nid}: ogiltigt depends_on.hardness '{meta['hardness']}' (måste vara hard eller soft).")
+
+        # Check read_refs on ready-marked T
+        if ntype == "T" and str(node.get("status", "")).lower() in READY_TASK_STATUSES:
+            for ref in node.get("read_refs") or []:
+                ref_path = graph.root / str(ref)
+                if not ref_path.exists():
+                    errors.append(f"{nid}: read_ref '{ref}' existerar inte på disk.")
+
+    # 2. Cycle detection in depends_on (DFS 3-color)
+    color: dict[str, int] = {}  # 0=unvisited, 1=visiting, 2=done
+
+    def dfs_cycle(u: str, stack: list[str]) -> None:
+        color[u] = 1
+        stack.append(u)
+        for e in graph.out_edges.get(u, []):
+            if e.relation != "depends_on" or e.target not in graph.nodes:
+                continue
+            v = e.target
+            if color.get(v, 0) == 1:
+                cycle_start = stack.index(v)
+                cycle_path = " -> ".join(stack[cycle_start:] + [v])
+                errors.append(f"Cykel i depends_on: {cycle_path}")
+            elif color.get(v, 0) == 0:
+                dfs_cycle(v, stack)
+        stack.pop()
+        color[u] = 2
+
+    for nid in sorted(graph.nodes):
+        if color.get(nid, 0) == 0:
+            dfs_cycle(nid, [])
+
+    # 3. Unbroken upward traceability to BEH (exempting LEV-00 / technical tasks linked to ARK)
+    def can_reach_beh(start: str) -> bool:
+        seen = {start}
+        q: deque[str] = deque([start])
+        while q:
+            cur = q.popleft()
+            if graph.nodes[cur].get("type") == "BEH":
+                return True
+            for e in graph.out_edges.get(cur, []):
+                if e.relation in {"derives", "satisfies", "implements"} and e.target in graph.nodes and e.target not in seen:
+                    seen.add(e.target)
+                    q.append(e.target)
+        return False
+
+    def is_exempt_tech_task(nid: str) -> bool:
+        node = graph.nodes[nid]
+        if node.get("type") != "T":
+            return False
+        if node.get("delivery") == "LEV-00":
+            return True
+        for e in graph.out_edges.get(nid, []):
+            if e.relation in {"implements", "depends_on"} and graph.nodes.get(e.target, {}).get("type") == "ARK":
+                return True
+        return False
+
+    for nid, node in sorted(graph.nodes.items()):
+        ntype = node.get("type")
+        if ntype in {"FK", "IFK", "US", "TK", "T"}:
+            if ntype == "T" and is_exempt_tech_task(nid):
+                continue
+            if not can_reach_beh(nid):
+                errors.append(f"{nid} ({ntype}): saknar obruten spårbarhet uppåt till BEH.")
+
+    # 4. Active delivery checks: OR branches must have deciding BES, UI US must have design BES
+    act_levs = active_deliveries(graph)
+    if act_levs:
+        # Collect targets of OR satisfies edges relevant to active deliveries
+        or_groups: dict[str, list[str]] = defaultdict(list)  # target_req -> [source TK/ARK]
+        active_us = {
+            nid for nid, n in graph.nodes.items()
+            if n.get("type") == "US" and n.get("delivery") in act_levs
+        }
+        active_reqs: set[str] = set(active_us)
+        for uid in active_us:
+            active_reqs.update(_collect_ancestors(graph, uid))
+
+        for nid, edges in graph.out_edges.items():
+            for e in edges:
+                if e.relation == "satisfies" and str(e.meta.get("mode", "AND")).upper() == "OR":
+                    if e.target in active_reqs or graph.nodes.get(nid, {}).get("delivery") in act_levs:
+                        or_groups[e.target].append(nid)
+
+        for target_req, sources in sorted(or_groups.items()):
+            # Check if any approved BES decides target_req or any of the OR branch sources
+            candidates = {target_req, *sources}
+            has_bes = any(
+                e.relation == "decides"
+                and graph.nodes.get(e.source, {}).get("type") == "BES"
+                and is_done(graph.nodes[e.source])
+                for c in candidates
+                for e in graph.in_edges.get(c, [])
+            )
+            if not has_bes:
+                errors.append(
+                    f"Oavgjord OR-gren i aktiv leverans för '{target_req}' ({', '.join(sorted(sources))}): saknar kopplat godkänt BES."
+                )
+
+        # UI-touching US in active deliveries must have a linked design-BES
+        for uid in sorted(active_us):
+            unode = graph.nodes[uid]
+            if unode.get("ui") is True:
+                has_design_bes = any(
+                    e.relation == "decides"
+                    and graph.nodes.get(e.source, {}).get("type") == "BES"
+                    and is_done(graph.nodes[e.source])
+                    and str(graph.nodes[e.source].get("category", "design")).lower() in {"design", "ui", ""}
+                    for e in graph.in_edges.get(uid, [])
+                )
+                if not has_design_bes:
+                    errors.append(
+                        f"{uid}: UI-berörd US i aktiv leverans ({unode.get('delivery')}) saknar kopplat godkänt design-BES."
+                    )
+
+    if warnings:
+        print("VARNINGAR:")
+        for w in warnings:
+            print(f"  - {w}")
+
+    if errors:
+        print(f"VALIDERING MISSLYCKADES ({len(errors)} fel):")
+        for err in errors:
+            print(f"  - {err}")
+        return 1
+
+    print(f"OK: Matrisen är giltig ({len(graph.nodes)} noder, 0 fel).")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# CLI entrypoint
+# ---------------------------------------------------------------------------
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="work.py",
+        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.1).",
+    )
+    parser.add_argument(
+        "--root",
+        type=Path,
+        default=None,
+        help="Sökväg till repo-roten (standard: föräldrakatalog till tools/).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("status", help="Kompakt Markdown-översikt (~300–500 tokens).")
+    sub.add_parser("contract", help="Extrahera agentkontraktet (§7) ur metodspecifikationen.")
+
+    p_ctx = sub.add_parser("context", help="Kompakt arkitektur- och driftunderlag.")
+    p_ctx.add_argument("--phase", required=True, choices=["arch"], help="Arbetsfas (arch).")
+    p_ctx.add_argument("--domain", default=None, help="Filtrera på domän.")
+
+    p_plan = sub.add_parser("plan", help="Topologisk byggordning, blockerade spår och kritisk linje.")
+    p_plan.add_argument("--delivery", default=None, help="Filtrera på leveransskiva (t.ex. LEV-01).")
+
+    sub.add_parser("next", help="Lista körbara Tasks med deterministiskt beräknad tier.")
+
+    p_slice = sub.add_parser("slice", help="Kirurgiskt tvåblocks-kontextutsnitt för en nod.")
+    p_slice.add_argument("id", help="Nod-ID (t.ex. T-014, US-010, FK-001).")
+    p_slice.add_argument("--profile", required=True, choices=["lean", "deep", "review"], help="Kontextprofil.")
+    p_slice.add_argument("--base", default="origin/main", help="Git-bas för diff i --profile review.")
+
+    p_imp = sub.add_parser("impact", help="Konsekvensanalys nedströms från angivet ID.")
+    p_imp.add_argument("id", help="Startnodens ID.")
+
+    p_scope = sub.add_parser("check-scope", help="Kontrollera git diff mot Taskens write_scope och spikes/-förbud.")
+    p_scope.add_argument("task_id", help="Task-ID (t.ex. T-014).")
+    p_scope.add_argument("--base", default="origin/main", help="Git-bas för diff (standard: origin/main).")
+
+    sub.add_parser("validate", help="Validera YAML-syntax, grafhygien, spårbarhet och budgetar.")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    root = args.root.resolve() if args.root else Path(__file__).resolve().parent.parent
+    graph = load_graph(root)
+
+    handlers = {
+        "status": cmd_status,
+        "contract": cmd_contract,
+        "context": cmd_context,
+        "plan": cmd_plan,
+        "next": cmd_next,
+        "slice": cmd_slice,
+        "impact": cmd_impact,
+        "check-scope": cmd_check_scope,
+        "validate": cmd_validate,
+    }
+    return handlers[args.command](graph, args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
