@@ -5,7 +5,7 @@ import shutil
 import sys
 import xml.etree.ElementTree as ET
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 HTML = Path(__file__).resolve().parents[1] / "dist/hyperactivitydisc.html"
 FILE = "--file" in sys.argv
@@ -165,7 +165,7 @@ def exercise(p):
         assert save()["activities"][0]["trackIds"] != first["trackIds"]
         load(data)
         p.locator('[data-number="1"]').wait_for()
-        p.wait_for_function("document.querySelector('.activity').textContent.includes('2028-01-01')")
+        expect(p.locator(".activity").first).to_contain_text("2028-01-01")
         print(mode, "drag, both handles, track change, Esc OK")
     # Same-track pause plus a cross-track handoff.
     pause = sample(5)
@@ -175,7 +175,7 @@ def exercise(p):
     pause["activities"][2]["trackIds"] = ["0"]
     pause["dependencies"].append(dict(id="pause", fromId="0", toId="2"))
     load(pause)
-    p.wait_for_function("document.querySelectorAll('.activity').length === 3")
+    expect(p.locator(".activity")).to_have_count(3)
     for mode in ["Årshjul", "Gantt"]:
         click(mode)
         assert p.locator("[marker-end]").count() == 2
