@@ -89,7 +89,7 @@
   title: Bryta ut arbetet under en huvudaktivitet
   summary: Planeraren visar och döljer delaktiviteter och öppnar samma struktur efter ett avbrott. Delar ska gå
     att skilja från förutsättningar.
-  status: ready
+  status: in_progress
   delivery: LEV-02
   ui: true
   belongs_to:
@@ -924,7 +924,7 @@
   type: T
   title: Redigera och fälla ihop delaktiviteter
   summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte.
-  status: ready
+  status: done
   delivery: LEV-02
   implements: [US-017, FK-005]
   test_refs: [TF-040, TF-053, TF-075, TF-078]
