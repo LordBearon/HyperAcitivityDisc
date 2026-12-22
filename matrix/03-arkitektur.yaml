@@ -272,16 +272,35 @@
     hardness: soft
 - id: TK-007
   type: TK
-  title: Exportera samma planurval
-  summary: Lås planrevision och period för varje uttag. Hjul och Gantt följer valt utsnitt. Tabellen använder hela
-    planen och räknar varje ID en gång. SVG ska kunna öppnas fristående. PowerPoint ska ge skalbara diagram och
-    redigerbara tabellceller. Avbrott får inte ändra planen.
+  title: Exportera samma planurval i SVG
+  summary: Lås planrevision och period för varje SVG-uttag. Hjul och Gantt följer valt utsnitt; tabellen använder
+    hela planen med varje aktivitets-ID exakt en gång. SVG öppnas fristående och avbrott påverkar inte planen.
   status: draft
   domain: export
   satisfies:
   - target: FK-010
     mode: AND
   - target: FK-011
+    mode: AND
+  - target: FK-020
+    mode: AND
+  mitigates:
+  - RISK-005
+  depends_on:
+  - target: ARK-005
+    hardness: hard
+  - target: DEP-001
+    hardness: hard
+- id: TK-009
+  type: TK
+  title: Exportera skalbar PowerPoint med redigerbar tabell
+  summary: Generera lokal OOXML/PowerPoint-fil offline med skalbara diagram (hjul och Gantt) och samtliga aktiviteter
+    i redigerbara tabellceller över flera bilder vid behov, med eget val för sambandslinjer och aktörsvarningar.
+  status: draft
+  domain: export
+  legacy_ref: TK-007 (PowerPoint-del)
+  satisfies:
+  - target: FK-010
     mode: AND
   - target: FK-012
     mode: AND
@@ -291,6 +310,8 @@
   - RISK-005
   depends_on:
   - target: ARK-005
+    hardness: hard
+  - target: DEP-001
     hardness: hard
   - target: DEP-005
     hardness: hard
@@ -583,7 +604,7 @@
   title: Planens gemensamma fält
   summary: Fastställ ID:n, kalenderdatum, aktörskopplingar och hur senare fält kan tillkomma utan dataförlust. Jämför
     samma exempel i hjul, Gantt, JSON och tabell innan berörda uppgifter startar.
-  status: draft
+  status: open
   boundary: internal
   hardness: hard
 - id: DEP-002
@@ -599,7 +620,7 @@
   title: Exempel på tät plan
   summary: Ett avidentifierat exempel på faktisk täthet och tänkt visningsstorlek förbättrar läsprovet. Utgå annars
     från den beslutade syntetiska profilen och redovisa återstående validering.
-  status: draft
+  status: open
   boundary: external
   hardness: soft
 - id: DEP-004
@@ -607,7 +628,7 @@
   title: Lagringsmiljö
   summary: Identifiera avsedd webbläsare, profil och start från lokal fil samt möjlighet att prova nekad lagring.
     Avgränsa garantin till stödda förhållanden. Kravet gäller den frivilliga lokala kopian, inte JSON-flödet.
-  status: draft
+  status: open
   boundary: external
   hardness: hard
 - id: DEP-005
@@ -615,7 +636,7 @@
   title: Mottagare för PowerPoint
   summary: Ange målversion eller mottagarmiljö och tillgång till program för kontroll av vektorgrafik, redigerbara
     celler och flera bilder. SVG får planeras separat.
-  status: draft
+  status: open
   boundary: external
   hardness: hard
 - id: DEP-006
@@ -623,7 +644,7 @@
   title: Aktörsinställning
   summary: Bestäm vad det gemensamma menyvalet ändrar och hur återställning fungerar. En aktivitet ska kunna ha
     flera aktörer utan rolltvång även om inställningen ännu inte är klar.
-  status: draft
+  status: open
   boundary: internal
   hardness: hard
 - id: DEP-007
@@ -631,7 +652,7 @@
   title: Sessionsval
   summary: Sessionsgränsen är beslutad i BES-022. Precisera hur användaren varnas innan en redan sparad annan plan
     ersätts vid aktivt återval. Återstart och planbyte ingår i AC-043.
-  status: draft
+  status: open
   boundary: internal
   hardness: hard
 - id: RISK-001
@@ -639,43 +660,73 @@
   title: Förlorat arbete
   summary: Trasig, nyare eller ofullständig plan ersätter arbetskopian. Validera separat och prova avbrott med osparad
     ändring. Återläsning får inte utlovas för en okänd formatversion.
-  status: draft
+  status: open
   severity: critical
+  affects:
+  - FK-008
+  - IFK-002
+  - TK-004
 - id: RISK-002
   type: RISK
   title: Oavsiktlig lokal exponering
   summary: En tidigare kopia kan bli synlig på delad dator. Visa neutral fråga, håll sparande avstängt vid ny session
     och erbjud radering. En neutral fråga är inget åtkomstskydd. Även sparade JSON-filer måste hanteras av användaren.
-  status: draft
+  status: open
   severity: critical
+  affects:
+  - FK-009
+  - FK-021
+  - TK-005
 - id: RISK-003
   type: RISK
   title: Falskt sparbesked
   summary: Lagring kan nekas, bli full eller vara otillgänglig efter flytt av HTML. Märk planen osparad vid fel
     och behåll filvägen. Skilj initierad hämtning från verifierad fil på disk.
-  status: draft
+  status: open
   severity: critical
+  affects:
+  - FK-009
+  - IFK-001
+  - TK-005
 - id: RISK-004
   type: RISK
   title: Fel prioriteringsunderlag
   summary: Sammanblandning av parallella aktiviteter eller omvänd beroenderiktning kan ge fel beslut. Kontrollera
     aktörspar och byt riktning i ett motfall. Varningar får aldrig styra datumen.
-  status: draft
+  status: open
   severity: high
+  affects:
+  - FK-006
+  - FK-007
+  - FK-015
+  - TK-002
+  - TK-003
 - id: RISK-005
   type: RISK
   title: Feltolkad presentation
   summary: Export kan dölja bågar, dubblera aktiviteter eller omvandla tabellen till bild. Kontrollera både identitet
     och läsbarhet i fristående mottagare. Upprepa tidigare SVG-prov när gemensamma aktiviteter tillkommer.
-  status: draft
+  status: open
   severity: high
+  affects:
+  - FK-011
+  - FK-012
+  - FK-016
+  - TK-006
+  - TK-007
+  - TK-009
 - id: RISK-006
   type: RISK
   title: Aktivt innehåll i planfält
   summary: Import eller export kan tolka text som instruktioner. Validera strukturen, använd formatets textrepresentation
     och kontrollera lokalt att inga externa resurser hämtas.
-  status: draft
+  status: open
   severity: critical
+  affects:
+  - FK-008
+  - FK-011
+  - FK-012
+  - TK-008
 - id: BES-023
   type: BES
   title: V22 A · Validera import i sin helhet och bekräfta ersättning
@@ -696,6 +747,7 @@
   - ARK-005
   - TK-001
   - TK-007
+  - TK-009
 - id: BES-025
   type: BES
   title: V24 A · Klippt periodutsnitt med bevarat original

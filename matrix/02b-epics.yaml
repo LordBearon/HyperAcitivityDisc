@@ -1,0 +1,29 @@
+# Steg 5: Skivövergripande Epics (EP)
+
+- id: EP-004
+  type: EP
+  title: Förvalta en egen plan
+  summary: Planeraren kan skapa, strukturera och återuppta samma plan.
+  status: draft
+  domain: plan
+  depends_on:
+  - target: DEP-001
+    hardness: hard
+- id: EP-005
+  type: EP
+  title: Förstå och prioritera
+  summary: Gruppen kan jämföra tid, aktörer och samband och registrera sitt val.
+  status: draft
+  domain: vyer
+  depends_on:
+  - target: DEP-001
+    hardness: hard
+- id: EP-006
+  type: EP
+  title: Kommunicera utanför verktyget
+  summary: Mottagaren kan läsa underlaget och redigera PowerPoint-tabellen.
+  status: draft
+  domain: export
+  depends_on:
+  - target: DEP-001
+    hardness: hard

@@ -472,7 +472,7 @@
   - FK-016
   - IFK-005
   - TK-006
-  - TK-007
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-047
@@ -489,7 +489,7 @@
   verifies:
   - FK-012
   - IFK-004
-  - TK-007
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-048
@@ -506,7 +506,7 @@
   - FK-012
   - FK-022
   - TK-002
-  - TK-007
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-049
@@ -543,7 +543,7 @@
   - FK-012
   - FK-018
   - TK-006
-  - TK-007
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-052
@@ -632,6 +632,7 @@
   level: integration
   verifies:
   - TK-008
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-060
@@ -698,7 +699,7 @@
   verifies:
   - FK-012
   - FK-020
-  - TK-007
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-067
@@ -715,7 +716,7 @@
   verifies:
   - FK-012
   - FK-020
-  - TK-007
+  - TK-009
   validates:
   - US-021
   legacy_ref: AC-068
@@ -763,6 +764,7 @@
   - FK-011
   - FK-012
   - IFK-005
+  - TK-009
   validates:
   - US-020
   - US-021
