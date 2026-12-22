@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "id": "b066a4e4-5516-4bee-849a-64403322f4de",
+  "name": "HyperActivityDisc",
+  "version": 1,
+  "updatedAt": "2026-12-22T15:57:50.763Z",
+  "stages": [
+    {
+      "id": "source",
+      "label": "Källor",
+      "prefix": "SRC"
+    },
+    {
+      "id": "needs",
+      "label": "Behov",
+      "prefix": "BEH"
+    },
+    {
+      "id": "goals",
+      "label": "Mål",
+      "prefix": "MAL"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+      "kind": "SRC",
+      "stageId": "source",
+      "code": "SRC-001",
+      "title": "Produktidé 22 december 2026",
+      "description": "HyperActivityDisc ska presentera aktiviteter i årshjul för helår, enskilda Q1–Q4 och upp till två år samtidigt. Visa aktuellt datum, parallella spår och aktörer. Bryt ut beroenden och delaktiviteter. Gantt för år, kvartal och månader.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Källreferat · 2026-12-22",
+      "rev": 1
+    },
+    {
+      "id": "20677ee5-283b-40f1-9dcb-50e4c4f1d20e",
+      "kind": "SRC",
+      "stageId": "source",
+      "code": "SRC-002",
+      "title": "Användning och sparande",
+      "description": "En enda fil öppnas i webbläsare utan installation. Återställ tidigare arbete från nedladdad fil, exempelvis JSON. Lagring i localStorage endast efter eget val.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Källreferat · 2026-12-22",
+      "rev": 1
+    },
+    {
+      "id": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+      "kind": "SRC",
+      "stageId": "source",
+      "code": "SRC-003",
+      "title": "Projektets startpunkt",
+      "description": "README.md på fbcc8269c61fe65ce8e994753294206b73d27069 bekräftar årshjulsplanering med flera spår i installationsfri enfilsapp.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Källreferat · 2026-12-22",
+      "rev": 1
+    },
+    {
+      "id": "b1985432-29cd-4f01-a7ae-bc2c58b51c64",
+      "kind": "SRC",
+      "stageId": "source",
+      "code": "SRC-004",
+      "title": "Arbetsgruppens prioritering och export",
+      "description": "Arbetsgruppen behöver visualisera planen som stöd för prioritering. Årshjul, tabell med samtliga aktiviteter och Gantt ska alla kunna exporteras som SVG och PowerPoint.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Källreferat · 2026-12-22",
+      "rev": 1
+    },
+    {
+      "id": "827d561f-4e5c-4bf3-8ee4-f865ffb9d727",
+      "kind": "SRC",
+      "stageId": "source",
+      "code": "SRC-005",
+      "title": "Redigering och spår",
+      "description": "Skapa och redigera i appen samt läsa in sparad plan. Spår namnges fritt. Aktörer knyts till aktiviteterna.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Källreferat · 2026-12-22",
+      "rev": 1
+    },
+    {
+      "id": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-001",
+      "title": "Orientera sig i tid",
+      "description": "Se vad som händer under en vald period och var dagens datum ligger i förhållande till den. Perspektiven omfattar både årshjul och Gantt.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-002",
+      "title": "Förstå samtidighet och ansvar",
+      "description": "Skilja samtidiga aktiviteter i fritt namngivna spår och se aktörerna på respektive aktivitet. Ett spår är inte liktydigt med en aktör.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "10515aef-4a46-41bc-95f6-699ce4f1e50f",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-003",
+      "title": "Förklara en aktivitets sammanhang",
+      "description": "Ur översikten kunna urskilja vad som ingår i en aktivitet och vad den är beroende av. Del av och beroende av är olika frågor.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "90855122-7587-4805-bd5c-c7dcae181556",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-004",
+      "title": "Behålla kontroll över planen",
+      "description": "Öppna verktyget utan installation, återuppta arbete från en egen fil och själv avgöra om webbläsaren får lagra planen beständigt.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-005",
+      "title": "Prioritera tillsammans",
+      "description": "Arbetsgruppen behöver kunna motivera vad som bör ske först utifrån en gemensam bild av tid, samtidighet och samband. Själva beslutet ligger hos gruppen.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "248770d9-111f-42da-a53e-9fd158dbeaf4",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-006",
+      "title": "Ta med planen till mötet",
+      "description": "Ta ut årshjul, en tabell över samtliga aktiviteter och Gantt i såväl SVG som PowerPoint för användning utanför appen.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "603ceb3f-6cf5-46dc-a583-a9e181c41209",
+      "kind": "BEH",
+      "stageId": "needs",
+      "code": "BEH-007",
+      "title": "Underhålla arbetsgruppens plan",
+      "description": "Skapa en plan från tomt läge, ändra aktiviteter och fortsätta i en återläst plan utan extern redigering.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Behovstolkning · P1",
+      "rev": 1
+    },
+    {
+      "id": "77ab50b4-53ee-490a-a8c8-756fe68b0385",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-001",
+      "title": "Rätt period och datum",
+      "description": "Jämför deltagarens svar med facit för helår, varje kvartal, två år i hjulet och år, kvartal, månad i Gantt. Föreslagen nivå är rätt period och korrekt placering av idag i samtliga fall, även när idag ligger utanför perioden.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    },
+    {
+      "id": "83845dd1-cf59-498c-9307-b7f84821d756",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-002",
+      "title": "Inga missade parallella aktiviteter",
+      "description": "Jämför varje pågående aktivitets kombination av aktivitets-ID, spår och aktör med facit för vald dag. Räkna saknade, extra och felkopplade relationer. Förslag är noll fel. Två aktiviteter vars aktörer bytt plats ska ge två felkopplade aktiviteter.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    },
+    {
+      "id": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-003",
+      "title": "Rätt tolkning av samband",
+      "description": "Visa en aktivitet som har både en delaktivitet och ett externt förvillkor i planen. Låt deltagaren identifiera båda och ange riktningen. Förslag är två korrekta svar utan sammanblandning.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    },
+    {
+      "id": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-004",
+      "title": "Återuppta utan ofrivillig lagring",
+      "description": "Öppna filen utan installation, spara en plan, stäng och återläs i ny session. Jämför innehåll och kontrollera appens beständiga lagring före och efter aktivt val. Förslag är noll förlorade uppgifter och noll beständiga planposter utan medgivande.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    },
+    {
+      "id": "5720c045-7070-40e2-99de-c25593b17c0c",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-005",
+      "title": "Motiverad prioritering",
+      "description": "Ge gruppen två konkurrerande aktiviteter, en delad aktör och ett känt beroende. Be den välja vad som ska ske först och förklara följderna. Föreslagen nivå är ett motiverat beslut som tar hänsyn till båda begränsningarna. Registrera tid och eventuella kompletterande underlag.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    },
+    {
+      "id": "66cd4248-1b1c-45a9-bc6f-72afbef12985",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-006",
+      "title": "Användbara mötesunderlag",
+      "description": "Öppna alla sex kombinationer av vy och format utanför appen. Jämför datum, etiketter och aktiviteter med källplanen vid avsedd visningsstorlek. Föreslagen nivå är sex läsbara utfall utan bortfall. Tabellen ska omfatta hela planen även om hjulet visar ett kvartal.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    },
+    {
+      "id": "67204148-58e5-42ac-a49b-8dc6aacf6a1e",
+      "kind": "MAL",
+      "stageId": "goals",
+      "code": "MAL-007",
+      "title": "Redigera från två startlägen",
+      "description": "Låt en deltagare skapa och ändra en aktivitet från tom plan och sedan ändra den efter återläsning. Kontrollera namn, datum, spår och aktörer mot avsett resultat i båda fallen. Förslag är två korrekta utfall utan externt verktyg.",
+      "status": "Draft",
+      "priority": "High",
+      "owner": "Produktägare",
+      "reference": "Mätförslag · P1",
+      "rev": 1,
+      "method": "Basvärde okänt. Mät enligt beskrivningen vid första användarprov och upprepa efter första verkliga planeringstillfället."
+    }
+  ],
+  "edges": [
+    {
+      "id": "f49975e2-b1bf-4bd9-a8b2-af9c3a35e4b5",
+      "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+      "targetId": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "163739ef-ee48-48fa-9f34-60df518d0185",
+      "sourceId": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+      "targetId": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "039d3c02-2d75-4756-a78b-14c047de5dff",
+      "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+      "targetId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "3db0dcce-670d-41db-a70c-95b454d49314",
+      "sourceId": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+      "targetId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "4edfb775-0d4f-4760-9ff7-b955a2756aea",
+      "sourceId": "827d561f-4e5c-4bf3-8ee4-f865ffb9d727",
+      "targetId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "35eaa521-5751-4d84-979e-b4a7b9803f9c",
+      "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+      "targetId": "10515aef-4a46-41bc-95f6-699ce4f1e50f",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "b08845ae-ae70-489c-ba14-c418d56b976c",
+      "sourceId": "20677ee5-283b-40f1-9dcb-50e4c4f1d20e",
+      "targetId": "90855122-7587-4805-bd5c-c7dcae181556",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "8aedeab2-c49d-46b1-a9d6-8d183de1348f",
+      "sourceId": "95f3690f-5c03-4dd6-a447-cccf99c2b94b",
+      "targetId": "90855122-7587-4805-bd5c-c7dcae181556",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "3a60458c-46bd-43f0-88bb-8406c6a7c813",
+      "sourceId": "b1985432-29cd-4f01-a7ae-bc2c58b51c64",
+      "targetId": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "ff53e01b-c12f-43c2-8c07-ced5103c3ba3",
+      "sourceId": "ffea774a-60b3-4e55-9765-5e7f30f483ad",
+      "targetId": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "efdf8436-d29f-49e0-93d9-16ef17b6c774",
+      "sourceId": "b1985432-29cd-4f01-a7ae-bc2c58b51c64",
+      "targetId": "248770d9-111f-42da-a53e-9fd158dbeaf4",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "8f7a7d0f-52e5-42fd-bf1f-2ab9afb6863b",
+      "sourceId": "827d561f-4e5c-4bf3-8ee4-f865ffb9d727",
+      "targetId": "603ceb3f-6cf5-46dc-a583-a9e181c41209",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "78f135c0-cb3a-4508-bdda-08c812f46f1a",
+      "sourceId": "ee98c058-bf94-42b8-9e1b-cfadb7d3501e",
+      "targetId": "77ab50b4-53ee-490a-a8c8-756fe68b0385",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "696616b7-d60f-4925-ba5c-d98431338ce1",
+      "sourceId": "a9509592-b0f5-4c7e-b13b-be20144be0e8",
+      "targetId": "83845dd1-cf59-498c-9307-b7f84821d756",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "8532128f-9e84-4e0d-a942-9ac8e6a5cc24",
+      "sourceId": "10515aef-4a46-41bc-95f6-699ce4f1e50f",
+      "targetId": "d2846b6d-6af4-463a-a3d4-68350aeeb83b",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "60275e3d-e59d-4dfd-bb7f-102461f8b9f4",
+      "sourceId": "90855122-7587-4805-bd5c-c7dcae181556",
+      "targetId": "9ccc45f8-82a9-45f4-9712-01e0c58d9330",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "32648f2c-7e76-4561-b8f8-147f7ebd7f76",
+      "sourceId": "ab732fb9-597b-4abc-8205-7c3f1a4a7c52",
+      "targetId": "5720c045-7070-40e2-99de-c25593b17c0c",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "d01656ae-639d-41c0-9e2b-64c9b3ce9048",
+      "sourceId": "248770d9-111f-42da-a53e-9fd158dbeaf4",
+      "targetId": "66cd4248-1b1c-45a9-bc6f-72afbef12985",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    },
+    {
+      "id": "425b8c22-bbc6-4c26-a8e5-ce58560f7bb8",
+      "sourceId": "603ceb3f-6cf5-46dc-a583-a9e181c41209",
+      "targetId": "67204148-58e5-42ac-a49b-8dc6aacf6a1e",
+      "type": "Derives",
+      "note": "",
+      "rev": 1
+    }
+  ],
+  "layout": {
+    "nodePositions": {
+      "ffea774a-60b3-4e55-9765-5e7f30f483ad": {
+        "x": 26,
+        "y": 104
+      },
+      "20677ee5-283b-40f1-9dcb-50e4c4f1d20e": {
+        "x": 26,
+        "y": 324
+      },
+      "95f3690f-5c03-4dd6-a447-cccf99c2b94b": {
+        "x": 26,
+        "y": 544
+      },
+      "b1985432-29cd-4f01-a7ae-bc2c58b51c64": {
+        "x": 26,
+        "y": 764
+      },
+      "827d561f-4e5c-4bf3-8ee4-f865ffb9d727": {
+        "x": 26,
+        "y": 984
+      },
+      "ee98c058-bf94-42b8-9e1b-cfadb7d3501e": {
+        "x": 386,
+        "y": 104
+      },
+      "a9509592-b0f5-4c7e-b13b-be20144be0e8": {
+        "x": 386,
+        "y": 324
+      },
+      "10515aef-4a46-41bc-95f6-699ce4f1e50f": {
+        "x": 386,
+        "y": 544
+      },
+      "90855122-7587-4805-bd5c-c7dcae181556": {
+        "x": 386,
+        "y": 764
+      },
+      "ab732fb9-597b-4abc-8205-7c3f1a4a7c52": {
+        "x": 386,
+        "y": 984
+      },
+      "248770d9-111f-42da-a53e-9fd158dbeaf4": {
+        "x": 386,
+        "y": 1204
+      },
+      "603ceb3f-6cf5-46dc-a583-a9e181c41209": {
+        "x": 386,
+        "y": 1424
+      },
+      "77ab50b4-53ee-490a-a8c8-756fe68b0385": {
+        "x": 746,
+        "y": 104
+      },
+      "83845dd1-cf59-498c-9307-b7f84821d756": {
+        "x": 746,
+        "y": 324
+      },
+      "d2846b6d-6af4-463a-a3d4-68350aeeb83b": {
+        "x": 746,
+        "y": 544
+      },
+      "9ccc45f8-82a9-45f4-9712-01e0c58d9330": {
+        "x": 746,
+        "y": 764
+      },
+      "5720c045-7070-40e2-99de-c25593b17c0c": {
+        "x": 746,
+        "y": 984
+      },
+      "66cd4248-1b1c-45a9-bc6f-72afbef12985": {
+        "x": 746,
+        "y": 1204
+      },
+      "67204148-58e5-42ac-a49b-8dc6aacf6a1e": {
+        "x": 746,
+        "y": 1424
+      }
+    }
+  },
+  "profile": "requirements",
+  "revision": 1,
+  "usedCodes": [
+    "SRC-001",
+    "SRC-002",
+    "SRC-003",
+    "SRC-004",
+    "SRC-005",
+    "BEH-001",
+    "BEH-002",
+    "BEH-003",
+    "BEH-004",
+    "BEH-005",
+    "BEH-006",
+    "BEH-007",
+    "MAL-001",
+    "MAL-002",
+    "MAL-003",
+    "MAL-004",
+    "MAL-005",
+    "MAL-006",
+    "MAL-007"
+  ],
+  "groups": [],
+  "baselines": [],
+  "applied": []
+}
