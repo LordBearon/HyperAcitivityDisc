@@ -848,7 +848,11 @@ class TestWorkCLI(unittest.TestCase):
 
         code_i, out_i, _ = run_cli("impact", "TK-008", root=REPO_ROOT)
         self.assertEqual(code_i, 0)
-        self.assertIn("**Direkt påverkade noder:** 17", out_i)
+        tasks = [f"T-{n:03}" for n in range(4, 15) if n != 8]
+        self.assertIn(f"**Direkt påverkade noder:** {17 + len(tasks)}", out_i)
+        for node in tasks + [f"TF-{n:03}" for n in range(54, 62)]:
+            self.assertIn(f"`{node}` (avstånd", out_i)
+        self.assertNotIn("`T-008`", out_i)
         self.assertIn("**Potentiellt påverkade US:** 2", out_i)
         self.assertIn("`RISK-006`", out_i)
         for uid in ("US-010", "US-014", "US-015", "US-019", "US-020", "US-021", "US-024", "US-025"):
