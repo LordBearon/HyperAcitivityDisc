@@ -1,13 +1,19 @@
-# HyperActivityDisc · P2 · revision 7 · 22 december 2026
+# HyperActivityDisc · P3 · revision 8 · 22 december 2026
 
-[Projektkälla](project.json) · [Krav och målvägar](README.md) · [Omprov och metodfynd](PILOT.md#p2-revision-7)
+[Leveransvy](README.md#plan) · [Delade krav](README.md#delar) · [Källa](project.json) · [Kontroll](PILOT.md#p3)
 
-Den kompletterande P2-granskningen är genomförd. Oberoende omprov av rättningarna godkänt. P3 är pausad. G1 är inte bedömd. Inga aktiva leveransobjekt, arbetsuppgifter eller produktbevis.
+P2 godkänd för fortsatt pilot. P3 är ett granskat förslag. LEV-004 omfattar US-010–015 och LEV-005 omfattar US-016–025. Ordning framgår av leveransvyn. Ingen Task är tilldelad. G1 är inte bedömd. Inga produktbevis.
 
-## Vid återstart
+## Nästa beslut för produktägaren
 
-1. Kontrollera revision 7 eller senare. Följ de sex exakta vägarna i MAL-005.hadGoalLogic och kontrollera de sex urvalen i BES-016.hadScope. HTM gör inte dessa båda kontroller åt användaren.
-2. Förankra återstående produktval. Sessionsgräns och fel vid lokal lagring påverkar FK-009. Växling mellan åtskilda aktörsspår påverkar FK-018. Ganttperioder för första delen hör till BES-016. Samma dags byte vid beroende, rollinställning, skärmstorlek och täthet behöver preciseras före respektive prov.
-3. När P3 återupptas ska V15 styra första delen. Den omfattar grundflödet, SVG av årshjulet och Gantt. Utkastet i revision 6 har en föråldrad indelning. Bevara reserverade ID:n. En utgången kod får aldrig tilldelas ett nytt objekt.
+- V16 · Vilka Ganttperioder ska finnas i LEV-004? Förslag år, kvartal och månad. Berör US-012 och US-018.
+- V17 · Förslag att lägga beroenden och datumvarningar i första delen så att hela MAL-005 kan prövas. Delaktiviteter följer senare. Berör US-013, US-014 och US-017.
+- V18 · Vid åtskilda aktörsspår föreslås växling av fokus med oförändrad spårordning. Berör US-016, US-025 och US-021.
 
-Behåll manuell tilldelning. Ingen utveckling utan separat uttrycklig order.
+V15 är bindande. De tre förslagen ovan är öppna. Återför svaren till källan innan berörda delar fastställs.
+
+## Fortsättning
+
+Kontrollera revision 8 och uppdatera enbart berörda relationer och vyer. Kontrollera särskilt sex exakta målvägar för MAL-005, BES-016 och direkt kravkoppling per AC. Fullständig TF-design hör till P5 före Task-planeringen.
+
+P4 behöver hantera sessionsgräns, lagringsfel, exportkvalitet, skärmstorlek, datumgränser och global aktörsinställning. IFK-002, IFK-003 och BR-002 är förslag. Inget genomförandemandat. Manuell tilldelning och separat utvecklingsorder gäller.
