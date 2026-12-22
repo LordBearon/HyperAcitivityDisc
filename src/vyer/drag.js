@@ -25,7 +25,8 @@ export function draggable(g,item,t,data,point,project,commit,circular) {
     const part = event.target.dataset.handle || "move";
     const inverse = g.ownerSVGElement.getScreenCTM().inverse();
     const read = e=>project(new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse));
-    const origin = read(event);
+    let previous = read(event).time;
+    let delta = 0;
     const tip = document.createElement("div");
     tip.className = "tooltip";
     let preview, dragging = false;
@@ -34,8 +35,10 @@ export function draggable(g,item,t,data,point,project,commit,circular) {
       if (!dragging && Math.hypot(e.clientX-clientX,e.clientY-clientY)<4) return;
       dragging = true;
       const pos = read(e);
-      let delta = pos.time-origin.time;
-      if (circular) delta -= Math.round(delta);
+      // Unwrap each pointer step at the seam, preserving complete turns.
+      const step = pos.time-previous;
+      delta += circular ? step-Math.round(step) : step;
+      previous = pos.time;
       const target = data.tracks.find(x=>pos.row>=x.first && pos.row<x.first+x.size) || t;
       try {
         preview = moved(item.a,part,Math.round(delta*data.count),t.track.id,target.track.id);

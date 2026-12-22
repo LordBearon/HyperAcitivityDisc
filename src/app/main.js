@@ -13,6 +13,7 @@ import { createSessionStorageState, replacement, download } from "../lagring/ind
 export function mountApp(root) {
   const today = getLocalTodayIso();
   let plan = createEmptyPlan();
+  let downloadPending = false;
   const storage = createSessionStorageState();
   const view = {year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
   root.setAttribute("data-app","hyperactivitydisc");
@@ -45,6 +46,7 @@ export function mountApp(root) {
         const next = replacement(text,storage.hasUnsavedChanges,()=>confirm("Ersätt planen och förlora osparade ändringar?"));
         if (!next) return;
         plan = next;
+        downloadPending = false;
         storage.hasUnsavedChanges = false;
         show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
       } catch (e) { alert(e.message); }
@@ -54,6 +56,7 @@ export function mountApp(root) {
 
   function commit(change) {
     plan = editPlan(plan, change);
+    downloadPending = false;
     storage.hasUnsavedChanges = true;
     render();
   }
@@ -75,7 +78,8 @@ export function mountApp(root) {
     const actions = el("div",{className:"row actions"});
     actions.append(button("Öppna JSON",openFile),button("Spara JSON",()=>{
       download(serializePlan(plan),"application/json","plan.json");
-      storage.hasUnsavedChanges = false;
+      // Browser downloads have no reliable completion event.
+      downloadPending = storage.hasUnsavedChanges;
       render();
     }));
     if (view.mode==="Årshjul") actions.append(button("Exportera SVG",()=>{
@@ -91,6 +95,11 @@ export function mountApp(root) {
       root.append(dialog);
       dialog.showModal();
     }));
+    if (downloadPending) actions.append(button("Bekräfta sparad fil",()=>{
+      storage.hasUnsavedChanges = false;
+      downloadPending = false;
+      render();
+    },"primary","Bekräfta först när du har kontrollerat att JSON-filen sparades"));
     const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
       actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));
     const side = el("aside",{});
@@ -135,7 +144,18 @@ export function mountApp(root) {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
-      canvas.append(wheel(plan,view,style,edit,show,commit));
+      const chart = wheel(plan,view,style,edit,show,commit);
+      canvas.append(chart);
+      if (chart.dataset.dense) {
+        toolbar.append(button(view.overview?"Lässtorlek":"Överblick",()=>show({overview:!view.overview})));
+        if (!view.overview) requestAnimationFrame(()=>{
+          const label = chart.querySelector("[data-number] text");
+          if (!label || !canvas.isConnected) return;
+          const box = label.getBoundingClientRect();
+          const area = canvas.getBoundingClientRect();
+          canvas.scrollTo(box.x-area.x-area.width/2,box.y-area.y-area.height/2);
+        });
+      }
     } else canvas.append(gantt(plan,view,style,edit,commit));
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),

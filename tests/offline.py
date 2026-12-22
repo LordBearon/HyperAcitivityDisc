@@ -39,7 +39,10 @@ def exercise(p):
     def save():
         with p.expect_download() as download:
             click("Spara JSON")
-        return json.loads(download.value.path().read_text())
+        saved = json.loads(download.value.path().read_text())
+        if p.get_by_text("Bekräfta sparad fil", exact=True).count():
+            click("Bekräfta sparad fil")
+        return saved
 
     def drag(selector, dx, dy, cancel=False):
         box = p.locator(selector).first.bounding_box()

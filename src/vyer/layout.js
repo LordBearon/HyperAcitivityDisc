@@ -23,11 +23,16 @@ export function layout(plan,view) {
   for (const t of tracks) {
     t.first = rows;
     const ends = [];
+    const firstCenters = [];
     t.items = visible.filter(x=>x.a.trackIds.includes(t.track.id)).sort((a,b)=>a.start-b.start)
       .map(x=>{
         // Reserve room for numeric references even for single-day arcs.
-        let lane = ends.findIndex(end=>end<=x.start+1e-10);
+        const center = (x.start+x.end)/2;
+        const circular = mode!=="Gantt";
+        let lane = ends.findIndex((end,i)=>end<=x.start+1e-10 &&
+          (!circular || center-firstCenters[i]<=.96));
         if (lane<0) lane = ends.length;
+        firstCenters[lane] ??= center;
         ends[lane] = Math.max(x.end,x.start+0.035);
         return {...x,row:rows+lane};
       });

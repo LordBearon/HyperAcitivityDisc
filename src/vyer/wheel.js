@@ -12,7 +12,10 @@ export function wheel(plan,view,style,edit,show,commit) {
   const c = outer+72;
   const chart = plot(c*2,c*2,style);
   chart.classList.add("wheel");
-  chart.style.minWidth = Math.max(380,c*1.48)+"px";
+  if (rows>10 && show) {
+    chart.dataset.dense = "true";
+    if (!view.overview) chart.style.width = chart.style.height = c*2+"px";
+  }
   const point = (r,t)=>[c+r*Math.sin(2*Math.PI*t),c-r*Math.cos(2*Math.PI*t)];
   function arc(r,start,end,color,width) {
     const mid = (start+end)/2;

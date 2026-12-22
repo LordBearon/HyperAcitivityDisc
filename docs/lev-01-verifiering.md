@@ -26,3 +26,14 @@ Matrisen har 204 noder. Alla 17 Python-tester och 29 JavaScript-tester i 8 filer
 | 073, 074, 076 | Delflöden ovan | Genomför användar- och mottagarprov enligt pilotunderlaget |
 
 Vid granskning används respektive uppgifts föräldrarevision som bas för `work.py slice T-xxx --profile review --base <bas>`. Registrera evidens och eventuella avvikelser i matrisen efter oberoende granskning. Behåll LEV-01 aktiv tills öppna prov och produktägarens acceptans har hanterats.
+
+## T-015 · Omprov efter granskning av 016c3e4
+
+Produktägaren meddelade att de egna kontrollerna var godkända. Exakt provomfattning angavs inte. Följande omprov kördes i Chromium över lokal HTTP vid 1440 × 960.
+
+- AVV-001. Nekad nedladdning behöll osparat läge. Nästa import krävde bekräftelse och avböjt byte behöll spåret. Efter lyckad hämtning kan användaren själv bekräfta sparad fil.
+- AVV-002. Medurs drag från 10 januari 2028 genom 179°, 181° och 240° stannade i 2028. Återläst startdag var 10 september.
+- AVV-003. Referenser för 1 januari och 31 december i samma spår separerades med 102 px i höjdled.
+- AVV-004. Med 50 samtidiga aktiviteter på 5 spår låg första referensen inom arbetsytan med 16 px hög textruta mot tidigare 5 px. Överblick och lässtorlek kan växlas.
+
+Ordinarie webbläsarprov passerade. T-014 kvarstår för separat granskning och återstående validering. Direkt file://-öppning var fortsatt blockerad i denna miljö.
