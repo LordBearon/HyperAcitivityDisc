@@ -2,6 +2,7 @@ import { relationships } from "../vyer/links.js";
 import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { gantt } from "../vyer/gantt.js";
+import { exportWheel } from "../export/index.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -18,9 +19,16 @@ export function mountApp(root) {
   root.setAttribute("data-theme",plan.presentation.themeMode);
   root.textContent = "HyperActivityDisc · lokal lagring: av";
 
+  function refreshDay() {
+    const current = getLocalTodayIso();
+    if (current!==view.today && !root.querySelector("dialog, :active")) show({today:current});
+  }
   windowGuard();
   function windowGuard() {
     if (typeof window === "undefined") return;
+    window.addEventListener("focus",refreshDay);
+    document.addEventListener("visibilitychange",refreshDay);
+    setInterval(refreshDay,10000);
     window.addEventListener("beforeunload",event=>{
       if (storage.hasUnsavedChanges) { event.preventDefault(); event.returnValue = true; }
     });
@@ -56,6 +64,7 @@ export function mountApp(root) {
   }
 
   function render() {
+    view.today = getLocalTodayIso();
     const p = plan.presentation;
     const style = appearance(p);
     document.documentElement.dataset.theme = p.themeMode;
@@ -68,6 +77,19 @@ export function mountApp(root) {
       download(serializePlan(plan),"application/json","plan.json");
       storage.hasUnsavedChanges = false;
       render();
+    }));
+    if (view.mode==="Årshjul") actions.append(button("Exportera SVG",()=>{
+      const dialog = el("dialog",{});
+      const lines = el("input",{type:"checkbox",checked:view.lines});
+      dialog.append(el("h2",{},"Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year),
+        el("label",{className:"row"} ,lines,"Visa samband i bilden"),
+        el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
+          download(exportWheel(plan,view,style,lines.checked),"image/svg+xml","årshjul.svg");
+          dialog.close();
+        },"primary")));
+      dialog.onclose = ()=>dialog.remove();
+      root.append(dialog);
+      dialog.showModal();
     }));
     const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
       actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));

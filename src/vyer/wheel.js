@@ -43,10 +43,13 @@ export function wheel(plan,view,style,edit,show,commit) {
       spoke(start+n/data.count,outer-6,outer,style.muted);
     }
     const [x,y] = point(outer+38,(start+end)/2);
-    const label = svg("text",{x,y:y+6,"font-weight":600,"font-size":19},name);
+    const label = svg("text",{x,y:y+6,"font-weight":600,"font-size":22},name);
     if (show && ticks.length>1) {
       label.setAttribute("class","month");
+      label.setAttribute("tabindex","0");
+      label.setAttribute("role","button");
       label.onclick = ()=>show({month});
+      label.onkeydown = e=>{ if (e.key==="Enter" || e.key===" ") show({month}); };
     }
     chart.append(label);
   }
@@ -64,10 +67,10 @@ export function wheel(plan,view,style,edit,show,commit) {
     const color = style.colors[t.index%style.colors.length];
     const g = svg("g",{"data-number":item.number});
     const body = arc(r,item.start,item.end,color,Math.min(38,step-5));
-    const [x,y] = point(r,Math.max(item.start+.012,(item.start+item.end)/2));
+    const [x,y] = point(r,(item.start+item.end)/2);
     g.append(svg("title",{},item.a.title+" · "+t.track.name),body,
-      svg("circle",{cx:x,cy:y,r:10,fill:color}),
-      svg("text",{x,y:y+5,fill:"#12161f","font-weight":700,"font-size":14},item.number));
+      svg("circle",{cx:x,cy:y,r:Math.min(15,step/2-1),fill:color}),
+      svg("text",{x,y:y+Math.min(7,step*.2),fill:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
     if (edit) g.onclick = ()=>edit(item.a);
     if (commit) draggable(g,item,t,data,(row,t)=>point(radius(row),t),
       p=>({time:Math.atan2(p.x-c,c-p.y)/(2*Math.PI),row:(outer-Math.hypot(p.x-c,p.y-c))/step}),commit,true);
