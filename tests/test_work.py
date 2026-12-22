@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for tools/work.py (v0.6.1 requirements & delivery engine)."""
+"""Unit tests for tools/work.py (v0.6.4 requirements & delivery engine)."""
 from __future__ import annotations
 
 import contextlib
@@ -16,12 +16,12 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import work  # noqa: E402
 
 
-CONTRACT_DOC = """# Metodspecifikation v0.6.1
+CONTRACT_DOC = """# Metodspecifikation v0.6.4
 
 Inledning.
 
 <!-- AGENT-CONTRACT:START -->
-### AGENTKONTRAKT v0.6.1
+### AGENTKONTRAKT v0.6.4
 1. Läs alltid via `work.py`.
 2. Håll strikt `write_scope`.
 <!-- AGENT-CONTRACT:END -->
@@ -56,6 +56,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
         tmp / "matrix/config.yaml",
         {
             "project_id": "TestProj",
+            "baseline":"approved", "baseline_ref":"fixture",
             "project_name": "TestProj",
             "method_doc": "docs/method.md",
             "domains": ["core", "payments"],
@@ -163,7 +164,12 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
                 "order": 0,
             },
             {
-                "id": "T-000",
+                "id":"EV-000", "type":"EV", "summary":"Bootstrap test", "status":"verified",
+                "result":"pass", "revision":"abc1234", "review_ref":"PR-1", "delivery":"LEV-00",
+                "evidences":["T-000"],
+            },
+            {
+                "id": "T-000", "kind":"scaffold",
                 "type": "T",
                 "title": "Sätt upp skelett",
                 "summary": "Skapa grundmappar och testkörning.",
@@ -218,7 +224,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
                 "mitigates": ["RISK-001"],
             },
             {
-                "id": "T-001",
+                "id": "T-001", "test_refs":["TF-001"],
                 "type": "T",
                 "title": "Implementera postmodell",
                 "summary": "Skapa enkel postmodell i mod_a.",
@@ -231,7 +237,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
                 "verify_cmd": "python -m unittest",
             },
             {
-                "id": "T-002",
+                "id": "T-002", "test_refs":["TF-001"],
                 "type": "T",
                 "title": "Implementera betalningskoppling",
                 "summary": "Hantera extern koppling med hög risk.",
@@ -247,7 +253,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
             {
                 "id": "EV-001",
                 "type": "EV",
-                "title": "Testutfall T-001",
+                "title": "Testutfall T-001", "delivery":"LEV-01",
                 "summary": "Grönt enhetstest för T-001.",
                 "status": "draft",
                 "evidences": ["TF-001", "T-001"],
@@ -270,7 +276,7 @@ class TestWorkCLI(unittest.TestCase):
             # contract
             code, out, _ = run_cli("contract", root=root)
             self.assertEqual(code, 0)
-            self.assertIn("AGENTKONTRAKT v0.6.1", out)
+            self.assertIn("AGENTKONTRAKT v0.6.4", out)
             self.assertNotIn("Inledning.", out)
 
             # status
@@ -321,7 +327,7 @@ class TestWorkCLI(unittest.TestCase):
             b1_c = out3.split("\n\n---\n\n")[0]
             self.assertEqual(b1_a, b1_b)
             self.assertEqual(b1_b, b1_c)
-            self.assertIn("AGENTKONTRAKT v0.6.1", b1_a)
+            self.assertIn("AGENTKONTRAKT v0.6.4", b1_a)
             self.assertIn("IFK-001", b1_a)
             self.assertIn("ARK-001", b1_a)
 
@@ -498,7 +504,7 @@ class TestWorkCLI(unittest.TestCase):
             lev.append({
                 "id": "T-003",
                 "type": "T",
-                "title": "Utkast-task",
+                "title": "Utkast-task", "test_refs":["TF-001"], "read_refs":["src/mod_a/app.py"], "verify_cmd":"pytest",
                 "summary": "Inte redo ännu.",
                 "status": "draft",
                 "delivery": "LEV-01",
@@ -580,6 +586,16 @@ class TestWorkCLI(unittest.TestCase):
                     "blocks": ["US-001"],
                 }],
             )
+            self.assertIn("saknar rättning", run_cli("validate",root=root)[1])
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            for row in rows:
+                if row["id"] == "T-002":
+                    row["resolves"] = ["AVV-001"]
+            rows.append(dict(id="EV-002", type="EV", status="verified", revision="1234567",
+                             summary="Omprov", result="partial", evidences=["T-002"],
+                             retests=["AVV-001"], delivery="LEV-01"))
+            write_yaml(path,rows)
             _, out4, _ = run_cli("next", root=root)
             self.assertIn("T-001", out4)
 
@@ -823,6 +839,11 @@ class TestWorkCLI(unittest.TestCase):
                 if n["id"] == "LEV-01":
                     n["status"] = "draft"
             lev1_no_tf = [n for n in lev1_acc if n["id"] not in {"TF-001", "EV-001"}]
+            for n in lev1_no_tf:
+                n.pop("test_refs", None)
+            config = yaml.safe_load((root / "matrix/config.yaml").read_text())
+            config["baseline"] = "pending"
+            write_yaml(root / "matrix/config.yaml", config)
             write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev1_no_tf)
             code_b, out_b, _ = run_cli("validate", root=root)
             self.assertEqual(code_b, 0, out_b)
@@ -848,8 +869,11 @@ class TestWorkCLI(unittest.TestCase):
 
         code_i, out_i, _ = run_cli("impact", "TK-008", root=REPO_ROOT)
         self.assertEqual(code_i, 0)
-        tasks = [f"T-{n:03}" for n in range(4, 16) if n != 8]
-        self.assertIn(f"**Direkt påverkade noder:** {17 + len(tasks)}", out_i)
+        tasks = [f"T-{n:03}" for n in [4,5,6,7,9,10,11,12,13,14,21,22,23,24,25]]
+        if "T-015" in g.nodes:
+            tasks.append("T-015")
+            self.assertIn("`EV-015`", out_i)
+        self.assertIn(f"**Direkt påverkade noder:** {32 + 2 * int('T-015' in g.nodes)}", out_i)
         for node in tasks + [f"TF-{n:03}" for n in range(54, 62)]:
             self.assertIn(f"`{node}` (avstånd", out_i)
         self.assertNotIn("`T-008`", out_i)

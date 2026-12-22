@@ -74,3 +74,9 @@ test("src/plan runs as a pure domain module without browser globals", () => {
   assert.deepEqual(plan.activities, []);
   assert.deepEqual(plan.dependencies, []);
 });
+
+import { validatePlanDocument, createEmptyPlan } from "../../src/plan/schema.js";
+test("bootstrap and application start with the same valid plan", () => {
+  assert.deepEqual(createEmptyPlanShell(), createEmptyPlan());
+  assert.equal(validatePlanDocument(createEmptyPlanShell()).ok, true);
+});

@@ -161,7 +161,7 @@
   type: FK
   title: Gemensamt aktörsval
   summary: En inställning för aktörshantering ska slå igenom för planens aktiviteter utan att användaren behöver
-    göra om valet på varje aktivitet. Exakt innehåll behöver preciseras.
+    göra om valet på varje aktivitet. Roller är förstahandsval. Personnamn är frivilliga. Återställning preciseras i DEP-006.
   status: draft
   domain: plan
   derives:

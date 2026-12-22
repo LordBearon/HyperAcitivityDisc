@@ -4,7 +4,7 @@
   type: LEV
   title: Egen plan och gemensam genomgång
   summary: Ett användbart första flöde enligt V15. Innehållet per krav framgår av kriterierna i denna del.
-  status: active
+  status: in_review
   order: 1
   legacy_ref: LEV-004
   ac:
@@ -744,12 +744,85 @@
   - US-010
   - US-015
 
+- id: T-002
+  type: T
+  title: Planens datakontrakt, JSON-schema v1 och referensfixture (DEP-001)
+  summary: Fastställ versionsmärkt JSON-kontrakt (schemaVersion 1) för spår, aktiviteter, aktörer, prioritet,
+    beroenden, delaktiviteter och tema/typsnitt, samt validerare och referensfixture som verifierar och möjliggör
+    stängning av DEP-001.
+  status: in_review
+  delivery: LEV-01
+  implements:
+  - ARK-002
+  - TK-002
+  depends_on:
+  - target: T-001
+    hardness: hard
+  write_scope:
+  - src/plan/**
+  - tests/js/plan/**
+  - docs/plan-schema-v1.md
+  read_refs:
+  - references/code-architecture.md
+  - matrix/03-arkitektur.yaml
+  verify_cmd: npm test
+  test_refs:
+  - TF-034
+  - TF-071
+- id: T-003
+  type: T
+  title: Rena kalenderdagsregler och testbar klocka
+  summary: Implementera rena funktioner för inkluderande kalenderdatum utan klockslag, periodskärning, beroendevarning
+    enligt BES-021 och explicit klockinjektion med enhetstester (inkl. skottdagen 2028-02-29 och årsskifte för
+    TF-070).
+  status: in_review
+  delivery: LEV-01
+  implements:
+  - ARK-003
+  - TK-003
+  depends_on:
+  - target: T-001
+    hardness: hard
+  write_scope:
+  - src/plan/dates.js
+  - tests/js/plan/dates.test.js
+  read_refs:
+  - references/code-architecture.md
+  verify_cmd: npm test
+  test_refs:
+  - TF-070
+  - TF-082
+- id: EV-002
+  revision: 68367b5
+  result: partial
+  type: EV
+  title: Verifiering av T-002 (PR
+  summary: npm run build && npm test PASS på sammanslagen kandidat (lint, 23/23 JS-tester inkl. schema-roundtrip,
+    referensfixture, negativa importfall och skottdag), work.py validate OK (191 noder), work.py check-scope T-002
+    OK, 17/17 Python-tester OK, CI verify grön. DEP-001 verifierad mot JSON-kontraktet och referensfixturen; jämförelse
+    av exemplet i hjul, Gantt och tabell görs när respektive vy byggs.
+  status: verified
+  delivery: LEV-01
+  evidences:
+  - T-002
+- id: EV-003
+  revision: 1ad67bf
+  result: partial
+  type: EV
+  title: Verifiering av T-003 (PR
+  summary: npm run build && npm test PASS på sammanslagen kandidat (kalenderdagsregler, periodskärning, injicerad
+    klocka, BES-021- och BES-026-varningar, skottdag 2028-02-29), CI verify grön. check-scope T-003 flaggade endast
+    .github/workflows/verify.yml, identisk med main och utan nettoförändring vid merge.
+  status: verified
+  delivery: LEV-01
+  evidences:
+  - T-003
 - id: T-004
   type: T
   title: Redigering av plan
   summary: Validera isolerade utkast före byte av plan. Behåll identiteter och original
     vid fel och avbrott.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-010
@@ -772,7 +845,7 @@
   title: Arbetsyta och tema
   summary: Bygg navigering, mörkt och ljust tema samt lokal färg- och typsnittsbank
     enligt BES-028.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-010
@@ -797,7 +870,7 @@
   title: Spår och aktiviteter
   summary: Redigera spår, datum och flera aktörer med bekräftelse och avbrott. Visa
     plantext som text.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-010
@@ -829,7 +902,7 @@
   title: Återstart via JSON
   summary: Förhandsvalidera hela dokumentet, skydda osparat arbete och prova avstämning
     A utan lokal lagring.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-014
@@ -865,7 +938,7 @@
   title: Period och överlapp
   summary: Klipp synligt intervall med bevarade original och fördela samtidiga aktiviteter
     på parallella rader.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-011
@@ -894,7 +967,7 @@
   type: T
   title: Årshjul
   summary: Visa helår och kvartal med månadsfokus, parallella bågar och entydiga hänvisningar.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-011
@@ -930,7 +1003,7 @@
   title: Gantt
   summary: Visa helår, dagens datum och samtidiga aktiviteter med samma urval och
     identitet.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-012
@@ -963,7 +1036,7 @@
   title: Prioritet och samband
   summary: Visa föregångare, efterföljare, valbara linjer, prioriteringar och rådgivande
     varningar utan att flytta datum.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-013
@@ -1003,7 +1076,7 @@
   title: Direktmanipulering
   summary: Dra i båda vyer med datumtips, spårbyte, längdändring och Esc. Genomför
     avstämning B.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-010
@@ -1036,7 +1109,7 @@
   type: T
   title: Fristående SVG
   summary: Exportera helår eller kvartal med tema, plantext och oberoende linjeval.
-  status: done
+  status: in_review
   delivery: LEV-01
   implements:
   - US-015
@@ -1140,9 +1213,32 @@
   title: Rätta fyra granskningsfynd från PR 8
   summary: Skydda filbyte, följ dragets riktning och sära hänvisningar i skalbara hjul. Omprova AVV-001 till AVV-004.
   delivery: LEV-01
-  status: done
+  status: in_review
   implements: [US-010, US-011, US-014]
   test_refs: [TF-035, TF-085, TF-028, TF-029]
   read_refs: [docs/lev-01-verifiering.md, matrix/changes.yaml]
   write_scope: [src/app/main.js, src/app/styles.css, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/drag.js, tests/offline.py, tests/js/layout.test.js, tests/test_work.py, docs/lev-01-verifiering.md]
   verify_cmd: npm run build && npm test && python tests/offline.py
+  resolves: [AVV-001, AVV-002, AVV-003, AVV-004]
+- id: EV-015
+  type: EV
+  title: Avgränsat omprov av fyra avvikelser
+  summary: Dokumenterat Chromium-prov över HTTP. Återstående läsprov, lokal filstart och oberoende slutgranskning
+    ingår inte.
+  status: verified
+  delivery: LEV-01
+  revision: 345d84c
+  result: partial
+  evidences:
+  - T-015
+  - TF-035
+  - TF-085
+  - TF-028
+  - TF-029
+  retests:
+  - AVV-001
+  - AVV-002
+  - AVV-003
+  - AVV-004
+  refs:
+  - docs/lev-01-verifiering.md

@@ -1,18 +1,7 @@
-/**
- * Pure domain module for HyperActivityDisc (ARK-001, ARK-002).
- * Must remain free of DOM, browser storage, and network dependencies.
- */
+import { createEmptyPlan, SUPPORTED_SCHEMA_VERSION } from "./schema.js";
 
-export const PLAN_DOMAIN_VERSION = 1;
-
-/**
- * Creates a minimal empty plan shell before the full v1 schema is established in T-002.
- */
+// Compatibility entry point for the original bootstrap shell.
+export const PLAN_DOMAIN_VERSION = SUPPORTED_SCHEMA_VERSION;
 export function createEmptyPlanShell() {
-  return {
-    schemaVersion: PLAN_DOMAIN_VERSION,
-    tracks: [],
-    activities: [],
-    dependencies: [],
-  };
+  return createEmptyPlan();
 }
