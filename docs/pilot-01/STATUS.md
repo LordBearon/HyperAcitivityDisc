@@ -1,15 +1,13 @@
-# HyperActivityDisc · P2 · 22 december 2026
+# HyperActivityDisc · P2 · revision 7 · 22 december 2026
 
-Revision 5 · [Beslut och krav](README.md) · [Källa](project.json) · [Kontroll](PILOT.md)
+[Projektkälla](project.json) · [Krav och målvägar](README.md) · [Omprov och metodfynd](PILOT.md#p2-revision-7)
 
-BES-001–010 dokumenterade med öppna preciseringar i V7 och V8. 29 krav under beredning. G1 ej bedömd. Inga EP, US, T eller EV ännu.
+Den kompletterande P2-granskningen är genomförd. Oberoende omprov av rättningarna godkänt. P3 är pausad. G1 är inte bedömd. Inga aktiva leveransobjekt, arbetsuppgifter eller produktbevis.
 
-## Inriktning
+## Vid återstart
 
-Visuellt planeringsstöd med få klick. Samma spår tillåter samtidiga aktiviteter (IFK-004). Överlapp i ett aktörsspår visas som parallella bågar inom samma spår i årshjulet (BES-010, FK-015). Parallella Gantt-rader är ett förslag. Datumvarning vid beroende (FK-006) och valbar aktörsvarning (FK-013) är rådgivande. En nivå delaktiviteter (FK-005). Fyra prioritetsval (FK-007).
+1. Kontrollera revision 7 eller senare. Följ de sex exakta vägarna i MAL-005.hadGoalLogic och kontrollera de sex urvalen i BES-016.hadScope. HTM gör inte dessa båda kontroller åt användaren.
+2. Förankra återstående produktval. Sessionsgräns och fel vid lokal lagring påverkar FK-009. Växling mellan åtskilda aktörsspår påverkar FK-018. Ganttperioder för första delen hör till BES-016. Samma dags byte vid beroende, rollinställning, skärmstorlek och täthet behöver preciseras före respektive prov.
+3. När P3 återupptas ska V15 styra första delen. Den omfattar grundflödet, SVG av årshjulet och Gantt. Utkastet i revision 6 har en föråldrad indelning. Bevara reserverade ID:n. En utgången kod får aldrig tilldelas ett nytt objekt.
 
-## Nästa steg
-
-Pröva följande förslag med produktägaren i ett konkret planeringsfall. Flera likställda aktörer som standard, eventuell rollvisning via gemensamt menyval. Aktörsvarning av som standard. Byte samma dag utan datumvarning vid beroende. Dessa detaljer är öppna. Utred även planstorlek och lagringsskydd inför P3.
-
-Vid återstart, kontrollera revision och för in svar i källan. Följ berörda länkar och uppdatera vyerna. Mandat för dokumentation och testdesign. Manuell tilldelning. Utveckling kräver separat uttrycklig order.
+Behåll manuell tilldelning. Ingen utveckling utan separat uttrycklig order.
