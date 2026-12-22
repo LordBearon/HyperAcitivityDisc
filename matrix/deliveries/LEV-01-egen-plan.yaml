@@ -963,7 +963,7 @@
   title: Prioritet och samband
   summary: Visa föregångare, efterföljare, valbara linjer, prioriteringar och rådgivande
     varningar utan att flytta datum.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-013
