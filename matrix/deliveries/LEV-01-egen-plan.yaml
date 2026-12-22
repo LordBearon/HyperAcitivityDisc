@@ -16,7 +16,7 @@
   title: Bygga en redigerbar plan
   summary: Planeraren öppnar filen, namnger spår och placerar aktiviteter i dem. Om en ändring avbryts kan arbetet
     fortsätta från senast bekräftade uppgifter.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   ui: true
   belongs_to:
@@ -46,7 +46,7 @@
   title: Förklara en tät månad i årshjulet
   summary: Planeraren går från helår till kvartal och fördjupar en månad. När etiketter trängs följer läsaren hänvisningarna
     eller öppnar månadens detaljer och återgår till samma urval.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   ui: true
   belongs_to:
@@ -84,7 +84,7 @@
   title: Kontrollera ett år i Gantt
   summary: Gruppen följer en aktivitet från hjulet till helårets tidsaxel. Vid byte till ett tomt år kan den återgå
     till föregående år och hitta samma aktivitet.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   ui: true
   belongs_to:
@@ -120,7 +120,7 @@
   title: Avgöra vad som behöver ske först
   summary: Gruppen följer en överlämning, bedömer ordning och anger prioritet. Efter ett avbrott kan gruppen åter
     visa sambandet från endera aktiviteten. Inga datum flyttas av en varning.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   ui: true
   belongs_to:
@@ -161,7 +161,7 @@
   title: Fortsätta arbetet från en JSON-fil
   summary: Planeraren sparar, öppnar i en ny session och fortsätter redigera. Avbruten eller misslyckad inläsning
     ska lämna den pågående planen användbar.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   ui: true
   belongs_to:
@@ -189,7 +189,7 @@
   type: US
   title: Dela ett läsbart årshjul
   summary: Planeraren tar med översikten som SVG. Om exporten avbryts kan användaren försöka igen från samma urval.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   ui: true
   belongs_to:
@@ -1072,7 +1072,7 @@
   title: Offlineprov och regression
   summary: Genomför avstämning C mot alla 33 TF, inklusive syntetiska 5 och 10 spår,
     50 aktiviteter och direkt file-öppning.
-  status: ready
+  status: in_progress
   delivery: LEV-01
   implements:
   - US-010
