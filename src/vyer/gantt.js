@@ -1,3 +1,4 @@
+import { connectors } from "./links.js";
 // One horizontal time scale for all tracks, with an independent row per overlap.
 import { layout, plot, svg } from "./layout.js";
 
@@ -42,5 +43,6 @@ export function gantt(plan,view,style,edit) {
     g.onclick = ()=>edit(item.a);
     chart.append(g);
   }
+  if (view.lines) connectors(chart,plan,data,style,(row,t)=>[x(t),y(row)]);
   return chart;
 }

@@ -48,3 +48,4 @@ output{color:var(--key)}
 .month,[data-number]{cursor:pointer}
 .month:hover{fill:var(--key);text-decoration:underline}
 [data-number]:hover{filter:brightness(1.13)}
+article,aside{min-height:0}.workspace{grid-template-rows:minmax(0,1fr)}

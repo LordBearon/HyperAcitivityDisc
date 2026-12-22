@@ -1,5 +1,6 @@
 // Form fields live in the modal until the user confirms the complete edit.
-import { el, button } from "./index.js";
+import { relationships } from "./links.js";
+import { el, button, select } from "./index.js";
 import { put } from "../plan/editor.js";
 
 function formDialog(title, fields, save) {
@@ -34,6 +35,8 @@ export function editName(plan, commit, collection, item) {
   }));
 }
 
+export const priorities = new Map([["none","Ej angiven"],["high","Hög"],["normal","Normal"],["low","Låg"]]);
+
 export function editActivity(plan, commit, view, activity) {
   const date = view.today.startsWith(String(view.year)+"-") ? view.today :
     String(view.year).padStart(4,"0")+"-01-01";
@@ -53,6 +56,13 @@ export function editActivity(plan, commit, view, activity) {
   const fields = [field("Aktivitet",title),el("div",{className:"row"},field("Start",start),field("Slut",end)),
     el("fieldset",{},el("legend",{},"Spår"),...tracks),
     el("fieldset",{},el("legend",{},"Aktörer"),...actors,addActor),field("Anteckningar",notes)];
+  const priority = select("Prioritet",[...priorities],a.priority,()=>{});
+  const candidates = plan.activities.filter(x=>x.id!==a.id).map(x=>({
+    id:x.id,name:(plan.activities.indexOf(x)+1)+" · "+x.title}));
+  const predecessors = choices(candidates,plan.dependencies.filter(d=>d.toId===a.id).map(d=>d.fromId));
+  fields.push(field("Prioritet",priority));
+  if (predecessors.length) fields.push(el("fieldset",{},el("legend",{},"Föregångare"),...predecessors));
+  for (const link of relationships(plan,a)) fields.push(el("small",{},link));
   formDialog(activity?"Redigera aktivitet":"Ny aktivitet",fields,()=>commit(d=>{
     if (!selected(tracks).length) throw new Error("Välj minst ett spår.");
     if (start.value>end.value) throw new Error("Slut måste vara på eller efter start.");
@@ -62,7 +72,14 @@ export function editActivity(plan, commit, view, activity) {
       d.actors.push({id,name:addActor.value});
       actorIds.push(id);
     }
-    put(d.activities,{...a,title:title.value,notes:notes.value,startDate:start.value,
+    const before = selected(predecessors);
+    d.dependencies = d.dependencies.filter(x=>x.toId!==a.id || before.includes(x.fromId));
+    for (const fromId of before) {
+      if (!d.dependencies.some(x=>x.toId===a.id && x.fromId===fromId)) {
+        d.dependencies.push({id:crypto.randomUUID(),fromId,toId:a.id});
+      }
+    }
+    put(d.activities,{...a,priority:priority.value,title:title.value,notes:notes.value,startDate:start.value,
       endDate:end.value,trackIds:selected(tracks),actorIds});
   }));
 }

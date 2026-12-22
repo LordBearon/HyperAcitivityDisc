@@ -1,4 +1,5 @@
-import { editActivity, editName } from "../vyer/editor.js";
+import { relationships } from "../vyer/links.js";
+import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { gantt } from "../vyer/gantt.js";
 // Composition root. Only the session owns the current plan and view selection.
@@ -95,6 +96,8 @@ export function mountApp(root) {
       const names = (list,ids)=>list.filter(x=>ids.includes(x.id)).map(x=>x.name).join(", ");
       b.append(el("small",{},a.startDate+" – "+a.endDate),
         el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
+      b.append(el("small",{},"Prioritet · "+priorities.get(a.priority)));
+      for (const text of relationships(plan,a)) b.append(el("small",{},text));
       side.append(b);
     });
     const tabs = el("div",{className:"tabs"}, ...["Årshjul","Gantt"].map(mode =>
@@ -104,6 +107,7 @@ export function mountApp(root) {
     year.onchange = () => Number.isInteger(+year.value) && year.value ? go(+year.value) : render();
     const toolbar = el("nav",{className:"row"},tabs,el("div",{className:"row years"},
       button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
+    toolbar.append(button(view.lines?"Dölj samband":"Visa samband",()=>show({lines:!view.lines})));
     const canvas = el("section",{className:"canvas"});
     if (view.mode==="Årshjul") {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
@@ -115,8 +119,10 @@ export function mountApp(root) {
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
       el("small",{},storage.hasUnsavedChanges?"Osparade ändringar":"Lokal plan"));
+    const scroll = root.querySelector("aside")?.scrollTop || 0;
     root.replaceChildren(header,el("div",{className:"workspace"},side,
       el("article",{},toolbar,canvas,footer)));
+    side.scrollTop = scroll;
   }
 
   if (root.replaceChildren) render();

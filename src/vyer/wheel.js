@@ -1,3 +1,4 @@
+import { connectors } from "./links.js";
 // Annual wheel renderer shared with standalone exports.
 import { layout, plot, svg, months } from "./layout.js";
 
@@ -69,5 +70,6 @@ export function wheel(plan,view,style,edit,show) {
     if (edit) g.onclick = ()=>edit(item.a);
     chart.append(g);
   }
+  if (view.lines) connectors(chart,plan,data,style,(row,t)=>point(radius(row),t));
   return chart;
 }
