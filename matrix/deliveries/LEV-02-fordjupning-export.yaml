@@ -89,7 +89,7 @@
   title: Bryta ut arbetet under en huvudaktivitet
   summary: Planeraren visar och döljer delaktiviteter och öppnar samma struktur efter ett avbrott. Delar ska gå
     att skilja från förutsättningar.
-  status: draft
+  status: ready
   delivery: LEV-02
   ui: true
   belongs_to:
@@ -341,7 +341,7 @@
   title: En nivå med bibehållna samband
   summary: A med två delar och ett separat beroende till B. Försök lägga del under del, fäll ihop och öppna, återläs
     via JSON. Inget tredje djup. Delarna hör till A utan påhittad ordning. Datum och beroenderiktning till B består.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: integration
   verifies:
@@ -741,7 +741,7 @@
   title: Skilja del från beroende
   summary: A har en del D och föregås av B. Låt användaren visa sammanhanget för A och återgå till översikt. D känns
     igen som del och B som föregångare. Inget beroende uppstår bara genom hierarkin.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: acceptance
   verifies:
@@ -776,7 +776,7 @@
   title: Otillåtet djup i sparfil
   summary: Öppen giltig plan och JSON med del under del. Försök läsa in filen och öppna därefter giltig plan med
     en nivå. Fel för djupet utan delbyte. Giltigt hierarkidjup kan återläsas.
-  status: draft
+  status: ready
   delivery: LEV-02
   level: integration
   verifies:
@@ -918,4 +918,16 @@
   test_refs: [TF-037, TF-053]
   read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
   write_scope: [src/vyer/wheel.js, src/vyer/layout.js, src/app/main.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
+  verify_cmd: npm run build && npm test && python tests/offline.py
+
+- id: T-017
+  type: T
+  title: Redigera och fälla ihop delaktiviteter
+  summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte.
+  status: ready
+  delivery: LEV-02
+  implements: [US-017, FK-005]
+  test_refs: [TF-040, TF-053, TF-075, TF-078]
+  read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
+  write_scope: [src/vyer/editor.js, src/vyer/layout.js, src/app/main.js, src/app/styles.css, tests/offline.py, tests/js/layout.test.js]
   verify_cmd: npm run build && npm test && python tests/offline.py
