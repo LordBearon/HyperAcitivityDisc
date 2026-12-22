@@ -797,7 +797,7 @@
   title: Spår och aktiviteter
   summary: Redigera spår, datum och flera aktörer med bekräftelse och avbrott. Visa
     plantext som text.
-  status: ready
+  status: done
   delivery: LEV-01
   implements:
   - US-010
