@@ -13,7 +13,7 @@
   title: Grundstruktur, offline-HTML-bygge och testramverk
   summary: Sätt upp package.json, modulstruktur under src/ (plan, vyer, lagring, export), deterministiskt byggskript
     till en fristående offline-HTML-fil (dist/hyperactivitydisc.html), linter och Node-testkörning utan externa nätanrop.
-  status: ready
+  status: done
   delivery: LEV-00
   implements:
   - ARK-001
@@ -69,3 +69,13 @@
   read_refs:
   - references/code-architecture.md
   verify_cmd: npm test
+- id: EV-001
+  type: EV
+  title: Verifiering av T-001 (PR #5, 48ad99c)
+  summary: npm run build && npm test PASS (5 moduler, deterministisk dist/hyperactivitydisc.html, lint 8 filer, 4/4
+    JS-tester), work.py check-scope T-001 OK, 17/17 Python-tester OK. Direkt file://-öppning i webbläsare kvarstår
+    som NOT RUN.
+  status: verified
+  delivery: LEV-00
+  evidences:
+  - T-001
