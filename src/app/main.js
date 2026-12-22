@@ -1,10 +1,10 @@
 import { editActivity, editName } from "../vyer/editor.js";
 // Composition root. Only the session owns the current plan and view selection.
-import { createEmptyPlan } from "../plan/schema.js";
+import { createEmptyPlan, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
 import { editPlan } from "../plan/editor.js";
 import { el, button, select, appearance, FONT_BANK, palettes } from "../vyer/index.js";
-import { createSessionStorageState } from "../lagring/index.js";
+import { createSessionStorageState, replacement, download } from "../lagring/index.js";
 
 export function mountApp(root) {
   const today = getLocalTodayIso();
@@ -14,6 +14,32 @@ export function mountApp(root) {
   root.setAttribute("data-app","hyperactivitydisc");
   root.setAttribute("data-theme",plan.presentation.themeMode);
   root.textContent = "HyperActivityDisc · lokal lagring: av";
+
+  windowGuard();
+  function windowGuard() {
+    if (typeof window === "undefined") return;
+    window.addEventListener("beforeunload",event=>{
+      if (storage.hasUnsavedChanges) { event.preventDefault(); event.returnValue = true; }
+    });
+  }
+
+  function openFile() {
+    const input = el("input",{type:"file",accept:".json,application/json"});
+    const original = plan;
+    input.onchange = async () => {
+      if (!input.files.length) return;
+      try {
+        const text = await input.files[0].text();
+        if (plan !== original || root.querySelector("dialog")) return alert("Planen ändrades. Öppna filen igen.");
+        const next = replacement(text,storage.hasUnsavedChanges,()=>confirm("Ersätt planen och förlora osparade ändringar?"));
+        if (!next) return;
+        plan = next;
+        storage.hasUnsavedChanges = false;
+        show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
+      } catch (e) { alert(e.message); }
+    };
+    input.click();
+  }
 
   function commit(change) {
     plan = editPlan(plan, change);
@@ -35,6 +61,11 @@ export function mountApp(root) {
     const set = (key,value) => commit(d => { d.presentation[key] = value; });
     const dark = p.themeMode === "dark";
     const actions = el("div",{className:"row actions"});
+    actions.append(button("Öppna JSON",openFile),button("Spara JSON",()=>{
+      download(serializePlan(plan),"application/json","plan.json");
+      storage.hasUnsavedChanges = false;
+      render();
+    }));
     const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
       actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));
     const side = el("aside",{});
