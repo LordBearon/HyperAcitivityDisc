@@ -1,6 +1,6 @@
-# AI-driven krav- och leveransstyrning v0.6.2
+# AI-driven krav- och leveransstyrning v0.6.3
 
-**Metodspecifikation v0.6.2 · 22 december 2026 · 14-stegskedja, arkitektur mot årsringar, YAML-matris, leveransmandat och inbakat agentkontrakt**
+**Metodspecifikation v0.6.3 · 22 december 2026 · 14-stegskedja, arkitektur mot årsringar, YAML-matris, låst statusmaskin och inbakat agentkontrakt**
 
 ## Syfte och grundprinciper
 
@@ -29,9 +29,9 @@ Kedjan består av 14 sammanhängande steg från ursprungligt behov till faktisk 
 För att både undvika årsringar i arkitekturen och slippa tung vattenfallsplanering arbetar metoden med **två horisonter över samma 14 steg**:
 
 - **Horisont A – Målbild & Helhetsarkitektur (hela projektets kända omfattning före produktionskod):**  
-  Steg 1–3 (`BEH`, `FK`, `IFK`), övergripande klustring i steg 4–5 (`EP` och grova `US`) samt sammanhängande systemgrund i steg 6–7 (`TK`, `ARK`) inklusive centrala vägval (`BES`) och kända huvudrisker (`RISK`). Detta säkerställer att datamodell, modulgränser och drift sitter ihop för hela slutmålet innan första produktionsmodulen byggs.
+  Steg 1–3 (`BEH`, `FK`, `IFK`), övergripande klustring i steg 4–5 (`EP` i `02b-epics.yaml` och grova `US`) samt sammanhängande systemgrund i steg 6–7 (`TK`, `ARK`) inklusive centrala vägval (`BES`) och kända huvudrisker (`RISK`). Detta säkerställer att datamodell, modulgränser och drift sitter ihop för hela slutmålet innan första produktionsmodulen byggs.
 - **Horisont B – Agil Leveransplan & Bygge (en aktiv leveransskiva i taget, `LEV-00`, `LEV-01`, `LEV-02` …):**  
-  Skarp nedbrytning av steg 4–5 (`US` med binära acceptansvillkor), steg 8–10 (`DEP`, `RISK`, `TF`) och exekvering i steg 11–14 (`T`/`PR`, `EV`, `ACC`, `LEV`) görs iterativt per leveransskiva. En leveransskiva i `draft` är ett planeringsunderlag; först när produktägaren aktiverar den (`status: active` / `in_progress`) finns byggmandat för dess Tasks.
+  Skarp nedbrytning av steg 4–5 (`US` med binära acceptansvillkor), steg 8–10 (`DEP`, `RISK`, `TF`) och exekvering i steg 11–14 (`T`/`PR`, `EV`, `ACC`, `LEV`) görs iterativt per leveransskiva. En leveransskiva i `draft` är ett planeringsunderlag; först när produktägaren aktiverar den (`status: active`) finns byggmandat för dess Tasks.
 
 ### 1.2 De 14 stegen i detalj
 
@@ -41,11 +41,11 @@ För att både undvika årsringar i arkitekturen och slippa tung vattenfallsplan
 | 2 | **Funktionella krav** | `FK` | Horisont A | Vad systemet ska göra, inklusive UI-beteende och affärsregler. Många-till-många mot behov, stories och tekniska krav (`AND`/`OR`). |
 | 3 | **Icke-funktionella krav** | `IFK` | Horisont A | Kvalitet, prestanda, säkerhet, tillgänglighet, kontrast, responsivitet och driftbarhet. Ofta globala krav (`scope: global`) som refereras av många delar. |
 | 4 | **Användarstory** | `US` | A (skiss) / B (skarp) | Sammanhängande användarflöde med konkreta, binära acceptansvillkor (`ac`) och ev. referens till designbeslut (`BES`). |
-| 5 | **Epic** | `EP` | Horisont A/B | Grupperar sammanhängande stories till ett tydligt funktionsområde (`US → belongs_to → EP`). Hårda `DEP` på en `EP` ärvs av dess `US` och `T`. |
+| 5 | **Epic** | `EP` | Horisont A/B | Grupperar sammanhängande stories till ett tydligt funktionsområde (`US → belongs_to → EP`) och kan spänna över flera leveranser. Hårda `DEP` på en `EP` ärvs av dess `US` och `T`. |
 | 6 | **Tekniska krav** | `TK` | Horisont A/B | Datamodell, API-kontrakt, integrationer, datamigrering och modulgränser. Kan uppfylla `US` eller (för rena backend-/migreringskrav) direkt `FK`/`IFK`. |
 | 7 | **Arkitektur** | `ARK` | Horisont A | Låsta strukturbeslut, tekniska mönster och driftupplägg som delas över hela systemet. |
 | 8 | **Beroenden** | `DEP` | Horisont A/B | **Externa** eller skivövergripande villkor och gränsytor (t.ex. betalleverantör, datakontrakt, hosting, legacy-export). Intern byggordning mellan `EP`, `US`, `TK` och `T` uttrycks direkt med `depends_on`-länkar (`hard` / `soft`). |
-| 9 | **Risker** | `RISK` | Horisont A/B | Kända tekniska eller affärsmässiga risker (`severity: low \| medium \| high \| critical`), felscenarier och motåtgärder – kopplade till `ARK`, `TK` och verifierande/mitigerande `TF`. |
+| 9 | **Risker** | `RISK` | Horisont A/B | Kända tekniska eller affärsmässiga risker (`severity: low \| medium \| high \| critical`), felscenarier och motåtgärder – bundna till det de drabbar via `affects` samt kopplade till `ARK`, `TK` och verifierande/mitigerande `TF`. |
 | 10 | **Testfall** | `TF` | Horisont B | Konkreta, observerbara prov (både positiva och negativa) som specificeras före kodning av en skiva och kopplas till krav, stories och risker. |
 | 11 | **Implementation / Kod** | `T` / `PR` | Horisont B | Avgränsade **Tasks och Pull Requests** (`M:N`). Varje `T` har låst `write_scope`, `read_refs` och `verify_cmd` för att hålla fokus och förhindra scope creep. |
 | 12 | **Verifiering / Validering** | `EV` | Horisont B | Kort evidensreferens (testutfall + oberoende PR-granskning i ren review-kontext). Blir komplett när kopplade `TF` och `T` är styrkta. |
@@ -54,11 +54,11 @@ För att både undvika årsringar i arkitekturen och slippa tung vattenfallsplan
 
 ### 1.3 Tvärgående styrningsobjekt (förstklassiga noder i grafen)
 - **`BES` · Bindande beslut:** Dokumenterar produktägarens val mellan alternativ – exempelvis arkitektur- och driftval, val av vinnande gren vid `OR`-lösningar samt visuella designval före UI-kod.
-- **`CR` · Ändringsbegäran:** Kontrollerad ändring av redan fastställda behov, krav eller arkitektur under byggets gång, kopplad till automatisk konsekvensanalys (`work.py impact`).
+- **`CR` · Ändringsbegäran:** Kontrollerad ändring av redan fastställda behov, krav, beslut eller arkitektur under byggets gång, kopplad till automatisk konsekvensanalys (`work.py impact`).
 - **`AVV` · Avvikelse:** Registrerat fel eller granskningsfynd vid misslyckat testfall eller PR-review som blockerar berörd `T`/`TF`/`US`/`EP` (och ärvs ned till berörda Tasks) tills det åtgärdats.
 
 ### 1.4 Designavstämning (UI som krav + explicit design-`BES`)
-UI har ingen egen kolumn i kedjan; visuella behov och regler fångas i `BEH`, `FK` och `IFK`. Före första produktions-PR för ett nytt gränssnitt eller nytt visuellt mönster måste produktägaren fatta ett registrerat design-`BES` (tema, färgroller, layout/referens) utifrån 2–3 tydliga alternativ eller en befintlig referens. För att ett vanligt funktionellt beslut aldrig ska misstas för ett designgodkännande måste designbeslutet uttryckligen märkas med `category: design` (eller `ui`) samt godkänd status (`approved`). Tystnad är aldrig ett godkännande.
+UI har ingen egen kolumn i kedjan; visuella behov och regler fångas i `BEH`, `FK` och `IFK`. Före första produktions-PR för ett nytt gränssnitt eller nytt visuellt mönster måste produktägaren fatta ett registrerat design-`BES` (tema, färgroller, layout/referens) utifrån 2–3 tydliga alternativ eller en befintlig referens. För att ett vanligt funktionellt beslut aldrig ska misstas för ett designgodkännande måste designbeslutet uttryckligen märkas med `category: design` (eller `ui`) och `status: approved`. Ett design-`BES` kan kopplas direkt till en `US`, till en överordnad `EP` (ärvs av dess `US`) eller till en global UI-`ARK` märkt `category: design` (ärvs av UI-`US` i projektet), så att enskilda beslut inte behöver dupliceras i stora projekt. Tystnad är aldrig ett godkännande.
 
 ---
 
@@ -85,13 +85,13 @@ För att slippa gissa kring oprövad teknik, externa API:er eller UI-koncept til
 - Själva lärdomen skrivs in som kort slutsats i matrisen (och eventuell fördjupning i `docs/`), inte som återanvänd spagettikod.
 
 ### 2.3 Grundplatta som första leveransskiva (`LEV-00 Bootstrap`)
-Den första leveransskivan i ett projekt eller en ombyggnad är normalt `LEV-00`, som enbart sätter upp repo-skelett, databaskoppling/migreringsverktyg, linter, byggsteg och testramverk enligt beslutad `ARK`. Därmed har varje efterföljande funktionell Task (`T-001` och framåt) ett fungerande `verify_cmd` från första dagen.
+Den första leveransskivan i ett projekt eller en ombyggnad är normalt `LEV-00` (märkt `bootstrap: true`), som enbart sätter upp repo-skelett, databaskoppling/migreringsverktyg, linter, byggsteg och testramverk enligt beslutad `ARK`. Eftersom `LEV-00` inte levererar affärsfunktionalitet undantas den från krav- och affärsrisk-`TF`-spärren i `validate`, samtidigt som varje efterföljande funktionell Task (`T-001` och framåt) får ett fungerande `verify_cmd` från första dagen.
 
 ---
 
-## 3. Matrisens lagring i YAML, innehållsregel och grafschema (`matrix/`)
+## 3. Matrisens lagring i YAML, statusmaskin och grafschema (`matrix/`)
 
-### 3.1 Uppdelad YAML-struktur för läsbarhet och parallellt arbete
+### 3.1 Uppdelad YAML-struktur och leveranstillhörighet
 Matrisen lagras i **uppdelade YAML-filer** per skikt och leveransskiva (läses med `PyYAML` och valideras strikt via `work.py validate`). Det ger hög läsbarhet i GitHub PR:er, minimala merge-konflikter vid parallellt arbete och snabb, selektiv inläsning när `tools/work.py` bygger **en enda riktad acyklisk graf (DAG)** i minnet:
 
 ```text
@@ -99,19 +99,24 @@ matrix/
   config.yaml                 # Projekt-ID, sökvägar, domäner, max_summary_chars och tokenbudgetar
   01-behov.yaml               # Steg 1: BEH (inkl. legacy_ref och triage)
   02-krav.yaml                # Steg 2–3: FK och IFK (inkl. scope: global på globala IFK)
-  03-arkitektur.yaml          # Steg 6–9: ARK, TK, BES, DEP och globala RISK
+  02b-epics.yaml              # Steg 5: Skivövergripande EP (skapas i Horisont A)
+  03-arkitektur.yaml          # Steg 6–9: ARK, TK, BES, DEP och RISK
   deliveries/
-    LEV-00-bootstrap.yaml     # Grundskelett, testramverk och miljösetup
-    LEV-01-katalog.yaml       # LEV, EP, US, TF, T, EV, ACC för leverans 1
-    LEV-02-kassa.yaml         # LEV, US, TF, T, EV, ACC för leverans 2
+    LEV-00-bootstrap.yaml     # LEV-00 (bootstrap: true), grundskelett och verifieringsmiljö
+    LEV-01-katalog.yaml       # LEV-01, US, TF, T, EV, ACC för leverans 1
+    LEV-02-kassa.yaml         # LEV-02, US, TF, T, EV, ACC för leverans 2
   changes.yaml                # Tvärgående CR och aktiva AVV
 ```
+
+**Leveranstillhörighet:**
+- Noder i `deliveries/LEV-xx-*.yaml` tillhör den `LEV`-nod som definieras i filen (och anger normalt även fältet `delivery: LEV-xx`).
+- Noder i `02-krav.yaml` (`FK`, `IFK`) och `03-arkitektur.yaml` (`ARK`, `TK`, `RISK`) har inget statiskt leveransfält utan **härleds till en aktiv leverans** när de nås via leveransens aktiva `US`/`T`/`TK`/`TF` (eller via `RISK --affects-->` en nod i leveransen).
 
 ### 3.2 Innehållsregel: Korta formuleringar + referenser
 Matrisen är ett **index- och styrningslager**, inte ett dokumentarkiv:
 - Varje nod innehåller strukturerad metadata, en kort sammanfattning (`summary`, normalt 1–3 meningar) och en lista med fil- eller URL-referenser (`refs`).
 - Längre API-kontrakt, ADR-resonemang, datamodellsscheman, legacy-kod och PR-diskussioner ligger i sina naturliga filer (`docs/`, kodfiler, GitHub PR:er) och pekas ut via `refs` / `read_refs`.
-- `work.py validate` kontrollerar YAML-syntax, välformade relationsposter, att inga kodblock (` ``` `) smugits in och att nodernas `summary` håller sig inom `max_summary_chars`. Övriga `work.py`-kommandon avbryter direkt (`fail-fast`) om matrisen har inläsningsfel.
+- `work.py validate` kontrollerar YAML-syntax, välformade relationsposter, tillåtna statusvärden (§3.5), att inga kodblock (` ``` `) smugits in och att nodernas `summary` håller sig inom `max_summary_chars`. Övriga `work.py`-kommandon avbryter direkt (`fail-fast`) om matrisen har inläsningsfel.
 
 ### 3.3 Låsta länkriktningar (inbäddade på noderna)
 Relationer deklareras direkt på källnoden (ingen separat, svårläst `edges`-lista i slutet av filen). `work.py` bygger automatiskt både framåt- och bakåtlänkar i minnet enligt följande schema:
@@ -119,17 +124,18 @@ Relationer deklareras direkt på källnoden (ingen separat, svårläst `edges`-l
 | Relation (fält på nod) | Från (Källa) | Till (Mål) | Betydelse |
 |---|---|---|---|
 | `derives` | `FK`, `IFK`, `US` | `BEH`, `FK`, `IFK` | Kravet eller storyn härleds ur behovet/kravet (`M:N`). |
-| `belongs_to` | `US` | `EP` | Storyn grupperas i Epicen (och ärver Epicens hårda blockerare). |
+| `belongs_to` | `US` | `EP` | Storyn grupperas i Epicen (och ärver Epicens hårda blockerare och ev. design-`BES`). |
 | `satisfies` | `TK`, `ARK` | `FK`, `IFK`, `US` | Teknisk lösning eller arkitektur uppfyller kravet (`mode: AND \| OR`). |
-| `decides` | `BES` | `ARK`, `TK`, `US`, `FK` | Låser vägval (t.ex. backend/drift, UI-design med `category: design` eller vinnande gren i ett `OR`-val). |
+| `decides` | `BES` | `ARK`, `TK`, `EP`, `US`, `FK` | Låser vägval (t.ex. backend/drift, UI-design med `category: design` eller vinnande gren i ett `OR`-val). |
 | `depends_on` | `EP`, `US`, `TK`, `T` | `EP`, `US`, `TK`, `T`, `DEP`, `ARK` | Intern byggordning, arkitekturförutsättning eller externt beroende (`hardness: hard \| soft`). |
+| `affects` | `RISK` | `BEH`, `FK`, `IFK`, `US`, `TK`, `ARK`, `DEP` | Binder en risk (även innan den fått motåtgärd/testfall) till de delar den drabbar. |
 | `mitigates` | `TK`, `ARK`, `TF` | `RISK` | Teknisk åtgärd, arkitektur eller testfall hanterar risken. |
 | `verifies` | `TF` | `FK`, `IFK`, `TK`, `RISK` | Testfallet verifierar kravet, kontraktet eller risken. |
 | `validates` | `TF` | `BEH`, `US` | Testfallet validerar användarutfallet mot behovet/storyn. |
 | `implements` | `T` | `US`, `TK`, `FK`, `IFK`, `ARK` | Task implementerar delen (flera `T` kan peka på samma mål; `ARK` används för bootstrap-/teknik-Tasks). |
 | `evidences` | `EV` | `TF`, `T` | Kort referens till PR, commit och testutfall som styrker `TF` och `T`. |
 | `accepts` | `ACC` | `LEV`, `EP`, `US` | Produktägarens acceptansbeslut mot behov och evidens. |
-| `amends` | `CR` | `BEH`, `FK`, `IFK`, `US`, `TK`, `ARK`, `TF` | Ändringsbegäran som uppdaterar tidigare beslutad nod och triggar `impact`. |
+| `amends` | `CR` | `BEH`, `FK`, `IFK`, `US`, `TK`, `ARK`, `BES`, `TF` | Ändringsbegäran som uppdaterar tidigare beslutad nod (inkl. `BES`) och triggar `impact`. |
 | `blocks` | `AVV` | `T`, `TF`, `US`, `EP` | Öppen avvikelse som blockerar målet (och ärvs ned till berörda Tasks) tills den stängts. |
 
 ### 3.4 Exempel på kompakt nodstruktur i YAML
@@ -184,6 +190,24 @@ Relationer deklareras direkt på källnoden (ingen separat, svårläst `edges`-l
   pr_ref: null
 ```
 
+### 3.5 Låst statusmaskin och `OR`-hantering
+För att undvika begreppsglidning mellan olika LLM:er och säkerställa deterministisk logik i `next`, `plan` och `validate` gäller exakt dessa tillåtna `status`-värden per nodtyp:
+
+| Nodtyp | Tillåtna `status`-värden | Räknas som klart / låst |
+|---|---|---|
+| `LEV` | `draft`, `active`, `done` | `done` (aktivt byggmandat = `active`) |
+| `BEH`, `FK`, `IFK`, `ARK`, `TK`, `BES` | `draft`, `approved`, `rejected` | `approved` |
+| `EP`, `US`, `TF` | `draft`, `ready`, `in_progress`, `done`, `rejected` | `done` |
+| `T` | `draft`, `ready`, `in_progress`, `done`, `blocked`, `rejected` | `done` |
+| `DEP` | `open`, `verified`, `rejected` | `verified` |
+| `RISK` | `open`, `mitigated`, `accepted`, `closed` | `mitigated`, `accepted`, `closed` |
+| `AVV`, `CR` | `open`, `closed` | `closed` |
+| `EV` | `draft`, `verified`, `rejected` | `verified` |
+| `ACC` | `draft`, `approved`, `rejected` | `approved` |
+
+**Regel för `OR`-grenar och `rejected`:**  
+När två eller flera alternativ (`TK` eller `ARK`) har `satisfies` mot samma mål med `mode: OR` i en aktiv leveransskiva måste ett godkänt `BES` peka på **vinnande nod**, och förlorande alternativ sättas till `status: rejected`. Noder med `status: rejected` bevaras för spårbarhet men exkluderas automatiskt ur `slice`, `plan`, `next` och aktiva `validate`-krav.
+
 ---
 
 ## 4. Pythonmotorn (`tools/work.py`) – Kontext-, mandat- och tokeneffektivitet
@@ -205,7 +229,7 @@ python tools/work.py context --phase arch [--domain kassa]
 # 4. Realistisk leverans- och byggplan (topologisk ordning, ärvda blockerare, kritisk linje)
 python tools/work.py plan [--delivery LEV-02]
 
-# 5. Nästa godkända, körbara uppgifter med beräknad komplexitetsnivå (low / strong)
+# 5. Nästa godkända, lediga, körbara uppgifter med beräknad komplexitetsnivå (low / strong)
 python tools/work.py next
 
 # 6. Kirurgiskt kontextutsnitt för en specifik Task, Story eller granskning
@@ -222,17 +246,17 @@ python tools/work.py validate
 ```
 
 ### 4.2 Tvåblocks-utdata, obligatoriskt beroendearv och leveransskärning i `slice`
-För att hålla modellens uppmärksamhet skarp, prioritera obligatorisk kontext framför blind nedskärning och möjliggöra återanvändning av statisk projektkontext (prompt-cache) skriver `work.py slice` ut **ren Markdown i två fasta block** samt en kort tokenuppskattning:
+För att hålla modellens uppmärksamhet skarp och prioritera obligatorisk kontext framför blind nedskärning skriver `work.py slice` ut **ren Markdown i två fasta block** samt en kort tokenuppskattning:
 
-1. **Block 1 – Statiskt projektprefix (identiskt mellan anrop):** Det extraherade agentkontraktet från §7 (mellan `AGENT-CONTRACT`-markörerna), globala `IFK` (`scope: global`) och låsta `ARK` (`approved`/`locked`), helt utan tidsstämplar eller rörliga fält.
+1. **Block 1 – Statiskt projektprefix (identiskt mellan anrop):** Det extraherade agentkontraktet från §7 (mellan `AGENT-CONTRACT`-markörerna), globala `IFK` (`scope: global`) och godkända `ARK` (`status: approved`), helt utan tidsstämplar eller rörliga fält. *(Ger förutsägbar struktur och kan ge prompt-cache-vinst när Block 1 injiceras som fast systemkontext eller återanvänds mellan upprepade `slice`-anrop i samma session; körs `status` före `slice` i en vanlig chatt är prefixet däremot nytt per session.)*
 2. **Block 2 – Uppgiftsspecifikt utsnitt efter profil (med leveransskärning och beroendearv):**
-   - **Obligatoriskt arv i alla utförandeprofiler (`lean` och `deep`):**
+   - **Obligatoriskt arv i utförandeprofiler (`lean` och `deep`):**
      - Acceptansvillkor (`ac`) skrivs alltid ut för direkt implementerade `US`.
-     - Ärvda olösta hårda blockerare (`DEP`, `AVV`, olåst `ARK`, öppet `BES`) och kopplade `RISK` synliggörs så att en Task aldrig saknar överordnade villkor från sin `US`/`EP`.
-     - Indirekt relevanta `TK` (och deras `BES`/`RISK`) hämtas kirurgiskt via **TF-snittet**: de `TK` som verifieras av samma leveransskopade `TF` som validerar Taskens `US`. På så vis får t.ex. en Task som bara kopplas till en `US` ändå med berörda tekniska kontrakt utan att hela grafen dras in.
+     - Ärvda olösta hårda blockerare (`DEP`, `AVV`, olåst `ARK`, öppet `BES`, ofärdiga `US`/`EP`/`TK` i `depends_on`) och kopplade `RISK` (via `mitigates` och `RISK.affects`) synliggörs.
+     - Indirekt relevanta icke-`rejected` `TK` (och deras `BES`/`RISK`) hämtas både via **TF-snittet** (de `TK` som verifieras av samma leveransskopade `TF` som validerar Taskens `US`) **och** via `TK --satisfies--> US` samt `TK --satisfies--> FK <--derives-- US` (för `FK` i leveransen). Därmed hittas relevanta `TK` även när E2E-test och enhets-/kontraktstest ligger på olika `TF`.
      - **Leveransskärning av `TF`:** När fokusnoden tillhör en leverans (`delivery`) filtreras kopplade `TF` i **samtliga** profiler (`lean`, `deep`, `review`) till aktuell leverans (eller leveransoberoende `TF`) så att senare leveransers testfall inte läcker in.
-   - `--profile lean` *(för välavgränsad kodning och snabba `low`-modeller)*: Direkt kopplade krav, `US` med `ac`, `TF`-kopplade `TK`, ärvda blockerare/risker, berörda `BES`, exakt `write_scope`, verifierade `read_refs`, leveransskopade `TF` och `verify_cmd`. All övrig grafhistorik strippas.
-   - `--profile deep` *(för komplexa flöden, arkitekturkänslig kod och `strong`-modeller)*: Full spårbarhetsgren (`BEH` → `T` inkl. `US.ac` och `TF`-kopplade `TK`), 1–2 hopp till angränsande beroenden, aktiva `DEP`/`RISK`, `BES`-historik och eventuella `AVV`/`CR`.
+   - `--profile lean` *(för välavgränsad kodning och snabba `low`-modeller)*: Direkt kopplade krav, `US` med `ac`, relevanta `TK`, ärvda blockerare/risker, berörda `BES`, exakt `write_scope`, verifierade `read_refs`, leveransskopade `TF` och `verify_cmd`. All övrig grafhistorik strippas.
+   - `--profile deep` *(för komplexa flöden, arkitekturkänslig kod och `strong`-modeller)*: Full spårbarhetsgren (`BEH` → `T` inkl. `US.ac` och relevanta `TK`), 1–2 hopp till angränsande beroenden, aktiva `DEP`/`RISK`, `BES`-historik och eventuella `AVV`/`CR`.
    - `--profile review` *(för oberoende granskning i steg 12)*: Ursprungligt `BEH`, `FK`/`IFK`, `US` (`ac`), leveransskopade `TF` + aktuell `git diff` och testutfall. Utförarens egna chattresonemang utelämnas medvetet för att förhindra konfirmeringsbias.
 
 Om ett `--profile lean`-utsnitt överskrider budgeten i `config.yaml` varnar `work.py` direkt – en konkret signal om att Tasken är för grovt skuren och bör delas upp eller köras i `--profile deep`.
@@ -242,10 +266,11 @@ Metoden skiljer skarpt mellan fyra tillstånd så att en agent aldrig tjuvstarta
 - **Planerad (`draft`):** Beskriven i en leveransskiva, men inte klar eller godkänd för start.
 - **Tekniskt möjlig:** Interna beroenden klara i `plan`, men saknar ännu aktivt leveransmandat eller stoppas av externt villkor.
 - **Körbar & godkänd för genomförande (`work.py next`):** En Task erbjuds av `work.py next` **endast** när samtliga villkor är uppfyllda:
-  1. `status` är uttryckligen `ready` (aldrig `draft`),
-  2. Taskens `delivery` (`LEV`) har aktivt byggmandat (`status: active` eller `in_progress`),
-  3. samtliga direkta hårda `depends_on` är klara, och
-  4. inga direkta eller **ärvda** hårda blockerare finns längs `EP ← US ← T` eller `TK ← T` (olösta hårda `DEP`, öppna `AVV`, olåsta `ARK` eller öppna `BES`).
+  1. `status` är uttryckligen `ready` (aldrig `draft` eller `rejected`),
+  2. Taskens `delivery` (`LEV`) har aktivt byggmandat (`status: active`),
+  3. ingen öppen Git-gren (`task/<T-ID>-*`, lokalt eller på `origin`) visar att uppgiften redan är påbörjad av en annan session/agent,
+  4. samtliga direkta hårda `depends_on` är klara, och
+  5. inga direkta eller **ärvda** hårda blockerare finns längs `EP ← US ← T` eller `TK ← T` — inklusive samtliga ofärdiga hårda `depends_on` (`EP`, `US`, `TK`, `T`, `DEP`, `ARK`), öppna `AVV`, ej godkända `ARK` samt öppna `BES` på berörda `FK`, `US`, `TK` eller `ARK`.
 
 `work.py plan` använder samma beroendearv för både `US` och `T`, redovisar även externa mjuka beroenden (`soft`) och markerar tydligt när en `T` blockeras av en inaktiv (`draft`) leveransskiva.
 
@@ -263,12 +288,12 @@ För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en re
 
 ### 4.4 Graf- och kvalitetshygien i `work.py validate` och `check-scope`
 `validate` håller modellen frisk över tid utan manuell detaljgranskning av råfiler:
-- Giltig YAML-syntax och välformade relationsposter i samtliga filer i `matrix/` (inga dubblett-ID:n, brutna ID-referenser, cykler i `depends_on` eller ogiltiga länkriktningar enligt §3.3). Övriga kommandon avbryter direkt (`fail-fast`) vid inläsningsfel.
-- Obruten spårbar koppling uppåt till `BEH` för `FK`, `IFK`, `US`, `TK` och `T` (undantaget rena `LEV-00`/teknik-Tasks kopplade till `ARK`).
-- I **aktiva leveransskivor** (`status: active` / `in_progress`):
-  - Alla `OR`-grenar har ett kopplat godkänt `BES` så att två motstridiga lösningar aldrig ligger aktiva samtidigt.
-  - Alla UI-berörda `US` (`ui: true`) har ett kopplat godkänt design-`BES` med uttrycklig `category: design` (eller `ui`).
-  - Alla tillämpliga krav (`US`, `FK`, `IFK`) i aktiv leverans samt alla höga/kritiska `RISK` har minst ett kopplat `TF` (`verifies` / `validates` / `mitigates`).
+- Giltig YAML-syntax, välformade relationsposter och strikt kontroll av tillåtna `status`-värden (§3.5) i samtliga filer i `matrix/` (inga dubblett-ID:n, brutna ID-referenser, cykler i `depends_on` eller ogiltiga länkriktningar enligt §3.3). Övriga kommandon avbryter direkt (`fail-fast`) vid inläsningsfel.
+- Obruten spårbar koppling uppåt till `BEH` för icke-`rejected` `FK`, `IFK`, `US`, `TK` och `T` (undantaget rena `LEV-00`/bootstrap- och teknik-Tasks kopplade till `ARK`).
+- I **aktiva leveransskivor** (`status: active`) som **inte** är bootstrap (`bootstrap: true` / `LEV-00`):
+  - För `OR`-grenar får högst en icke-`rejected` gren ligga aktiv och ett godkänt `BES` måste peka på vinnande gren (förlorande grenar sätts till `status: rejected`).
+  - Alla UI-berörda `US` (`ui: true`) har ett kopplat godkänt design-`BES` med `category: design` (eller `ui`) — antingen direkt på `US`, ärvt från dess `EP`, eller via en godkänd global UI-`ARK` märkt `category: design`.
+  - Alla tillämpliga krav (`US`, `FK`, `IFK`) i aktiv leverans samt de höga/kritiska `RISK` som berör leveransen (via `RISK.affects` eller leveransens `TK`/`ARK`/`TF`) har minst ett kopplat `TF` (`verifies` / `validates` / `mitigates`).
 - Alla `read_refs` på `ready`-markerade Tasks existerar på disk, och inga `summary`-fält överskrider `max_summary_chars` eller innehåller kodblock (` ``` `).
 
 `check-scope <T-ID>` kontrollerar unionen av **committade** ändringar (`<base>...HEAD`), **ocommittade** ändringar i arbetskopian (`HEAD`) samt **untracked** ej ignorerade filer mot Taskens `write_scope`, och säkerställer att ingen produktionskod importerar från `spikes/`.
@@ -279,39 +304,39 @@ För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en re
 
 ### 5.1 Så kan valfri LLM läsa och fortsätta utan chatthistorik
 Ingen kunskap får låsas in i ett enskilt AI-verktygs chattminne. Varje ny session – oavsett om man byter verktyg, modellfamilj eller återupptar arbetet dagen efter – startar med samma tre deterministiska steg:
-1. `python tools/work.py status` för att se aktiv leveransskiva, öppna beslut/avvikelser och godkända körbara uppgifter.
+1. `python tools/work.py status` för att se aktiv leveransskiva, öppna beslut/avvikelser och godkända, lediga Tasks.
 2. `python tools/work.py slice <ID> --profile <lean|deep|review>` för att ladda exakt de krav, acceptansvillkor, arkitekturregler, ärvda blockerare, referenser och det korta agentkontrakt (§7) som gäller uppgiften.
 3. Vid fortsatt arbete på en befintlig gren (`task/T-xxx-...`): kontrollera faktisk kodstatus med `git status`, `git log --oneline origin/main..HEAD`, `git diff origin/main...HEAD` och kör `verify_cmd`.
 
-### 5.2 Disciplinerad exekvering mot scope creep
-- **En gren och PR per Task:** `task/T-014-payment-webhook` (gärna som öppen Draft PR så pågående arbete syns för alla miljöer).
-- **Hård `write_scope`-disciplin:** Modellen får bara ändra filer inom Taskens `write_scope` och gör kontinuerliga delcommits vid gröna delsteg. `work.py check-scope` fångar även ocommittade och ospårade (`untracked`) filer utanför `write_scope`. Om en fil utanför `write_scope` behöver ändras stannar modellen och flaggar behovet istället för att tyst bygga ut uppgiften.
+### 5.2 Disciplinerad exekvering och ren kodgren mot scope creep
+- **Ren kodgren per Task (ingen krock med `matrix/`):** En gren `task/T-014-payment-webhook` (gärna öppen Draft PR) rör **enbart** kod och tester inom Taskens `write_scope` — aldrig `matrix/`. Därmed undviks både `check-scope`-krockar och merge-konflikter i `matrix/` vid parallella Tasks. `work.py next` känner igen aktiva `task/<T-ID>-*`-grenar (lokalt och på `origin`) och undviker dubbelbokning. `EV`, ev. `AVV` och `status: done` registreras i `matrix/` vid granskning/merge.
+- **Hård `write_scope`-disciplin:** `work.py check-scope` fångar committade, ocommittade och ospårade (`untracked`) filer utanför `write_scope`. Om en fil utanför `write_scope` behöver ändras stannar modellen och rapporterar `BLOCKERAD: SCOPE`.
 - **Oberoende granskning och nödstopp mot dyra loopar:** Granskning i steg 12 sker med `--profile review` (i ny kontext och gärna annan modellfamilj) inklusive minst ett eget negativt prov. Om samma testfall eller `AVV` misslyckas **2 gånger i rad** avbryts gissningsloopen, läget dokumenteras på PR:en och uppgiften eskaleras till starkare modell eller produktägaren.
 
 ### 5.3 Agil ändringshantering utan nya årsringar (`CR` + tvåskiktad `impact`)
-Krav och insikter får och ska kunna ändras under resans gång – men aldrig genom tysta specialfall direkt i koden:
-1. Skapa eller uppdatera ändringen via en `CR` i `matrix/changes.yaml` som pekar ut berörda noder (`amends`).
-2. Kör `python tools/work.py impact <ID>`. För att både fånga berörda användarflöden vid ändring av delade `TK`/`ARK` och undvika att hela projektet dras in via globala `IFK` redovisar `impact` två tydligt åtskilda nivåer:
-   - **Direkt påverkan (måste omprövas/omverifieras):** Nedströms-BFS kombinerat med icke-transitiv 1-hoppsutvidgning från påverkade `TF` via `TF --validates--> US` samt `US <--implements-- T <--evidences-- EV`, där berörda `T` och `EV` lyfts ut under *"Bör omverifieras (T / EV)"*.
-   - **Potentiell påverkan (kräver bedömning):** När startnoden är ett `TK` eller `ARK`, 1 hopp `satisfies` till `FK` eller icke-global `IFK` (`scope != global`) och 1 hopp inkommande `derives` till `US` som inte redan är direkt träffade. Globala `IFK` utesluts från potentiell spridning för att undvika helprojektsexplosion.
-3. Uppdatera berörda noder (och markera påverkade `T`/`EV` för omverifiering) innan eller i samband med kodändringen. På så sätt förblir arkitektur, kravmatris och kod i synk genom hela projektets livslängd.
+Krav, beslut och insikter får och ska kunna ändras under resans gång – men aldrig genom tysta specialfall direkt i koden:
+1. Skapa eller uppdatera ändringen via en `CR` i `matrix/changes.yaml` som pekar ut berörda noder (`amends`, inkl. `BES`).
+2. Kör `python tools/work.py impact <ID>`. För att både fånga berörda användarflöden vid ändring av delade `TK`/`ARK` och undvika helprojektsexplosion via globala `IFK` redovisar `impact` två tydligt åtskilda nivåer:
+   - **Direkt påverkan (måste omprövas/omverifieras):** Nedströms-BFS kombinerat med icke-transitiv 1-hoppsutvidgning från påverkade `TF` via `TF --validates--> US` samt `US <--implements-- T <--evidences-- EV` och `ACC --accepts--> US/EP/LEV`. Påverkade `T`, `EV` och `ACC` lyfts ut tydligt under *"Bör omverifieras / omprövas (T / EV / ACC)"*.
+   - **Potentiell påverkan (kräver bedömning):** Från startnoden om den är `TK`/`ARK` samt från nedströms träffade `TK` (vid t.ex. ändrad `ARK`), 1 hopp `satisfies` till `FK` eller icke-global `IFK` (`scope != global`) och 1 hopp inkommande `derives` till `US` som inte redan är direkt träffade. Globala `IFK` utesluts från potentiell spridning.
+3. Uppdatera berörda noder (och markera påverkade `T`/`EV`/`ACC` för omverifiering/omprövning) innan eller i samband med kodändringen. På så sätt förblir arkitektur, kravmatris och kod i synk genom hela projektets livslängd.
 
 ---
 
 ## 6. Risker och inbyggda motåtgärder
 
-| Risk | Motåtgärd i v0.6.2 |
+| Risk | Motåtgärd i v0.6.3 |
 |---|---|
 | **Årsringar och spagettikod återuppstår** | Hela målbilden (`BEH`/`FK`/`IFK`) kopplas till en sammanhängande `ARK`/`TK` i Horisont A innan funktionell produktionskod byggs, och ändringar går via `CR` + tvåskiktad `impact`. |
-| **Tjuvstart i inaktiv leverans eller förbi ärvda blockerare** | `work.py next` kräver både `status: ready`, aktiv leveransskiva (`LEV` i `active`/`in_progress`) och noll direkta eller ärvda hårda blockerare (`EP → US → T`, `TK → T`, öppna `AVV`/`BES`, olåsta `ARK`). |
-| **Blinda fläckar i `slice` eller `LEV`-läckage** | `slice` skriver alltid ut `US.ac`, inkluderar ärvda blockerare/risker, hämtar relevanta `TK` via leveransskopade `TF` och filtrerar `TF` till aktuell leverans i alla profiler. |
-| **Blinda fläckar vid ändring av delade `TK`/`ARK`** | `impact` skiljer direkt påverkan (inkl. `TF → US → T/EV`) från potentiell påverkan (`TK/ARK → FK/icke-global IFK ← US`) utan helprojektsexplosion via globala `IFK`. |
+| **Tjuvstart, dubbelbokning eller förbigångna blockerare** | `work.py next` kräver `status: ready`, aktiv `LEV`, ingen öppen `task/<T-ID>-*`-gren samt noll direkta eller ärvda hårda blockerare (`EP → US → T`, `TK → T`, öppna `AVV`/`BES`, olåsta `ARK`). |
+| **`write_scope`-krock med `matrix/`** | Task-grenen (`task/T-xxx-*`) rör bara kod/tester inom `write_scope`; `next` läser aktiva task-grenar i Git och `EV`/`done` bokförs vid granskning/merge. |
+| **Statusglidning och oavgjorda `OR`-grenar** | Låst statusmaskin per nodtyp (§3.5) validerad av `validate`; `OR`-val pekar ut vinnaren via `BES` och sätter förlorande alternativ till `status: rejected`. |
+| **Blinda fläckar i `slice` eller `LEV`-läckage** | `slice` skriver alltid ut `US.ac`, inkluderar ärvda blockerare och risker (inkl. `RISK.affects`), hämtar `TK` via både `TF`-snitt och `satisfies`/`derives` samt leveransfiltrerar `TF` i alla profiler. |
+| **Blinda fläckar vid ändring av delade `TK`/`ARK`** | `impact` skiljer direkt påverkan (inkl. `TF → US → T/EV/ACC`) från potentiell påverkan (`TK`/`ARK` och nedströms `TK` → `FK`/icke-global `IFK` ← `US`) utan helprojektsexplosion via globala `IFK`. |
 | **Blinda fläckar inom backend och drift** | Obligatorisk 6-punkts Backend- & Driftchecklista i `context --phase arch` samt krav på 2–3 tydliga alternativ i klartext inför produktägarens `BES`. |
-| **Hög tokenkostnad när matrisen blir stor** | Uppdelade YAML-filer med kort löptext + `refs` (inga kodblock/rapporter i matrisen) och kirurgisk utskärning via `work.py status` och `work.py slice`. |
-| **Scope creep under kodning (inkl. ocommittade filer)** | Låst `write_scope` per Task, maskinell kontroll med `work.py check-scope` på både committade, ocommittade och untracked filer samt strikt förbud mot import från `spikes/`. |
-| **Spårbarhetsteater (tomma testfall eller falskt designgodkännande)** | Tautologiska `TF` underkänns; aktiva leveranser kräver `TF` på krav och höga/kritiska risker samt explicit `category: design` på godkända design-`BES`. |
-| **Konfirmeringsbias vid AI-granskning** | `--profile review` visar bara krav, `ac`, leveransskopade `TF`, `git diff` och testutfall – aldrig utförarens egna motiveringar – och körs i ny kontext/annan modellfamilj. |
-| **Dyra rättningsloopar** | Max 2 rättningsförsök på samma test eller `AVV` före stopp och eskalering. |
+| **Scope creep under kodning (inkl. ocommittade filer)** | Låst `write_scope` per Task, maskinell kontroll med `work.py check-scope` på committade, ocommittade och untracked filer samt strikt förbud mot import från `spikes/`. |
+| **Spårbarhetsteater (tomma `LEV-00`-tester eller falskt design-`BES`)** | `LEV-00` (`bootstrap: true`) undantas från affärsrisk-`TF`; aktiva leveranser kräver `TF` för berörda krav/risker och explicit `category: design` (direkt eller ärvt via `EP`/UI-`ARK`). |
+| **Konfirmeringsbias och dyra rättningsloopar** | `--profile review` döljer utförarens chattresonemang och körs i ny kontext; max 2 rättningsförsök på samma test/`AVV` före stopp och eskalering. |
 | **Synkdrift mellan metod och agentkontrakt** | Agentkontraktet (§7) ligger inbakat i denna fil och extraheras maskinellt av `work.py`. |
 
 ---
@@ -321,12 +346,12 @@ Krav och insikter får och ska kunna ändras under resans gång – men aldrig g
 *Detta avsnitt är det normativa kontraktet för alla AI-modeller och verktyg. `tools/work.py contract` och `tools/work.py slice` läser automatiskt innehållet mellan markörerna nedan så att agenter inte behöver läsa hela specifikationen.*
 
 <!-- AGENT-CONTRACT:START -->
-### AGENTKONTRAKT v0.6.2 (Gäller alla AI-verktyg och modeller)
+### AGENTKONTRAKT v0.6.3 (Gäller alla AI-verktyg och modeller)
 
 1. **Läs alltid via `work.py`:** Starta varje ny session med `python tools/work.py status` och hämta uppgiftskontext via `python tools/work.py slice <ID> --profile <lean|deep|review>` (eller `context --phase arch` vid arkitekturarbete). Läs aldrig in hela `matrix/` i onödan.
-2. **Helhet och aktivt leveransmandat före produktionskod:** Skriv ingen produktionskod innan målbild (`BEH`/`FK`/`IFK`) och övergripande arkitektur/drift (`ARK`/`TK`/`BES`) är på plats, och arbeta enbart på `ready`-Tasks från `python tools/work.py next` inom en aktiv leveransskiva utan ärvda blockerare. Använd `spikes/` för engångstester och importera **aldrig** något från `spikes/` in i produktionskod.
-3. **Korta texter i matrisen:** Skriv enbart korta formuleringar (`summary`, 1–3 meningar) och `refs` i `matrix/*.yaml` – aldrig kodblock eller långa rapporter. Kör alltid `python tools/work.py validate` efter ändringar i `matrix/`.
-4. **Strikt `write_scope` vid kodning:** Arbeta i en dedikerad gren (`task/T-xxx-...`) och ändra enbart filer inom Taskens `write_scope`. Utför ingen oombädd refaktorering.
+2. **Helhet och aktivt leveransmandat före produktionskod:** Skriv ingen produktionskod innan målbild (`BEH`/`FK`/`IFK`) och övergripande arkitektur/drift (`ARK`/`TK`/`BES`) är på plats, och arbeta enbart på lediga `ready`-Tasks från `python tools/work.py next` inom en aktiv leveransskiva utan ärvda blockerare. Använd `spikes/` för engångstester och importera **aldrig** något från `spikes/` in i produktionskod.
+3. **Korta texter och låsta statusar i matrisen:** Skriv enbart korta formuleringar (`summary`, 1–3 meningar), giltiga statusvärden (§3.5) och `refs` i `matrix/*.yaml` – aldrig kodblock eller långa rapporter. Kör alltid `python tools/work.py validate` efter ändringar i `matrix/`.
+4. **Strikt `write_scope` på ren kodgren:** Arbeta i en dedikerad gren (`task/T-xxx-...`) och ändra enbart filer inom Taskens `write_scope` (rör inte `matrix/` på task-grenen; `EV` och `status: done` registreras vid granskning/merge). Utför ingen oombädd refaktorering.
    - Behöver en fil utanför `write_scope` ändras: stanna och rapportera `BLOCKERAD: SCOPE`.
    - Upptäcks ett fel i krav eller arkitektur: stanna och rapportera `BLOCKERAD: KRAV/CR` istället för att lappa runt i koden.
 5. **Fortsätta på pågående gren:** Kör alltid `git status`, `git log --oneline origin/main..HEAD`, `git diff origin/main...HEAD` och `verify_cmd` först. Lita aldrig på gamla chattminnen. Gör delcommits vid gröna delsteg och skriv beslut/blockeringar till PR:en eller repot.

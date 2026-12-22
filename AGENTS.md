@@ -1,6 +1,6 @@
 # AGENTS.md — HyperActivityDisc
 
-Detta repository styrs enligt metodspecifikation v0.6.2 (`docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md`).
+Detta repository styrs enligt metodspecifikation v0.6.3 (`docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md`).
 
 Starta varje ny session med:
 1. `python tools/work.py contract` — läs gällande agentkontrakt (§7).

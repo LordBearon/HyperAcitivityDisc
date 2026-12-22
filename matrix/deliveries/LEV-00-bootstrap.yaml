@@ -1,4 +1,4 @@
-# Leveransskiva LEV-00: Grundplatta (skapas före funktionell produktionskod)
+# Leveransskiva LEV-00: Grundplatta (bootstrap: true)
 
 - id: LEV-00
   type: LEV
@@ -7,3 +7,4 @@
     ARK innan funktionell kod skrivs.
   status: draft
   order: 0
+  bootstrap: true

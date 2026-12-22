@@ -136,7 +136,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
                 "type": "DEP",
                 "title": "Externt API",
                 "summary": "Tredjeparts-API för export.",
-                "status": "draft",
+                "status": "open",
                 "boundary": "external",
                 "hardness": "hard",
             },
@@ -145,8 +145,9 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
                 "type": "RISK",
                 "title": "Dataförlust",
                 "summary": "Osparade ändringar kan förloras vid felaktig import.",
-                "status": "draft",
+                "status": "open",
                 "severity": "critical",
+                "affects": ["FK-001", "TK-001"],
             },
         ],
     )
@@ -302,7 +303,7 @@ class TestWorkCLI(unittest.TestCase):
             # impact
             code, out, _ = run_cli("impact", "FK-001", root=root)
             self.assertEqual(code, 0)
-            self.assertIn("Bör omverifieras (T / EV)", out)
+            self.assertIn("Bör omverifieras / omprövas (T / EV / ACC)", out)
             self.assertIn("T-001", out)
             self.assertIn("EV-001", out)
 
@@ -695,13 +696,126 @@ class TestWorkCLI(unittest.TestCase):
 
             code, out, _ = run_cli("impact", "TK-001", root=root)
             self.assertEqual(code, 0)
-            self.assertIn("Bör omverifieras (T / EV)", out)
+            self.assertIn("Bör omverifieras / omprövas (T / EV / ACC)", out)
             self.assertIn("T-001", out)
             self.assertIn("EV-001", out)
             self.assertIn("`US-001`", out)
             self.assertIn("Potentiellt påverkade Stories (kräver bedömning)", out)
             self.assertIn("`US-002`", out)
             self.assertNotIn("US-003", out)
+
+    def test_v063_git_branch_claim_bootstrap_status_enum_or_and_graph_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            git("add", ".")
+            git("commit", "-m", "init")
+
+            # 1. Active task/<T-ID>-* git branch claims T-001 in next and plan
+            _, out_before, _ = run_cli("next", root=root)
+            self.assertIn("T-001", out_before)
+            git("branch", "task/T-001-in-progress")
+            _, out_after, _ = run_cli("next", root=root)
+            self.assertNotIn("T-001", out_after)
+            _, plan_after, _ = run_cli("plan", "--delivery", "LEV-01", root=root)
+            self.assertIn("pågående gren (task/T-001-*)", plan_after)
+            git("branch", "-D", "task/T-001-in-progress")
+
+            # 2. Locked status enum rejects synonym 'completed'
+            lev1 = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            lev1_bad = [dict(n) for n in lev1]
+            for n in lev1_bad:
+                if n["id"] == "T-001":
+                    n["status"] = "completed"
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev1_bad)
+            code_st, out_st, _ = run_cli("validate", root=root)
+            self.assertEqual(code_st, 1)
+            self.assertIn("ogiltig status 'completed'", out_st)
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev1)
+
+            # 3. Design-BES inherited from EP (without direct US link) + OR winner/rejected + CR->BES + RISK.affects
+            arch = yaml.safe_load((root / "matrix/03-arkitektur.yaml").read_text(encoding="utf-8"))
+            for n in arch:
+                if n["id"] == "BES-001":
+                    n["decides"] = ["EP-001"]  # inherited by US-001 via belongs_to
+                elif n["id"] == "TK-001":
+                    n["satisfies"] = [{"target": "FK-001", "mode": "OR"}]
+            arch.extend([
+                {
+                    "id": "TK-002",
+                    "type": "TK",
+                    "title": "Alternativ lösning",
+                    "summary": "Förlorande OR-alternativ.",
+                    "status": "draft",
+                    "satisfies": [{"target": "FK-001", "mode": "OR"}],
+                },
+                {
+                    "id": "BES-002",
+                    "type": "BES",
+                    "title": "Välj TK-001",
+                    "summary": "Låser TK-001 som vinnande gren.",
+                    "status": "approved",
+                    "decides": ["TK-001"],
+                },
+            ])
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+            # Two active OR branches must fail validate
+            code_or1, out_or1, _ = run_cli("validate", root=root)
+            self.assertEqual(code_or1, 1)
+            self.assertIn("Flera aktiva OR-grenar", out_or1)
+
+            # Mark losing TK-002 as rejected -> passes validate (EP design-BES inherited!) and TK-002 excluded from slice
+            for n in arch:
+                if n["id"] == "TK-002":
+                    n["status"] = "rejected"
+            write_yaml(root / "matrix/03-arkitektur.yaml", arch)
+            write_yaml(
+                root / "matrix/changes.yaml",
+                [{
+                    "id": "CR-001",
+                    "type": "CR",
+                    "title": "Ändra beslut BES-001",
+                    "summary": "Uppdatera designbeslutet via CR.",
+                    "status": "open",
+                    "amends": ["BES-001"],
+                }],
+            )
+            code_or2, out_or2, _ = run_cli("validate", root=root)
+            self.assertEqual(code_or2, 0, out_or2)
+            _, slice_out, _ = run_cli("slice", "T-001", "--profile", "lean", root=root)
+            self.assertIn("TK-001", slice_out)
+            self.assertNotIn("TK-002", slice_out)
+
+            # 4. ACC flagged in impact alongside T and EV
+            lev1_acc = yaml.safe_load((root / "matrix/deliveries/LEV-01-core.yaml").read_text(encoding="utf-8"))
+            lev1_acc.append({
+                "id": "ACC-001",
+                "type": "ACC",
+                "title": "Acceptans US-001",
+                "summary": "Godkänd story.",
+                "status": "approved",
+                "accepts": ["US-001"],
+            })
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev1_acc)
+            _, imp_out, _ = run_cli("impact", "TK-001", root=root)
+            self.assertIn("Bör omverifieras / omprövas (T / EV / ACC)", imp_out)
+            self.assertIn("ACC-001", imp_out)
+
+            # 5. LEV-00 bootstrap active does NOT fail on future business RISK without TF
+            lev0 = yaml.safe_load((root / "matrix/deliveries/LEV-00-bootstrap.yaml").read_text(encoding="utf-8"))
+            lev0[0]["status"] = "active"
+            lev0[0]["bootstrap"] = True
+            write_yaml(root / "matrix/deliveries/LEV-00-bootstrap.yaml", lev0)
+            for n in lev1_acc:
+                if n["id"] == "LEV-01":
+                    n["status"] = "draft"
+            lev1_no_tf = [n for n in lev1_acc if n["id"] not in {"TF-001", "EV-001"}]
+            write_yaml(root / "matrix/deliveries/LEV-01-core.yaml", lev1_no_tf)
+            code_b, out_b, _ = run_cli("validate", root=root)
+            self.assertEqual(code_b, 0, out_b)
 
     def test_repo_migrated_matrix_validates_and_impact_tk008(self) -> None:
         code, out, err = run_cli("validate", root=REPO_ROOT)
@@ -710,8 +824,9 @@ class TestWorkCLI(unittest.TestCase):
 
         code_i, out_i, _ = run_cli("impact", "TK-008", root=REPO_ROOT)
         self.assertEqual(code_i, 0)
-        self.assertIn("**Direkt påverkade noder:** 16", out_i)
+        self.assertIn("**Direkt påverkade noder:** 17", out_i)
         self.assertIn("**Potentiellt påverkade US:** 2", out_i)
+        self.assertIn("`RISK-006`", out_i)
         for uid in ("US-010", "US-014", "US-015", "US-019", "US-020", "US-021", "US-024", "US-025"):
             self.assertIn(uid, out_i)
         self.assertIn("`US-013`, `US-017`", out_i)

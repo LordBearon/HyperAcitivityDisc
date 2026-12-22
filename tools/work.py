@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.2).
+"""HyperActivityDisc — Python engine for AI-driven requirements & delivery (v0.6.3).
 
-Supports all 9 core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md §4:
+Supports all 9 core commands defined in docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md §4:
   status, contract, context, plan, next, slice, impact, check-scope, validate
 """
 from __future__ import annotations
@@ -19,7 +19,7 @@ from typing import Any
 import yaml
 
 # ---------------------------------------------------------------------------
-# Normative relation schema (v0.6.2 §3.3 + §3.4)
+# Normative relation schema & status state machine (v0.6.3 §3.3, §3.4, §3.5)
 # ---------------------------------------------------------------------------
 
 VALID_NODE_TYPES = {
@@ -32,27 +32,48 @@ RELATION_SCHEMA: dict[str, tuple[set[str], set[str]]] = {
     "derives": ({"FK", "IFK", "US"}, {"BEH", "FK", "IFK"}),
     "belongs_to": ({"US"}, {"EP"}),
     "satisfies": ({"TK", "ARK"}, {"FK", "IFK", "US"}),
-    "decides": ({"BES"}, {"ARK", "TK", "US", "FK"}),
+    "decides": ({"BES"}, {"ARK", "TK", "EP", "US", "FK"}),
     "depends_on": ({"EP", "US", "TK", "T"}, {"EP", "US", "TK", "T", "DEP", "ARK"}),
+    "affects": ({"RISK"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "DEP"}),
     "mitigates": ({"TK", "ARK", "TF"}, {"RISK"}),
     "verifies": ({"TF"}, {"FK", "IFK", "TK", "RISK"}),
     "validates": ({"TF"}, {"BEH", "US"}),
     "implements": ({"T"}, {"US", "TK", "FK", "IFK", "ARK"}),
     "evidences": ({"EV"}, {"TF", "T"}),
     "accepts": ({"ACC"}, {"LEV", "EP", "US"}),
-    "amends": ({"CR"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "TF"}),
+    "amends": ({"CR"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "BES", "TF"}),
     "blocks": ({"AVV"}, {"T", "TF", "US", "EP"}),
 }
 
-DONE_STATUSES = {"done", "completed", "verified", "approved", "accepted", "closed", "resolved", "locked"}
-ACTIVE_DELIVERY_STATUSES = {"active", "in_progress"}
+ALLOWED_STATUSES: dict[str, set[str]] = {
+    "LEV": {"draft", "active", "done"},
+    "BEH": {"draft", "approved", "rejected"},
+    "FK": {"draft", "approved", "rejected"},
+    "IFK": {"draft", "approved", "rejected"},
+    "ARK": {"draft", "approved", "rejected"},
+    "TK": {"draft", "approved", "rejected"},
+    "BES": {"draft", "approved", "rejected"},
+    "EP": {"draft", "ready", "in_progress", "done", "rejected"},
+    "US": {"draft", "ready", "in_progress", "done", "rejected"},
+    "TF": {"draft", "ready", "in_progress", "done", "rejected"},
+    "T": {"draft", "ready", "in_progress", "done", "blocked", "rejected"},
+    "DEP": {"open", "verified", "rejected"},
+    "RISK": {"open", "mitigated", "accepted", "closed"},
+    "AVV": {"open", "closed"},
+    "CR": {"open", "closed"},
+    "EV": {"draft", "verified", "rejected"},
+    "ACC": {"draft", "approved", "rejected"},
+}
+
+DONE_STATUSES = {"done", "approved", "verified", "mitigated", "accepted", "closed"}
+ACTIVE_DELIVERY_STATUSES = {"active"}
 READY_TASK_STATUSES = {"ready"}
-OPEN_AVV_STATUSES = {"open", "active", "in_progress", "draft"}
+OPEN_AVV_STATUSES = {"open"}
 
 CONTRACT_START = "<!-- AGENT-CONTRACT:START -->"
 CONTRACT_END = "<!-- AGENT-CONTRACT:END -->"
 
-BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.2 §2.1)
+BACKEND_OPS_CHECKLIST = """## Obligatorisk Backend- och Driftchecklista (v0.6.3 §2.1)
 
 Varje arkitekturförslag (`ARK`, `TK`, `RISK`, `BES`) måste uttryckligen besvara dessa 6 punkter (och ge 2–3 alternativ i klartext för väsentliga vägval):
 
@@ -107,7 +128,7 @@ class MatrixGraph:
         return dict(self.config.get("token_budgets", {}))
 
     def method_doc_path(self) -> Path:
-        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.2.md")
+        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.3.md")
         return self.root / rel
 
 
@@ -231,6 +252,37 @@ def is_done(node: dict[str, Any]) -> bool:
     return str(node.get("status", "")).lower() in DONE_STATUSES
 
 
+def is_rejected(node: dict[str, Any] | None) -> bool:
+    return bool(node) and str(node.get("status", "")).lower() == "rejected"
+
+
+def is_bootstrap_delivery(node: dict[str, Any] | None) -> bool:
+    return bool(node) and (bool(node.get("bootstrap")) or node.get("id") == "LEV-00")
+
+
+def active_task_branches(root: Path) -> set[str]:
+    """Return Task IDs (e.g. 'T-014') that already have an active local or origin task/<T-ID>-* branch."""
+    try:
+        proc = subprocess.run(
+            ["git", "for-each-ref", "--format=%(refname:short)", "refs/heads/task/", "refs/remotes/origin/task/"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return set()
+    if proc.returncode != 0:
+        return set()
+    claimed: set[str] = set()
+    for line in proc.stdout.splitlines():
+        ref = line.strip()
+        m = re.search(r"(?:^|/)task/(T-[A-Za-z0-9]+)(?:-|$)", ref)
+        if m:
+            claimed.add(m.group(1))
+    return claimed
+
+
 def active_blockers(graph: MatrixGraph, nid: str) -> list[str]:
     blockers = []
     for edge in graph.in_edges.get(nid, []):
@@ -249,26 +301,29 @@ def active_deliveries(graph: MatrixGraph) -> set[str]:
 
 
 def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
-    """Return sorted unresolved hard blockers (DEP/ARK/T/TK/BES/AVV) directly or inherited by nid."""
+    """Return sorted unresolved hard blockers (EP/US/TK/T/DEP/ARK/BES/AVV) directly or inherited by nid."""
     node = graph.nodes.get(nid)
-    if not node:
+    if not node or is_rejected(node):
         return []
 
     blockers: set[str] = set(active_blockers(graph, nid))
     ntype = node.get("type")
 
     def _collect_node_hard_deps_and_avv(target_id: str) -> None:
+        tnode = graph.nodes.get(target_id)
+        if is_rejected(tnode):
+            return
         blockers.update(active_blockers(graph, target_id))
         for e in graph.out_edges.get(target_id, []):
             if e.relation == "depends_on" and str(e.meta.get("hardness", "hard")).lower() == "hard":
                 dep_node = graph.nodes.get(e.target)
-                if not dep_node or not is_done(dep_node):
+                if not dep_node or (not is_done(dep_node) and not is_rejected(dep_node)):
                     blockers.add(e.target)
-        # Open BES directly deciding target_id blocks execution
+        # Open (draft) BES directly deciding target_id blocks execution
         for e in graph.in_edges.get(target_id, []):
             if e.relation == "decides":
                 bes = graph.nodes.get(e.source)
-                if bes and bes.get("type") == "BES" and not is_done(bes):
+                if bes and bes.get("type") == "BES" and not is_done(bes) and not is_rejected(bes):
                     blockers.add(e.source)
 
     if ntype == "US":
@@ -281,6 +336,8 @@ def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
                 continue
             tgt_id = ie.target
             tgt_node = graph.nodes[tgt_id]
+            if is_rejected(tgt_node):
+                continue
             _collect_node_hard_deps_and_avv(tgt_id)
             if tgt_node.get("type") == "ARK" and not is_done(tgt_node):
                 blockers.add(tgt_id)
@@ -288,13 +345,20 @@ def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
                 for be in graph.out_edges.get(tgt_id, []):
                     if be.relation == "belongs_to" and be.target in graph.nodes:
                         _collect_node_hard_deps_and_avv(be.target)
+                    elif be.relation == "derives" and graph.nodes.get(be.target, {}).get("type") == "FK":
+                        # Open BES on a derived FK blocks implementing tasks
+                        for fk_bes in graph.in_edges.get(be.target, []):
+                            if fk_bes.relation == "decides":
+                                bnode = graph.nodes.get(fk_bes.source)
+                                if bnode and bnode.get("type") == "BES" and not is_done(bnode) and not is_rejected(bnode):
+                                    blockers.add(fk_bes.source)
 
     blockers.discard(nid)
     return sorted(blockers)
 
 
 def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
-    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.2 §4.3."""
+    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.3 §4.3."""
     node = graph.nodes[tid]
     reasons: list[str] = []
 
@@ -337,7 +401,7 @@ def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
     has_tf = False
     for rid in related_ids:
         rnode = graph.nodes.get(rid)
-        if not rnode:
+        if not rnode or is_rejected(rnode):
             continue
         rtype = rnode.get("type")
         if rtype == "IFK" and str(rnode.get("scope", "")).lower() == "global":
@@ -363,18 +427,22 @@ def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
 
 
 def runnable_tasks(graph: MatrixGraph) -> list[tuple[str, str, list[str]]]:
-    """Return sorted list of (T-ID, tier, reasons) for ready tasks in active deliveries with no blockers."""
+    """Return sorted list of (T-ID, tier, reasons) for ready, unclaimed tasks in active deliveries with no blockers."""
     act_levs = active_deliveries(graph)
+    claimed_branches = active_task_branches(graph.root)
     results: list[tuple[str, str, list[str]]] = []
     for nid in sorted(graph.nodes):
         node = graph.nodes[nid]
-        if node.get("type") != "T":
+        if node.get("type") != "T" or is_rejected(node):
             continue
         status = str(node.get("status", "")).lower()
         if status not in READY_TASK_STATUSES:
             continue
         # Must belong to an active (mandated) delivery
         if node.get("delivery") not in act_levs:
+            continue
+        # Already claimed on an active task/<T-ID>-* git branch
+        if nid in claimed_branches:
             continue
         # Direct or inherited blockers (AVV, EP/US/TK hard DEP, unlocked ARK, open BES)
         if inherited_blockers(graph, nid):
@@ -386,7 +454,7 @@ def runnable_tasks(graph: MatrixGraph) -> list[tuple[str, str, list[str]]]:
                 hardness = str(e.meta.get("hardness", "hard")).lower()
                 if hardness == "hard":
                     tnode = graph.nodes.get(e.target)
-                    if not tnode or not is_done(tnode):
+                    if not tnode or (not is_done(tnode) and not is_rejected(tnode)):
                         hard_blocked = True
                         break
         if hard_blocked:
@@ -562,15 +630,17 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
     plan_types = {"EP", "US", "TK", "T"}
     selected: set[str] = set()
     for nid, node in graph.nodes.items():
-        if node.get("type") not in plan_types:
+        if node.get("type") not in plan_types or is_rejected(node):
             continue
         if delivery_filter:
             if node.get("delivery") == delivery_filter:
                 selected.add(nid)
             elif node.get("type") == "EP":
-                # Include EP if any US in this delivery belongs to it
+                # Include EP if any non-rejected US in this delivery belongs to it
                 if any(
-                    e.relation == "belongs_to" and graph.nodes.get(e.source, {}).get("delivery") == delivery_filter
+                    e.relation == "belongs_to"
+                    and not is_rejected(graph.nodes.get(e.source))
+                    and graph.nodes.get(e.source, {}).get("delivery") == delivery_filter
                     for e in graph.in_edges.get(nid, [])
                 ):
                     selected.add(nid)
@@ -583,6 +653,7 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
     ext_blockers: dict[str, list[str]] = defaultdict(list)
 
     act_levs = active_deliveries(graph)
+    claimed_branches = active_task_branches(graph.root)
     for nid in selected:
         for e in graph.out_edges.get(nid, []):
             if e.relation != "depends_on":
@@ -595,6 +666,8 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
                     soft_deps[nid].add(e.target)
             else:
                 tnode = graph.nodes.get(e.target)
+                if is_rejected(tnode):
+                    continue
                 if hardness == "hard" and (not tnode or not is_done(tnode)):
                     ext_blockers[nid].append(e.target)
                 elif hardness == "soft" and (not tnode or not is_done(tnode)):
@@ -603,13 +676,15 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
         for blk_id in inherited_blockers(graph, nid):
             if blk_id not in selected:
                 ext_blockers[nid].append(blk_id)
-        # Distinguish planned T in draft delivery from mandated executable T
+        # Distinguish planned T in draft delivery or already claimed on a task/ branch
         node = graph.nodes[nid]
         if node.get("type") == "T" and not is_done(node):
             deliv = node.get("delivery")
             if deliv not in act_levs:
                 deliv_status = graph.nodes.get(deliv, {}).get("status", "saknas") if deliv else "saknas"
                 ext_blockers[nid].append(f"inaktiv leverans ({deliv or 'ingen'} [{deliv_status}])")
+            if nid in claimed_branches:
+                ext_blockers[nid].append(f"pågående gren (task/{nid}-*)")
 
     # Kahn's algorithm in waves (topological layers)
     in_deg = {nid: len(hard_deps[nid]) for nid in selected}
@@ -837,18 +912,27 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
         b2.append("- **refs:** " + ", ".join(f"`{p}`" for p in node["refs"]))
     b2.append("")
 
-    # Direct neighbors
-    direct_targets = sorted({e.target for e in graph.out_edges.get(nid, []) if e.target in graph.nodes})
+    # Direct neighbors (excluding rejected nodes)
+    direct_targets = sorted({
+        e.target for e in graph.out_edges.get(nid, [])
+        if e.target in graph.nodes and not is_rejected(graph.nodes[e.target])
+    })
     own_tfs = {
         e.source for e in graph.in_edges.get(nid, [])
-        if e.relation in {"verifies", "validates"} and e.source in graph.nodes
+        if e.relation in {"verifies", "validates"}
+        and e.source in graph.nodes
+        and not is_rejected(graph.nodes[e.source])
     }
     target_tfs: set[str] = set()
     # For Tasks (T), also pull TFs verifying/validating implemented targets (US/TK/FK/IFK)
     if node.get("type") == "T" or not own_tfs:
         for dt in direct_targets:
             for e in graph.in_edges.get(dt, []):
-                if e.relation in {"verifies", "validates"} and e.source in graph.nodes:
+                if (
+                    e.relation in {"verifies", "validates"}
+                    and e.source in graph.nodes
+                    and not is_rejected(graph.nodes[e.source])
+                ):
                     target_tfs.add(e.source)
 
     node_delivery = node.get("delivery")
@@ -863,26 +947,50 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
             direct_tfs_set = scoped
     direct_tfs = sorted(direct_tfs_set)
 
-    # Indirectly relevant TKs discovered surgically via the delivery-scoped TF intersection
-    tf_linked_tks = sorted({
+    # Indirectly relevant non-rejected TKs discovered via:
+    # 1) delivery-scoped TF intersection (TF --verifies--> TK)
+    # 2) direct TK --satisfies--> US
+    # 3) TK --satisfies--> FK <--derives-- US (covers split E2E vs unit/contract tests)
+    indirect_tks: set[str] = {
         e.target for tf_id in direct_tfs
         for e in graph.out_edges.get(tf_id, [])
-        if e.relation == "verifies" and graph.nodes.get(e.target, {}).get("type") == "TK"
-    })
-    effective_targets = sorted(set(direct_targets) | set(tf_linked_tks))
+        if e.relation == "verifies"
+        and graph.nodes.get(e.target, {}).get("type") == "TK"
+        and not is_rejected(graph.nodes.get(e.target))
+    }
+    us_targets = [t for t in [nid, *direct_targets] if graph.nodes[t].get("type") == "US"]
+    for uid in us_targets:
+        for e in graph.in_edges.get(uid, []):
+            if e.relation == "satisfies" and graph.nodes.get(e.source, {}).get("type") == "TK" and not is_rejected(graph.nodes.get(e.source)):
+                indirect_tks.add(e.source)
+        for de in graph.out_edges.get(uid, []):
+            if de.relation == "derives" and graph.nodes.get(de.target, {}).get("type") == "FK":
+                for se in graph.in_edges.get(de.target, []):
+                    if se.relation == "satisfies" and graph.nodes.get(se.source, {}).get("type") == "TK" and not is_rejected(graph.nodes.get(se.source)):
+                        indirect_tks.add(se.source)
+
+    effective_targets = sorted(set(direct_targets) | indirect_tks)
 
     direct_bes = sorted({
         e.source for t in [nid, *effective_targets]
         for e in graph.in_edges.get(t, [])
-        if e.relation == "decides" and e.source in graph.nodes
+        if e.relation == "decides"
+        and e.source in graph.nodes
+        and not is_rejected(graph.nodes[e.source])
     })
 
     inh_blockers = inherited_blockers(graph, nid)
-    related_risks = sorted({
+    related_risks_set = {
         e.target for src in [nid, *effective_targets, *direct_tfs]
         for e in graph.out_edges.get(src, [])
         if e.relation == "mitigates" and graph.nodes.get(e.target, {}).get("type") == "RISK"
-    })
+    }
+    # Also include RISK nodes bound via RISK --affects--> any relevant target
+    for tgt in [nid, *effective_targets]:
+        for e in graph.in_edges.get(tgt, []):
+            if e.relation == "affects" and graph.nodes.get(e.source, {}).get("type") == "RISK":
+                related_risks_set.add(e.source)
+    related_risks = sorted(related_risks_set)
 
     if profile == "lean":
         reqs = [graph.nodes[t] for t in effective_targets if graph.nodes[t].get("type") in {"FK", "IFK", "US", "TK", "ARK"}]
@@ -913,7 +1021,10 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
             b2.append("")
 
     elif profile == "deep":
-        ancestors = sorted(set(_collect_ancestors(graph, nid)) | set(tf_linked_tks))
+        ancestors = sorted(
+            aid for aid in (set(_collect_ancestors(graph, nid)) | indirect_tks)
+            if not is_rejected(graph.nodes.get(aid))
+        )
         b2.append("## Full spårbarhetsgren uppåt (inkl. kopplade TK)")
         if ancestors:
             for aid in ancestors:
@@ -933,11 +1044,11 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
             nxt_f: set[str] = set()
             for cur in frontier:
                 for e in graph.out_edges.get(cur, []):
-                    if e.relation in {"depends_on", "mitigates"} and e.target in graph.nodes:
+                    if e.relation in {"depends_on", "mitigates"} and e.target in graph.nodes and not is_rejected(graph.nodes[e.target]):
                         hop_nodes.add(e.target)
                         nxt_f.add(e.target)
                 for e in graph.in_edges.get(cur, []):
-                    if e.relation in {"decides", "blocks", "amends"} and e.source in graph.nodes:
+                    if e.relation in {"decides", "blocks", "amends", "affects"} and e.source in graph.nodes and not is_rejected(graph.nodes[e.source]):
                         hop_nodes.add(e.source)
             frontier = nxt_f
 
@@ -957,7 +1068,7 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
             b2.append("")
 
     elif profile == "review":
-        ancestors = _collect_ancestors(graph, nid)
+        ancestors = [a for a in _collect_ancestors(graph, nid) if not is_rejected(graph.nodes.get(a))]
         review_nodes = [
             graph.nodes[a] for a in ancestors
             if graph.nodes[a].get("type") in {"BEH", "FK", "IFK", "US"}
@@ -1033,38 +1144,51 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
                 visited[e.target] = dist + 1
                 queue.append(e.target)
 
-    # Non-transitive 1-hop extension 1: affected TF --validates--> US, and US <--implements-- T <--evidences-- EV
+    # Non-transitive 1-hop RISK.affects pointing to start_id (avoids bouncing through RISK to unrelated subgraphs)
+    for e in graph.in_edges.get(start_id, []):
+        if e.relation == "affects" and graph.nodes.get(e.source, {}).get("type") == "RISK":
+            visited.setdefault(e.source, 1)
+
+    # Non-transitive 1-hop extension 1:
+    # affected TF --validates--> US, then US <--implements-- T <--evidences-- EV and US/EP/LEV <--accepts-- ACC
     tf_validated_us: list[tuple[str, int]] = []
     for nid, dist in list(visited.items()):
         if graph.nodes[nid].get("type") != "TF":
             continue
         for e in graph.out_edges.get(nid, []):
             if e.relation == "validates" and graph.nodes.get(e.target, {}).get("type") == "US":
-                if e.target not in visited:
+                if e.target not in visited and not is_rejected(graph.nodes[e.target]):
                     tf_validated_us.append((e.target, dist + 1))
     for uid, udist in tf_validated_us:
         visited.setdefault(uid, udist)
 
     for nid, dist in list(visited.items()):
-        if graph.nodes[nid].get("type") != "US":
-            continue
-        for e in graph.in_edges.get(nid, []):
-            if e.relation == "implements" and graph.nodes.get(e.source, {}).get("type") == "T":
-                if e.source not in visited:
-                    visited[e.source] = dist + 1
-                for ev_e in graph.in_edges.get(e.source, []):
-                    if ev_e.relation == "evidences" and graph.nodes.get(ev_e.source, {}).get("type") == "EV":
-                        if ev_e.source not in visited:
-                            visited[ev_e.source] = dist + 2
+        ntype = graph.nodes[nid].get("type")
+        if ntype == "US":
+            for e in graph.in_edges.get(nid, []):
+                if e.relation == "implements" and graph.nodes.get(e.source, {}).get("type") == "T":
+                    if e.source not in visited and not is_rejected(graph.nodes[e.source]):
+                        visited[e.source] = dist + 1
+                    for ev_e in graph.in_edges.get(e.source, []):
+                        if ev_e.relation == "evidences" and graph.nodes.get(ev_e.source, {}).get("type") == "EV":
+                            if ev_e.source not in visited and not is_rejected(graph.nodes[ev_e.source]):
+                                visited[ev_e.source] = dist + 2
+        if ntype in {"US", "EP", "LEV"}:
+            for ae in graph.in_edges.get(nid, []):
+                if ae.relation == "accepts" and graph.nodes.get(ae.source, {}).get("type") == "ACC":
+                    if ae.source not in visited and not is_rejected(graph.nodes[ae.source]):
+                        visited[ae.source] = dist + 1
 
-    # Non-transitive 1-hop extension 2 (potential impact for TK/ARK):
-    # TK/ARK --satisfies--> FK / non-global IFK <--derives-- US (excluding already-direct US)
+    # Non-transitive 1-hop extension 2 (potential impact for TK/ARK and downstream TKs):
+    # TK/ARK --satisfies--> FK / non-global IFK <--derives-- US (excluding already-direct or rejected US)
     potential_us: set[str] = set()
     snode = graph.nodes[start_id]
     if snode.get("type") in {"TK", "ARK"}:
         sat_sources = {start_id}
-        if snode.get("type") == "ARK":
-            sat_sources.update(nid for nid in visited if graph.nodes[nid].get("type") == "TK")
+        sat_sources.update(
+            nid for nid in visited
+            if graph.nodes[nid].get("type") == "TK" and not is_rejected(graph.nodes[nid])
+        )
         for src_id in sat_sources:
             for e in graph.out_edges.get(src_id, []):
                 if e.relation != "satisfies" or e.target not in graph.nodes:
@@ -1074,7 +1198,7 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
                 if ttype == "FK" or (ttype == "IFK" and str(tnode.get("scope", "")).lower() != "global"):
                     for de in graph.in_edges.get(e.target, []):
                         if de.relation == "derives" and graph.nodes.get(de.source, {}).get("type") == "US":
-                            if de.source not in visited:
+                            if de.source not in visited and not is_rejected(graph.nodes[de.source]):
                                 potential_us.add(de.source)
 
     affected = [(nid, d) for nid, d in visited.items() if nid != start_id]
@@ -1092,9 +1216,9 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
     for nid, dist in affected:
         by_type[str(graph.nodes[nid].get("type", "?"))].append((nid, dist))
 
-    reverify = [nid for nid, _ in affected if graph.nodes[nid].get("type") in {"T", "EV"}]
+    reverify = [nid for nid, _ in affected if graph.nodes[nid].get("type") in {"T", "EV", "ACC"}]
     if reverify:
-        lines.append("## Bör omverifieras (T / EV)")
+        lines.append("## Bör omverifieras / omprövas (T / EV / ACC)")
         for nid in sorted(reverify):
             n = graph.nodes[nid]
             lines.append(f"- **{nid}** [{n.get('status', 'draft')}] {n.get('title', '')}")
@@ -1202,9 +1326,16 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
 
     max_chars = graph.max_summary_chars
 
-    # 1. Node text hygiene + relation target existence + link direction checks
+    # 1. Node text hygiene + locked status enum (§3.5) + relation target existence + link direction checks
     for nid, node in sorted(graph.nodes.items()):
         ntype = node.get("type")
+        status = str(node.get("status", "")).lower()
+        if ntype in ALLOWED_STATUSES:
+            if not status or status not in ALLOWED_STATUSES[ntype]:
+                allowed_str = ", ".join(sorted(ALLOWED_STATUSES[ntype]))
+                errors.append(
+                    f"{nid} ({ntype}): ogiltig status '{node.get('status')}' (tillåtna enligt §3.5: {allowed_str})."
+                )
         summary = node.get("summary")
         if summary is None or not isinstance(summary, str) or not summary.strip():
             errors.append(f"{nid}: saknar giltig 'summary'.")
@@ -1242,7 +1373,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
                         errors.append(f"{nid}: ogiltigt depends_on.hardness '{meta['hardness']}' (måste vara hard eller soft).")
 
         # Check read_refs on ready-marked T
-        if ntype == "T" and str(node.get("status", "")).lower() in READY_TASK_STATUSES:
+        if ntype == "T" and status in READY_TASK_STATUSES:
             for ref in node.get("read_refs") or []:
                 ref_path = graph.root / str(ref)
                 if not ref_path.exists():
@@ -1271,7 +1402,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
         if color.get(nid, 0) == 0:
             dfs_cycle(nid, [])
 
-    # 3. Unbroken upward traceability to BEH (exempting LEV-00 / technical tasks linked to ARK)
+    # 3. Unbroken upward traceability to BEH (exempting rejected nodes and LEV-00/bootstrap/ARK tech tasks)
     def can_reach_beh(start: str) -> bool:
         seen = {start}
         q: deque[str] = deque([start])
@@ -1289,7 +1420,10 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
         node = graph.nodes[nid]
         if node.get("type") != "T":
             return False
-        if node.get("delivery") == "LEV-00":
+        deliv = node.get("delivery")
+        if deliv and is_bootstrap_delivery(graph.nodes.get(deliv)):
+            return True
+        if deliv == "LEV-00":
             return True
         for e in graph.out_edges.get(nid, []):
             if e.relation in {"implements", "depends_on"} and graph.nodes.get(e.target, {}).get("type") == "ARK":
@@ -1297,6 +1431,8 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
         return False
 
     for nid, node in sorted(graph.nodes.items()):
+        if is_rejected(node):
+            continue
         ntype = node.get("type")
         if ntype in {"FK", "IFK", "US", "TK", "T"}:
             if ntype == "T" and is_exempt_tech_task(nid):
@@ -1304,64 +1440,107 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
             if not can_reach_beh(nid):
                 errors.append(f"{nid} ({ntype}): saknar obruten spårbarhet uppåt till BEH.")
 
-    # 4. Active delivery checks: OR branches, UI design-BES, and TF coverage (§4.4)
-    act_levs = active_deliveries(graph)
+    # 4. Active non-bootstrap delivery checks: OR branches, UI design-BES, and scoped TF coverage (§4.4)
+    act_levs = {
+        lid for lid in active_deliveries(graph)
+        if not is_bootstrap_delivery(graph.nodes.get(lid))
+    }
     if act_levs:
-        # Collect targets of OR satisfies edges relevant to active deliveries
-        or_groups: dict[str, list[str]] = defaultdict(list)  # target_req -> [source TK/ARK]
         active_us = {
             nid for nid, n in graph.nodes.items()
-            if n.get("type") == "US" and n.get("delivery") in act_levs
+            if n.get("type") == "US" and n.get("delivery") in act_levs and not is_rejected(n)
         }
         active_reqs: set[str] = set(active_us)
         for uid in active_us:
-            active_reqs.update(_collect_ancestors(graph, uid))
+            active_reqs.update(a for a in _collect_ancestors(graph, uid) if not is_rejected(graph.nodes.get(a)))
 
+        # Active scope also includes non-rejected TKs/ARKs/TFs/Ts belonging to or satisfying active_reqs
+        active_scope: set[str] = set(active_reqs)
+        for nid, n in graph.nodes.items():
+            if is_rejected(n):
+                continue
+            if n.get("delivery") in act_levs:
+                active_scope.add(nid)
+            if n.get("type") in {"TK", "ARK"}:
+                if any(e.relation == "satisfies" and e.target in active_reqs for e in graph.out_edges.get(nid, [])):
+                    active_scope.add(nid)
+
+        # OR branches: at most one non-rejected winner, decided by an approved BES pointing to the winning node
+        or_groups: dict[str, list[str]] = defaultdict(list)  # target_req -> [non-rejected source TK/ARK]
         for nid, edges in graph.out_edges.items():
+            if is_rejected(graph.nodes.get(nid)):
+                continue
             for e in edges:
                 if e.relation == "satisfies" and str(e.meta.get("mode", "AND")).upper() == "OR":
                     if e.target in active_reqs or graph.nodes.get(nid, {}).get("delivery") in act_levs:
                         or_groups[e.target].append(nid)
 
         for target_req, sources in sorted(or_groups.items()):
-            # Check if any approved BES decides target_req or any of the OR branch sources
-            candidates = {target_req, *sources}
-            has_bes = any(
-                e.relation == "decides"
-                and graph.nodes.get(e.source, {}).get("type") == "BES"
-                and is_done(graph.nodes[e.source])
-                for c in candidates
-                for e in graph.in_edges.get(c, [])
-            )
-            if not has_bes:
+            unique_sources = sorted(set(sources))
+            if len(unique_sources) > 1:
                 errors.append(
-                    f"Oavgjord OR-gren i aktiv leverans för '{target_req}' ({', '.join(sorted(sources))}): saknar kopplat godkänt BES."
+                    f"Flera aktiva OR-grenar i aktiv leverans för '{target_req}' ({', '.join(unique_sources)}): "
+                    "peka ut vinnande nod via godkänt BES och sätt förlorande alternativ till status: rejected."
                 )
-
-        # UI-touching US in active deliveries must have an explicit design/ui BES
-        for uid in sorted(active_us):
-            unode = graph.nodes[uid]
-            if unode.get("ui") is True:
-                has_design_bes = any(
+            else:
+                winner = unique_sources[0]
+                has_bes = any(
                     e.relation == "decides"
                     and graph.nodes.get(e.source, {}).get("type") == "BES"
                     and is_done(graph.nodes[e.source])
-                    and str(graph.nodes[e.source].get("category", "")).lower() in {"design", "ui"}
-                    for e in graph.in_edges.get(uid, [])
+                    for e in graph.in_edges.get(winner, [])
+                )
+                if not has_bes:
+                    errors.append(
+                        f"Oavgjord OR-gren i aktiv leverans för '{target_req}' ({winner}): saknar godkänt BES som pekar på vinnande nod."
+                    )
+
+        # Global approved design/ui ARK (if any) that UI stories can inherit design-BES from
+        global_design_arks = {
+            aid for aid, anode in graph.nodes.items()
+            if anode.get("type") == "ARK"
+            and is_done(anode)
+            and str(anode.get("category", "")).lower() in {"design", "ui"}
+        }
+
+        def _has_approved_design_bes(target_id: str) -> bool:
+            return any(
+                e.relation == "decides"
+                and graph.nodes.get(e.source, {}).get("type") == "BES"
+                and is_done(graph.nodes[e.source])
+                and str(graph.nodes[e.source].get("category", "")).lower() in {"design", "ui"}
+                for e in graph.in_edges.get(target_id, [])
+            )
+
+        has_global_ui_design_bes = any(_has_approved_design_bes(aid) for aid in global_design_arks)
+
+        # UI-touching US in active deliveries must have an approved design/ui BES (direct, via EP, or global UI-ARK)
+        for uid in sorted(active_us):
+            unode = graph.nodes[uid]
+            if unode.get("ui") is True:
+                parent_eps = [
+                    e.target for e in graph.out_edges.get(uid, [])
+                    if e.relation == "belongs_to" and e.target in graph.nodes
+                ]
+                has_design_bes = (
+                    _has_approved_design_bes(uid)
+                    or any(_has_approved_design_bes(eid) for eid in parent_eps)
+                    or has_global_ui_design_bes
                 )
                 if not has_design_bes:
                     errors.append(
                         f"{uid}: UI-berörd US i aktiv leverans ({unode.get('delivery')}) saknar kopplat godkänt design-BES."
                     )
 
-        # Applicable requirements (US, FK, IFK) in active deliveries must have at least one TF
+        # Applicable requirements (US, FK, IFK) in active deliveries must have at least one non-rejected TF
         for rid in sorted(active_reqs):
             rnode = graph.nodes.get(rid)
-            if not rnode or rnode.get("type") not in {"US", "FK", "IFK"}:
+            if not rnode or is_rejected(rnode) or rnode.get("type") not in {"US", "FK", "IFK"}:
                 continue
             has_tf = any(
                 e.relation in {"verifies", "validates"}
                 and graph.nodes.get(e.source, {}).get("type") == "TF"
+                and not is_rejected(graph.nodes[e.source])
                 for e in graph.in_edges.get(rid, [])
             )
             if not has_tf:
@@ -1369,15 +1548,30 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
                     f"{rid} ({rnode.get('type')}): saknar kopplat testfall (TF) i aktiv leverans."
                 )
 
-        # High/critical risks must have at least one TF verifying or mitigating them
-        for rsk_id, rsk in sorted(graph.nodes.items()):
+        # High/critical risks relevant to active non-bootstrap deliveries must have at least one TF
+        relevant_risks: set[str] = set()
+        for rsk_id, rsk in graph.nodes.items():
             if rsk.get("type") != "RISK":
                 continue
             if str(rsk.get("severity", "")).lower() not in {"high", "critical"}:
                 continue
+            affects_active = any(
+                e.relation == "affects" and e.target in active_scope
+                for e in graph.out_edges.get(rsk_id, [])
+            )
+            mitigated_by_active = any(
+                e.relation in {"mitigates", "verifies"} and e.source in active_scope
+                for e in graph.in_edges.get(rsk_id, [])
+            )
+            if affects_active or mitigated_by_active:
+                relevant_risks.add(rsk_id)
+
+        for rsk_id in sorted(relevant_risks):
+            rsk = graph.nodes[rsk_id]
             has_tf = any(
                 e.relation in {"verifies", "mitigates"}
                 and graph.nodes.get(e.source, {}).get("type") == "TF"
+                and not is_rejected(graph.nodes[e.source])
                 for e in graph.in_edges.get(rsk_id, [])
             )
             if not has_tf:
@@ -1407,7 +1601,7 @@ def cmd_validate(graph: MatrixGraph, _args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="work.py",
-        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.2).",
+        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.3).",
     )
     parser.add_argument(
         "--root",
