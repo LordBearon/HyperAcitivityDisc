@@ -8,26 +8,8 @@ export const SUPPORTED_SCHEMA_VERSION = 1;
 export const PRIORITY_VALUES = Object.freeze(["high", "normal", "low", "none"]);
 export const THEME_MODE_VALUES = Object.freeze(["dark", "light"]);
 
-const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/**
- * Validates that a string is a real Gregorian calendar date in YYYY-MM-DD format.
- */
-export function isValidIsoDate(value) {
-  if (typeof value !== "string") return false;
-  const match = ISO_DATE_RE.exec(value);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
-  const dt = new Date(Date.UTC(year, month - 1, day));
-  return (
-    dt.getUTCFullYear() === year &&
-    dt.getUTCMonth() === month - 1 &&
-    dt.getUTCDate() === day
-  );
-}
+import { isValidIsoDate } from "./dates.js";
+export { isValidIsoDate };
 
 function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -63,6 +45,14 @@ export function createEmptyPlan() {
 export function validatePlanDocument(input) {
   const errors = [];
   const pushError = (code, path, message) => errors.push({ code, path, message });
+  // Unknown v1 keys cannot be dropped by normalization: reject the entire payload.
+  const rejectUnknownFields = (obj, path, allowed) => {
+    for (const key of Object.keys(obj)) {
+      if (!allowed.includes(key)) {
+        pushError("UNKNOWN_FIELD", `${path}.${key}`, "Field is not part of schemaVersion 1.");
+      }
+    }
+  };
 
   if (!isPlainObject(input)) {
     pushError("INVALID_ROOT", "$", "Plan payload must be a JSON object.");
@@ -73,20 +63,25 @@ export function validatePlanDocument(input) {
     pushError(
       "UNSUPPORTED_SCHEMA_VERSION",
       "$.schemaVersion",
-      `Unsupported schemaVersion '${String(input.schemaVersion)}'; expected ${SUPPORTED_SCHEMA_VERSION}.`
+      `Unsupported schemaVersion; expected ${SUPPORTED_SCHEMA_VERSION}.`
     );
     return { ok: false, errors };
   }
+
+  rejectUnknownFields(input, "$", ["schemaVersion", "meta", "presentation", "tracks", "actors", "activities", "dependencies"]);
 
   // Optional meta
   let metaTitle = "";
   if (input.meta !== undefined) {
     if (!isPlainObject(input.meta)) {
       pushError("INVALID_META", "$.meta", "meta must be an object when provided.");
-    } else if (input.meta.title !== undefined && typeof input.meta.title !== "string") {
-      pushError("INVALID_META_TITLE", "$.meta.title", "meta.title must be a string.");
-    } else if (typeof input.meta.title === "string") {
-      metaTitle = input.meta.title;
+    } else {
+      rejectUnknownFields(input.meta, "$.meta", ["title"]);
+      if (input.meta.title !== undefined && typeof input.meta.title !== "string") {
+        pushError("INVALID_META_TITLE", "$.meta.title", "meta.title must be a string.");
+      } else if (typeof input.meta.title === "string") {
+        metaTitle = input.meta.title;
+      }
     }
   }
 
@@ -100,6 +95,7 @@ export function validatePlanDocument(input) {
     if (!isPlainObject(input.presentation)) {
       pushError("INVALID_PRESENTATION", "$.presentation", "presentation must be an object when provided.");
     } else {
+      rejectUnknownFields(input.presentation, "$.presentation", ["themeMode", "fontId", "paletteId"]);
       if (input.presentation.themeMode !== undefined) {
         if (!THEME_MODE_VALUES.includes(input.presentation.themeMode)) {
           pushError(
@@ -140,6 +136,7 @@ export function validatePlanDocument(input) {
         pushError("INVALID_TRACK", p, "Track entry must be an object.");
         return;
       }
+      rejectUnknownFields(trk, p, ["id", "name", "order", "color"]);
       if (!isNonEmptyString(trk.id)) {
         pushError("MISSING_TRACK_ID", `${p}.id`, "Track id must be a non-empty string.");
       } else if (trackIds.has(trk.id)) {
@@ -178,6 +175,7 @@ export function validatePlanDocument(input) {
         pushError("INVALID_ACTOR", p, "Actor entry must be an object.");
         return;
       }
+      rejectUnknownFields(act, p, ["id", "name"]);
       if (!isNonEmptyString(act.id)) {
         pushError("MISSING_ACTOR_ID", `${p}.id`, "Actor id must be a non-empty string.");
       } else if (actorIds.has(act.id)) {
@@ -204,6 +202,7 @@ export function validatePlanDocument(input) {
         pushError("INVALID_ACTIVITY", p, "Activity entry must be an object.");
         return;
       }
+      rejectUnknownFields(act, p, ["id", "title", "startDate", "endDate", "trackIds", "actorIds", "priority", "parentId", "notes"]);
       if (!isNonEmptyString(act.id)) {
         pushError("MISSING_ACTIVITY_ID", `${p}.id`, "Activity id must be a non-empty string.");
       } else if (activityById.has(act.id)) {
@@ -217,10 +216,10 @@ export function validatePlanDocument(input) {
       const startOk = isValidIsoDate(act.startDate);
       const endOk = isValidIsoDate(act.endDate);
       if (!startOk) {
-        pushError("INVALID_START_DATE", `${p}.startDate`, `Invalid calendar date '${String(act.startDate)}'.`);
+        pushError("INVALID_START_DATE", `${p}.startDate`, "Invalid start calendar date; expected YYYY-MM-DD.");
       }
       if (!endOk) {
-        pushError("INVALID_END_DATE", `${p}.endDate`, `Invalid calendar date '${String(act.endDate)}'.`);
+        pushError("INVALID_END_DATE", `${p}.endDate`, "Invalid end calendar date; expected YYYY-MM-DD.");
       }
       if (startOk && endOk && act.startDate > act.endDate) {
         pushError(
@@ -236,7 +235,7 @@ export function validatePlanDocument(input) {
         const seenTrack = new Set();
         act.trackIds.forEach((tid, ti) => {
           if (!isNonEmptyString(tid) || !trackIds.has(tid)) {
-            pushError("UNKNOWN_TRACK_REF", `${p}.trackIds[${ti}]`, `Unknown track reference '${String(tid)}'.`);
+            pushError("UNKNOWN_TRACK_REF", `${p}.trackIds[${ti}]`, "Track reference must be an existing track ID.");
           } else if (seenTrack.has(tid)) {
             pushError("DUPLICATE_TRACK_REF", `${p}.trackIds[${ti}]`, `Duplicate track reference '${tid}'.`);
           } else {
@@ -252,7 +251,7 @@ export function validatePlanDocument(input) {
         const seenActor = new Set();
         actActorIds.forEach((aid, ai) => {
           if (!isNonEmptyString(aid) || !actorIds.has(aid)) {
-            pushError("UNKNOWN_ACTOR_REF", `${p}.actorIds[${ai}]`, `Unknown actor reference '${String(aid)}'.`);
+            pushError("UNKNOWN_ACTOR_REF", `${p}.actorIds[${ai}]`, "Actor reference must be an existing actor ID.");
           } else if (seenActor.has(aid)) {
             pushError("DUPLICATE_ACTOR_REF", `${p}.actorIds[${ai}]`, `Duplicate actor reference '${aid}'.`);
           } else {
@@ -265,7 +264,7 @@ export function validatePlanDocument(input) {
         pushError(
           "INVALID_PRIORITY",
           `${p}.priority`,
-          `priority must be one of ${PRIORITY_VALUES.join(", ")} (got '${String(act.priority)}').`
+          `priority must be one of ${PRIORITY_VALUES.join(", ")}.`
         );
       }
 
@@ -293,8 +292,9 @@ export function validatePlanDocument(input) {
     });
 
     // Second pass: validate parentId references and max hierarchy depth 1 (BES-005 / FK-005)
-    normalizedActivities.forEach((act, idx) => {
-      if (act.parentId === null) return;
+    input.activities.forEach((act, idx) => {
+      // Type errors are already reported during the first pass. Do not coerce invalid IDs.
+      if (!isPlainObject(act) || !isNonEmptyString(act.id) || !isNonEmptyString(act.parentId)) return;
       const p = `$.activities[${idx}].parentId`;
       if (act.parentId === act.id) {
         pushError("SELF_PARENT", p, `Activity '${act.id}' cannot be its own parent.`);
@@ -327,6 +327,7 @@ export function validatePlanDocument(input) {
         pushError("INVALID_DEPENDENCY", p, "Dependency entry must be an object.");
         return;
       }
+      rejectUnknownFields(dep, p, ["id", "fromId", "toId"]);
       if (!isNonEmptyString(dep.id)) {
         pushError("MISSING_DEPENDENCY_ID", `${p}.id`, "Dependency id must be a non-empty string.");
       } else if (depIds.has(dep.id)) {
@@ -335,13 +336,13 @@ export function validatePlanDocument(input) {
         depIds.add(dep.id);
       }
       if (!isNonEmptyString(dep.fromId) || !activityById.has(dep.fromId)) {
-        pushError("UNKNOWN_DEPENDENCY_FROM", `${p}.fromId`, `Unknown fromId '${String(dep.fromId)}'.`);
+        pushError("UNKNOWN_DEPENDENCY_FROM", `${p}.fromId`, "fromId must reference an existing activity.");
       }
       if (!isNonEmptyString(dep.toId) || !activityById.has(dep.toId)) {
-        pushError("UNKNOWN_DEPENDENCY_TO", `${p}.toId`, `Unknown toId '${String(dep.toId)}'.`);
+        pushError("UNKNOWN_DEPENDENCY_TO", `${p}.toId`, "toId must reference an existing activity.");
       }
       if (isNonEmptyString(dep.fromId) && dep.fromId === dep.toId) {
-        pushError("SELF_DEPENDENCY", p, `Dependency '${dep.id}' cannot connect '${dep.fromId}' to itself.`);
+        pushError("SELF_DEPENDENCY", p, `Dependency cannot connect '${dep.fromId}' to itself.`);
       }
       normalizedDependencies.push({
         id: dep.id,
