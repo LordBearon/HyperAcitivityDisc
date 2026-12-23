@@ -93,6 +93,22 @@ export function fromEpochDay(epochDay) {
   });
 }
 
+// ISO weeks start on Monday. Their Thursday determines the week-year.
+export function isoWeeks({startDate, endDate}) {
+  const first = toEpochDay(startDate);
+  const last = toEpochDay(endDate);
+  const monday = first - ((first + 3) % 7 + 7) % 7;
+  const weeks = [];
+  for (let day = monday; day <= last; day += 7) {
+    const thursday = day + 3;
+    const year = fromEpochDay(thursday).slice(0, 4);
+    const number = 1 + Math.floor((thursday - toEpochDay(year + "-01-01")) / 7);
+    weeks.push({key:year + "-W" + pad2(number), number,
+      startDate:fromEpochDay(Math.max(first, day)), endDate:fromEpochDay(Math.min(last, day + 6))});
+  }
+  return weeks;
+}
+
 export function addDays(iso, deltaDays) {
   if (!Number.isSafeInteger(deltaDays)) {
     throw new Error("Invalid delta: expected safe integer days.");

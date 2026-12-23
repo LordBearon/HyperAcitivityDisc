@@ -63,3 +63,6 @@ dialog>label{margin:18px 0}
 .focus-controls select,.focus-controls button{font-size:13px;padding:7px 5px}
 .focus-controls output{color:var(--muted);font-size:13px}
 .canvas .subdued{opacity:.32}
+.week-wheel{min-width:780px;min-height:780px}
+.comparison:has(.week-wheel){grid-template-columns:repeat(2,minmax(780px,1fr))}
+@media(max-width:1050px){.comparison:has(.week-wheel){grid-template-columns:1fr}}

@@ -1,6 +1,6 @@
 """Playwright checks of the standalone build. --story selects one flow; --file uses local HTML."""
 import argparse
-from datetime import datetime
+from datetime import datetime, date, timedelta
 import json
 import math
 import tempfile
@@ -18,7 +18,7 @@ STORY_CASES = {
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
-    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088",
+    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089",
 }
 
 
@@ -464,6 +464,9 @@ def exercise_story(p, story, allowed_navigation):
         data = sample(5)
         data["activities"][3].update(title="Årsdel", parentId="2")
         data["activities"][5].update(title="Årsdel låg", priority="low")
+    if story == "US-027":
+        data["activities"][0].update(title="Nyår", startDate="2021-01-01", endDate="2021-01-10")
+        data["activities"][1].update(title="Vår", startDate="2021-05-05", endDate="2021-05-15")
     p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
     p.goto(URL)
     load(data)
@@ -865,11 +868,96 @@ def exercise_story(p, story, allowed_navigation):
                     for node in root.iter():
                         assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
         assert save() == original
+    elif story == "US-027":
+        check_weeks(p, click, load)
     elif story == "US-026":
         check_focus(p, click, load, save, original)
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
+
+
+def check_weeks(p, click, load):
+    def download(action):
+        with p.expect_download() as dl:
+            click(action)
+        return dl.value.path()
+
+    def svg(table=False):
+        click("Exportera tabell (SVG)" if table else "Exportera SVG")
+        return download("Hämta SVG").read_bytes()
+
+    def keys(raw):
+        return [node.attrib["data-week"] for node in ET.fromstring(raw).iter() if "data-week" in node.attrib]
+
+    def expected(first, last):
+        return list(dict.fromkeys((first + timedelta(days=n)).strftime("%G-W%V")
+                                  for n in range((last-first).days+1)))
+
+    def check_chart(chart, weeks):
+        assert chart.locator("[data-week]").evaluate_all("ns=>ns.map(n=>n.dataset.week)") == weeks
+        assert chart.evaluate("""svg=>{
+            const labels = [...svg.querySelectorAll('text')];
+            const boxes = labels.map(n=>n.getBoundingClientRect());
+            return labels.every((n,i)=>{
+                if (!n.closest('[data-week]')) return true;
+                const a = boxes[i];
+                return a.height >= 10 && +n.textContent === +n.parentNode.dataset.week.slice(-2)
+                    && boxes.every((b,j)=>i===j || a.right<=b.left || b.right<=a.left ||
+                        a.bottom<=b.top || b.bottom<=a.top);
+            });
+        }""")
+
+    def pptx(wheel, gantt):
+        click("Exportera PowerPoint")
+        with zipfile.ZipFile(download("Hämta PowerPoint")) as z:
+            assert keys(z.read("ppt/media/wheel.svg")) == wheel
+            assert keys(z.read("ppt/media/gantt.svg")) == gantt
+            return z.read("ppt/slides/slide3.xml")
+
+    first = date(2021, 1, 1)
+    year = expected(first, date(2021, 12, 31))
+    quarter = expected(first, date(2021, 3, 31))
+    month = expected(first, date(2021, 1, 31))
+    both = expected(first, date(2022, 12, 31))
+    assert year[:2] == ["2020-W53", "2021-W01"]
+    chart = p.locator(".canvas svg")
+    original = download("Spara JSON").read_bytes()
+    table = svg(True)
+    assert not keys(svg())
+    slide = pptx([], [])
+    p.get_by_label("Sök aktivitet").fill("Nyår")
+    click("Visa veckonummer")
+    check_chart(chart, year)
+    assert keys(svg()) == year
+    p.get_by_label("Period", exact=True).select_option("1")
+    check_chart(chart, quarter)
+    chart.locator(".month").first.click()
+    check_chart(chart, month)
+    click("Tillbaka")
+    p.get_by_label("Period", exact=True).select_option("0")
+    click("Jämför två år")
+    check_chart(chart.first, year)
+    check_chart(chart.last, expected(date(2022, 1, 1), date(2022, 12, 31)))
+    click("Tillbaka till ett år")
+    click("Gantt")
+    period = p.get_by_label("Ganttperiod", exact=True)
+    for value, weeks in [("year", year), ("month", month), ("quarter", quarter), ("24", both)]:
+        period.select_option(value)
+        check_chart(chart, weeks)
+    expect(p.locator(".canvas .subdued")).to_have_count(1)
+    assert keys(svg()) == both
+    assert pptx(year, both) == slide
+    assert svg(True) == table
+    assert download("Spara JSON").read_bytes() == original
+    click("Dölj veckonummer")
+    expect(chart.locator("[data-week]")).to_have_count(0)
+    assert not keys(svg())
+    click("Årshjul")
+    expect(chart.locator("[data-week]")).to_have_count(0)
+    click("Visa veckonummer")
+    load(sample(5))
+    expect(p.get_by_text("Visa veckonummer", exact=True)).to_be_visible()
 
 
 def check_focus(p, click, load, save, original):
@@ -1028,7 +1116,7 @@ if __name__ == "__main__":
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
             # Reuse the remaining Story selectors once per network condition.
-            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026")
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027")
             for offline in ((True, False) if FILE else (True,)):
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:

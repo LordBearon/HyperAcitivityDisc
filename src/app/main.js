@@ -31,7 +31,7 @@ export function mountApp(root) {
   const storage = createSessionStorageState();
   let localOffer = hasLocalCopy().exists;
   let statusNote = "";
-  const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true, actorWarnings:true};
+  const view = {showWeeks:false,collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true, actorWarnings:true};
   root.setAttribute("data-app","hyperactivitydisc");
   root.setAttribute("data-theme",plan.presentation.themeMode);
   root.textContent = "HyperActivityDisc · lokal lagring: av";
@@ -64,6 +64,7 @@ export function mountApp(root) {
         plan = next;
         filters = {};
         view.collapsed.clear();
+        view.showWeeks = false;
         view.compare = false;
         view.span = "year";
         view.byActor = false;
@@ -295,7 +296,9 @@ export function mountApp(root) {
     toolbar.append(button(view.lines?"Dölj samband":"Visa samband",()=>show({lines:!view.lines})));
     const warningToggle = button(view.actorWarnings?"Dölj aktörsvarningar":"Visa aktörsvarningar",()=>show({actorWarnings:!view.actorWarnings}));
     warningToggle.setAttribute("aria-pressed",String(view.actorWarnings));
-    toolbar.append(warningToggle);
+    const weeks = button(view.showWeeks?"Dölj veckonummer":"Visa veckonummer",()=>show({showWeeks:!view.showWeeks}));
+    weeks.setAttribute("aria-pressed",String(view.showWeeks));
+    toolbar.append(warningToggle,weeks);
     const canvas = el("section",{className:"canvas"});
     if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
       ()=>show({compare:!view.compare})));
@@ -401,6 +404,7 @@ export function mountApp(root) {
             plan = res.plan;
             filters = {};
             view.collapsed.clear();
+            view.showWeeks = false;
             view.compare = false;
             view.span = "year";
             view.byActor = false;
