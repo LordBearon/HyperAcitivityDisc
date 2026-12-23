@@ -68,19 +68,29 @@ export function wheel(plan,view,style,edit,show,commit) {
   const actors = view.byActor && view.mode!=="Gantt";
   const bridges = [];
   if (actors) {
-    for (const t of tracks.slice(1)) {
-      const previous = tracks[t.index-1];
+    for (let trackIndex=1;trackIndex<tracks.length;trackIndex++) {
+      const t = tracks[trackIndex];
+      const previous = tracks[trackIndex-1];
+      const dimmed = view.actorFocus && view.actorFocus!==t.track.id && view.actorFocus!==previous.track.id;
       const pairs = t.items.map(item => ({
         item, other:previous.items.find(x=>x.a.id===item.a.id)
       })).filter(pair=>pair.other);
-      for (const [index,{item,other}] of pairs.entries()) {
+      const parallelCount = pairs.filter(({item,other})=>item.row-other.row !== 1).length;
+      const leftSlots = Math.ceil(parallelCount/2);
+      const rightSlots = parallelCount-leftSlots;
+      let connectorIndex = 0;
+      for (const {item,other} of pairs) {
         // With parallel activities, a full-width band would hide unrelated lanes.
-        // Place a narrow connector inside each shared interval instead.
+        // Place a narrow connector inside each shared interval away from the center badge.
         if (item.row-other.row !== 1) {
-          const u = item.start+(item.end-item.start)*(index+1)/(pairs.length+1);
+          const slot = connectorIndex++;
+          const offset = slot<leftSlots
+            ? 0.16+(0.22*(slot+1))/(leftSlots+1)
+            : 0.62+(0.22*(slot-leftSlots+1))/(rightSlots+1);
+          const u = item.start+(item.end-item.start)*offset;
           const [x1,y1] = point(radius(other.row),u);
           const [x2,y2] = point(radius(item.row),u);
-          const attrs = {x1,y1,x2,y2,"pointer-events":"none"};
+          const attrs = {x1,y1,x2,y2,"pointer-events":"none",...(dimmed?{opacity:.35}:{})};
           bridges.push(svg("line",{...attrs,stroke:style.bg,"stroke-width":5}),
             svg("line",{...attrs,class:"shared-arc","data-shared-id":item.a.id,
               stroke:style.accent,"stroke-width":2}));
@@ -90,6 +100,7 @@ export function wheel(plan,view,style,edit,show,commit) {
           style.accent,step);
         bridge.setAttribute("class","shared-arc");
         bridge.setAttribute("data-shared-id",item.a.id);
+        if (dimmed) bridge.setAttribute("opacity",.35);
         if (edit) bridge.onclick = ()=>edit(item.a);
         chart.append(bridge);
       }
