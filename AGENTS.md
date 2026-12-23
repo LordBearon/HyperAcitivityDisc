@@ -8,6 +8,10 @@ Starta varje ny session med:
 
 All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/work.py`.
 
+## Projektprofil
+
+Fristående offline-HTML (JavaScript/CSS), Node för bygge och Python för styrning. Ingen React Native/Expo, backend, databas eller driftsättning ingår. Arkitekturchecklistan används, men icke relevanta punkter markeras som ej tillämpliga med skäl. Läs inte native-referenser för webbuppgifter. Behåll befintliga sökvägar i matrisen och använd engelska namn för nya teknikmoduler.
+
 ## Kompletterande stöd vid kodutveckling (DevToolbox)
 
 Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](references/README.md)) används enbart som tekniskt och visuellt stöd i kodarbetet och **ersätter aldrig** `matrix/`, `tools/work.py` eller metodspecifikation v0.6.4:

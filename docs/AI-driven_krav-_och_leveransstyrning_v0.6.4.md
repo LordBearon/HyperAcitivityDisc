@@ -72,6 +72,7 @@ UI har ingen egen kolumn i kedjan; visuella behov och regler fångas i `BEH`, `F
 
 För att förhindra att en ny kodbas ärver gamla strukturer eller växer fram genom kortsiktiga påbyggnader använder metoden tre mekanismer innan och under bygget.
 
+<!-- ARCH-CHECKLIST:START -->
 ### 2.1 Obligatorisk Backend- och Driftchecklista (Steg 6–9)
 LLM:er tenderar att fokusera på "happy path"-funktionalitet om de inte styrs. När Pythonmotorn plockar ut underlag för arkitekturarbete (`work.py context --phase arch`) måste arkitekturförslaget (`ARK`, `TK`, `RISK`, `BES`) uttryckligen besvara sex punkter utifrån projektets `BEH`, `FK` och `IFK`:
 
@@ -83,6 +84,8 @@ LLM:er tenderar att fokusera på "happy path"-funktionalitet om de inte styrs. N
 6. **Legacy-migrering (vid ombyggnad):** Vilken data och vilka URL:er/integrationer måste migreras från det gamla systemet, och vad slängs enligt `BEH`-triagen?
 
 För varje väsentligt vägval presenterar LLM:en **2–3 alternativ i begriplig klartext** (med avvägning mellan *komplexitet, driftbörda, kostnad och risk*) så att produktägaren kan fatta ett välgrundat `BES`.
+
+<!-- ARCH-CHECKLIST:END -->
 
 ### 2.2 Utforskande Spikes (`spikes/`)
 För att slippa gissa kring oprövad teknik, externa API:er eller UI-koncept tillåts alltid isolerade prototyper och småtester i katalogen `spikes/` (t.ex. `spikes/payment-webhook-test/`):
