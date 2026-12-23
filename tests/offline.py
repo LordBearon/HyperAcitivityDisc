@@ -160,7 +160,7 @@ def exercise(p, allowed_navigation):
             with p.expect_download() as dl:
                 click("Hämta SVG")
             svg = ET.parse(dl.value.path()).getroot()
-            assert len(svg.findall(f".//{NS}g")) == 50
+            assert sorted(int(g.attrib["data-number"]) for g in svg.findall(f".//{NS}g[@data-number]")) == list(range(1, 51))
             assert bool(svg.findall(".//*[@marker-end]")) == lines
             labels = {node.text for node in svg.findall(f"{NS}text")}
             for i, a in enumerate(data["activities"]):
@@ -171,7 +171,7 @@ def exercise(p, allowed_navigation):
         click("Exportera SVG")
         with p.expect_download() as dl:
             click("Hämta SVG")
-        assert len(ET.parse(dl.value.path()).getroot().findall(f".//{NS}g")) == 15
+        assert sorted(int(g.attrib["data-number"]) for g in ET.parse(dl.value.path()).getroot().findall(f".//{NS}g[@data-number]")) == list(range(16, 31))
         p.get_by_label("Period", exact=True).select_option("0")
         click("Gantt")
         assert p.locator("[data-number]").count() == 50
@@ -181,9 +181,9 @@ def exercise(p, allowed_navigation):
         click(mode)
         selector = '[data-number="1"]'
         before = save()
-        drag(selector+" text", 24, 0, True)
+        drag(selector+" > text", 24, 0, True)
         assert save() == before
-        drag(selector+" text", 24, 0)
+        drag(selector+" > text", 24, 0)
         after = save()
         assert before["activities"][0]["startDate"] != after["activities"][0]["startDate"]
         assert before["activities"][1:] == after["activities"][1:]
@@ -195,16 +195,16 @@ def exercise(p, allowed_navigation):
         # Drop onto the adjacent track, retaining duration.
         first = save()["activities"][0]
         if mode == "Gantt":
-            drag(selector+" text", 0, 42)
+            drag(selector+" > text", 0, 42)
         else:
-            dx, dy = p.locator(selector+" text").evaluate("""label => {
+            dx, dy = p.locator(selector+" > text").evaluate("""label => {
               const svg = label.ownerSVGElement;
               const center = svg.viewBox.baseVal.width / 2;
               const angle = Math.atan2(label.y.baseVal[0].value-center,label.x.baseVal[0].value-center);
               const step = svg.getScreenCTM().a * 24;
               return [-Math.cos(angle)*step, -Math.sin(angle)*step];
             }""")
-            drag(selector+" text", dx, dy)
+            drag(selector+" > text", dx, dy)
         assert save()["activities"][0]["trackIds"] != first["trackIds"]
         load(data)
         p.locator('[data-number="1"]').wait_for()
@@ -349,7 +349,7 @@ def check_hierarchy(p, click, load, save, messages):
     load(family)
     expect(p.locator(".activity")).to_have_count(4)
     for number in [3, 4]:
-        p.locator(".activity").filter(has_text=f"Plan <{number-1}>").first.click()
+        p.get_by_title(f"{number}  Plan <{number-1}> & test", exact=True).click()
         parent = p.get_by_label("Huvudaktivitet", exact=True)
         if number == 4:
             assert parent.locator('option[value="2"]').count() == 0
@@ -864,7 +864,7 @@ def exercise_story(p, story, allowed_navigation):
     print(story, STORY_CASES[story], "representative technical flow OK")
 
 
-def run_exercise(browser, offline):
+def run_exercise(browser, offline, story=None):
     # Fresh context for each run; start observing before navigation.
     context = browser.new_context(offline=offline, viewport={"width": 1440, "height": 960})
     page = context.new_page()
@@ -879,8 +879,8 @@ def run_exercise(browser, offline):
     try:
         if not FILE:
             page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
-        if args.story:
-            exercise_story(page, args.story, allowed_navigation)
+        if story:
+            exercise_story(page, story, allowed_navigation)
         else:
             exercise(page, allowed_navigation)
         assert not errors, errors
@@ -898,9 +898,14 @@ if __name__ == "__main__":
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=pw.chromium.executable_path if Path(pw.chromium.executable_path).exists() else shutil.which("chromium"))
-        run_exercise(browser, offline=args.story not in ("US-014", "US-015"))
-        # TF-050: repeat the same six flows with network enabled on the actual local file.
-        # Delivery verification uses --file: run the network-on audit once.
-        if FILE and not args.story:
-            run_exercise(browser, offline=False)
+        if args.story:
+            run_exercise(browser, offline=args.story not in ("US-014", "US-015"), story=args.story)
+        else:
+            # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
+            # Reuse the six remaining Story selectors once per network condition.
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024")
+            for offline in ((True, False) if FILE else (True,)):
+                run_exercise(browser, offline=offline)
+                for story in additional_stories:
+                    run_exercise(browser, offline=offline, story=story)
         browser.close()
