@@ -15,6 +15,7 @@ HTML = Path(__file__).resolve().parents[1] / "dist/hyperactivitydisc.html"
 STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
+    "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
 }
 
 
@@ -228,7 +229,113 @@ def exercise(p):
         assert p.locator("[marker-end]").count() == 0
         click("Visa samband")
         assert save()["dependencies"] == pause["dependencies"]
+    check_actor_tracks(p, click, load, save)
+    check_hierarchy(p, click, load, save, messages)
+    check_period_comparison(p, click, load, save)
     assert p.evaluate("localStorage.length") == 0
+
+
+def check_actor_tracks(p, click, load, save):
+    click("Årshjul")
+    for order in ["XYZ", "XZY"]:
+        shared = sample(5)
+        shared["actors"] = [dict(id=x, name=x) for x in order]
+        shared["activities"] = shared["activities"][:2]
+        shared["activities"][0]["actorIds"] = ["X", "Y"]
+        shared["activities"][1]["actorIds"] = ["X"]
+        shared["dependencies"] = []
+        load(shared)
+        expect(p.locator(".activity")).to_have_count(2)
+        before = save()
+        click("Visa aktörsspår")
+        assert p.locator(".shared-arc").count() == int(order == "XYZ")
+        assert p.locator('[data-actor="Z"]').count() == 0
+        assert p.locator('[data-number="1"]').count() == 2
+        assert p.locator('[data-actor="X"]').count() == 2
+        for actor in ["X", "Y", "X"]:
+            p.get_by_label("Aktörsfokus").select_option(actor)
+            assert p.locator(f'[data-actor="{actor}"]').first.get_attribute("opacity") is None
+        click("Visa spår")
+        assert save() == before
+    for count in (2, 3):
+        data = sample(5)
+        data["activities"] = data["activities"][:count]
+        for item in data["activities"]:
+            item["actorIds"] = ["X", "Y"]
+        load(data)
+        expect(p.locator(".activity")).to_have_count(count)
+        click("Visa aktörsspår")
+        expect(p.locator(".shared-arc")).to_have_count(count)
+        for i in range(count):
+            expect(p.locator(f'[data-shared-id="{i}"]')).to_have_count(1)
+        click("Visa spår")
+    print("TF-037/087 actor focus, parallel shared arcs and JSON OK")
+
+
+def check_hierarchy(p, click, load, save, messages):
+    family = sample(5)
+    family["activities"] = family["activities"][:4]
+    load(family)
+    expect(p.locator(".activity")).to_have_count(4)
+    for number in [3, 4]:
+        p.locator(".activity").filter(has_text=f"Plan <{number-1}>").first.click()
+        parent = p.get_by_label("Huvudaktivitet", exact=True)
+        if number == 4:
+            assert parent.locator('option[value="2"]').count() == 0
+        parent.select_option("0")
+        click("Bekräfta")
+    assert p.locator(".child").count() == 2
+    p.locator(".activity").first.click()
+    assert p.get_by_label("Huvudaktivitet", exact=True).count() == 0
+    click("Avbryt")
+    click("Dölj delaktiviteter (2)")
+    assert p.locator("[data-number]").count() == 2
+    click("Gantt")
+    assert p.locator("[data-number]").count() == 2
+    saved = save()
+    assert [a["parentId"] for a in saved["activities"]] == [None, None, "0", "0"]
+    assert saved["dependencies"] == family["dependencies"]
+    click("Visa delaktiviteter (2)")
+    assert p.locator("[data-number]").count() == 4
+    invalid = json.loads(json.dumps(saved))
+    invalid["activities"][3]["parentId"] = "2"
+    load(invalid)
+    p.wait_for_timeout(200)
+    assert "HIERARCHY_DEPTH_EXCEEDED" in messages[-1]
+    assert save() == saved
+    p.reload()
+    load(saved)
+    p.locator(".child").first.wait_for()
+    assert save() == saved
+    print("TF-040/078 hierarchy, collapse, invalid import and reload OK")
+
+
+def check_period_comparison(p, click, load, save):
+    dates = sample(5)
+    dates["activities"] = dates["activities"][:2]
+    dates["activities"][0].update(startDate="2027-12-20", endDate="2028-01-10")
+    dates["activities"][1].update(startDate="2028-03-30", endDate="2028-04-02")
+    load(dates)
+    expect(p.locator(".year")).to_have_value("2027")
+    original = save()
+    click("Jämför två år")
+    assert p.locator(".comparison svg").count() == 2
+    assert p.locator('[data-number="1"]').count() == 2
+    click("Tillbaka till ett år")
+    click("Gantt")
+    period = p.get_by_label("Ganttperiod", exact=True)
+    period.select_option("24")
+    assert p.locator('[data-number="1"]').count() == 1
+    assert p.locator("svg text").filter(has_text="Jan").count() == 2
+    p.get_by_title("Nästa år").click()
+    for span, label, values in [("month", "Månad", ["3", "4"]), ("quarter", "Kvartal", ["1", "2"])]:
+        period.select_option(span)
+        for value in values:
+            p.get_by_label(label, exact=True).select_option(value)
+            assert p.locator('[data-number="2"]').count() == 1
+    period.select_option("year")
+    assert save() == original
+    print("TF-041/042/062 year comparison and Gantt periods OK")
 
 
 def exercise_story(p, story, allowed_navigation):
@@ -411,6 +518,14 @@ def exercise_story(p, story, allowed_navigation):
                 finally:
                     tab.close()
             assert save() == expected
+    elif story == "US-016":
+        check_actor_tracks(p, click, load, save)
+    elif story == "US-017":
+        messages = []
+        p.on("dialog", lambda d: (messages.append(d.message), d.dismiss()))
+        check_hierarchy(p, click, load, save, messages)
+    elif story == "US-018":
+        check_period_comparison(p, click, load, save)
     print(story, STORY_CASES[story], "representative technical flow OK")
 
 
