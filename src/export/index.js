@@ -104,6 +104,54 @@ export function exportGantt(plan, view, style, lines) {
   return new XMLSerializer().serializeToString(page);
 }
 
+// The activity table is a whole-plan presentation, independent of any plotted period,
+// actor focus, collapsed hierarchy or multiple visual occurrences of an activity.
+export function exportTable(plan, style) {
+  const numbers = new Map(plan.activities.map((a, i) => [a.id, i + 1]));
+  const headings = ["Nr", "Aktivitet", "Start", "Slut", "Spår", "Aktörer", "Del av"];
+  const rows = plan.activities.map(a => ({
+    id: a.id,
+    cells: [
+      String(numbers.get(a.id)), a.title, a.startDate, a.endDate,
+      listNames(plan.tracks, a.trackIds), listNames(plan.actors, a.actorIds),
+      a.parentId ? String(numbers.get(a.parentId)) : "",
+    ],
+  }));
+  const measure = measureTextWidth(style);
+  const widths = headings.map((heading, i) =>
+    Math.ceil(Math.max(measure(heading) * 1.2, ...rows.map(row => measure(row.cells[i]))) + 32));
+  const tableWidth = widths.reduce((sum, w) => sum + w, 0);
+  const heading = (plan.meta.title || "Min plan") + " · Aktivitetstabell";
+  const subtitle = "Hela planen · " + rows.length + " aktiviteter";
+  const width = Math.max(tableWidth, measure(heading) * 1.6, measure(subtitle)) + 48;
+  const headerY = 88, rowHeight = 38;
+  const height = headerY + (1 + Math.max(rows.length, 1)) * rowHeight + 24;
+  const page = svg("svg", { width, height, viewBox: "0 0 " + width + " " + height,
+    "font-family": style.font, "font-size": 16, fill: style.ink });
+  page.append(
+    svg("rect", { width, height, fill: style.bg }),
+    svg("text", { x: 24, y: 35, "font-size": 22, "font-weight": 700 }, heading),
+    svg("text", { x: 24, y: 62, fill: style.muted }, subtitle),
+  );
+  function appendRow(cells, index, id) {
+    const y = headerY + index * rowHeight;
+    const group = svg("g", id === undefined ? {} : { "data-activity-id": id });
+    group.append(svg("rect", { x: 24, y, width: tableWidth, height: rowHeight,
+      fill: index % 2 === 0 ? style.band : style.bg, stroke: style.grid }));
+    let x = 24;
+    cells.forEach((value, i) => {
+      if (i > 0) group.append(svg("line", { x1: x, y1: y, x2: x, y2: y + rowHeight, stroke: style.grid }));
+      group.append(svg("text", { x: x + 16, y: y + 25, "font-weight": index === 0 ? 700 : 400 }, value));
+      x += widths[i];
+    });
+    page.append(group);
+  }
+  appendRow(headings, 0);
+  rows.forEach((row, i) => appendRow(row.cells, i + 1, row.id));
+  if (!rows.length) page.append(svg("text", { x: 40, y: headerY + rowHeight + 25 }, "Inga aktiviteter"));
+  return new XMLSerializer().serializeToString(page);
+}
+
 /**
  * Export module entry point for HyperActivityDisc (ARK-001, ARK-005, BES-024).
  * All export pipelines run 100% locally without network access.

@@ -3,7 +3,7 @@ import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
-import { exportGantt, exportWheel, ganttPeriodLabel } from "../export/index.js";
+import { exportGantt, exportTable, exportWheel, ganttPeriodLabel } from "../export/index.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -94,25 +94,34 @@ export function mountApp(root) {
     }));
     const canExportWheel = view.mode==="Årshjul" && !view.byActor && !view.compare;
     const canExportGantt = view.mode==="Gantt";
-    if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>{
+    function svgDialog(heading, filename, buildSvg, showDiagramOptions) {
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
       const actorWarnings = el("input",{type:"checkbox",checked:view.actorWarnings});
+      dialog.append(el("h2",{},heading));
+      if (showDiagramOptions) dialog.append(
+        el("label",{className:"row"},lines,"Visa samband i bilden"),
+        el("label",{className:"row"},actorWarnings,"Visa aktörsvarningar i bilden"));
+      dialog.append(el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
+        download(buildSvg(lines.checked,actorWarnings.checked),"image/svg+xml",filename);
+        dialog.close();
+      },"primary")));
+      dialog.onclose = ()=>dialog.remove();
+      root.append(dialog);
+      dialog.showModal();
+    }
+    if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>{
       const heading = canExportGantt
         ? "Gantt · "+ganttPeriodLabel(view)
         : "Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year;
       const filename = canExportGantt ? "gantt.svg" : "årshjul.svg";
       const buildSvg = canExportGantt ? exportGantt : exportWheel;
-      dialog.append(el("h2",{},heading),
-        el("label",{className:"row"} ,lines,"Visa samband i bilden"),
-        el("label",{className:"row"},actorWarnings,"Visa aktörsvarningar i bilden"),
-        el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
-          download(buildSvg(plan,{...view,actorWarnings:actorWarnings.checked},style,lines.checked),"image/svg+xml",filename);
-          dialog.close();
-        },"primary")));
-      dialog.onclose = ()=>dialog.remove();
-      root.append(dialog);
-      dialog.showModal();
+      svgDialog(heading, filename, (lines,actorWarnings)=>buildSvg(plan,{...view,actorWarnings},style,lines), true);
+    }));
+    actions.append(button("Exportera tabell (SVG)",()=>{
+      const snapshot = plan;
+      svgDialog("Aktivitetstabell · Hela planen", "aktivitetstabell.svg",
+        ()=>exportTable(snapshot,style), false);
     }));
     if (downloadPending) actions.append(button("Bekräfta sparad fil",()=>{
       storage.hasUnsavedChanges = false;
