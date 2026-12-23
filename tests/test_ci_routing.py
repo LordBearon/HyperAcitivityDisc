@@ -52,8 +52,6 @@ class Routing(unittest.TestCase):
             (dict(branch="task/T-004-editor"), "T-004"),
             (dict(requested="US-010"), "US-010"),
             (dict(requested="LEV-01"), "LEV-01"),
-            (dict(branch="delivery/lev-01", draft="false"), "LEV-01"),
-            (dict(branch="integration/lev-02-method-065", draft="false"), "LEV-02"),
         ]:
             with self.subTest(selected=selected):
                 calls = self.commands(**args, graph=graph)
@@ -65,8 +63,9 @@ class Routing(unittest.TestCase):
                     self.assertEqual(browser, ["python tests/offline.py --file"])
                 if selected.startswith("T-"):
                     self.assertTrue(any("check-scope" in cmd for cmd, _ in calls))
-        draft = self.commands(branch="delivery/lev-01", files=["matrix/config.yaml"])
-        self.assertFalse(any(shell or "discover" in cmd for cmd, shell in draft))
+        for files in ([], ["matrix/config.yaml"], ["docs/delivery-method.md"]):
+            calls = self.commands(branch="integration/lev-02-method", draft="false", files=files)
+            self.assertFalse(any(shell or "discover" in cmd or "report" in cmd for cmd, shell in calls))
         with self.assertRaises(SystemExit):
             self.commands(branch="fix/unknown", files=["src/app/main.js"])
         with self.assertRaises(SystemExit):
@@ -76,16 +75,39 @@ class Routing(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.commands(requested="T-004")
         method = self.commands(branch="method/change", files=[".github/workflows/verify.yml"])
-        self.assertTrue(any("discover" in cmd for cmd, _ in method))
+        self.assertTrue(any("test_ci_routing" in cmd for cmd, _ in method))
         self.assertFalse(any(shell for _, shell in method))
         method_doc = self.commands(branch="docs/method-update", files=["docs/delivery-method.md"])
         self.assertTrue(any("validate" in cmd for cmd, _ in method_doc))
-        self.assertTrue(any("discover" in cmd for cmd, _ in method_doc))
+        self.assertTrue(any("contract" in cmd for cmd, _ in method_doc))
         self.assertFalse(any(shell for _, shell in method_doc))
         harness = self.commands(branch="method/change", files=["tests/offline.py"])
         self.assertFalse(any("--story" in cmd or "playwright" in cmd for cmd, _ in harness))
         self.assertFalse(any("measure" in cmd or "report" in cmd for cmd, _ in method_doc))
         self.assertFalse(any("npm test" in cmd for cmd, shell in harness if shell))
+
+    def test_targeted_commands_before_browser_setup(self):
+        graph = work.load_graph(REPO_ROOT)
+        graph.nodes["LEV-01"]["status"] = "active"
+        graph.nodes["T-004"]["status"] = "ready"
+        for owner, route in [("T-004", dict(branch="task/T-004-editor")), ("US-010", dict(requested="US-010"))]:
+            for command in ("npm test", "node --test", "node --test 'tests/js/*.test.js'",
+                            "python tests/offline.py --file", "python -m unittest discover -s tests",
+                            "npm run build && npm test", "FULL=1 npm test", graph.nodes["LEV-01"]["verify_cmd"]):
+                with self.subTest(owner=owner, command=command), self.assertRaisesRegex(SystemExit, "riktat"):
+                    graph.nodes[owner]["verify_cmd"] = command
+                    self.commands(graph=graph, **route)
+        graph.nodes["T-004"]["verify_cmd"] = "python tests/offline.py --file --story US-011"
+        with self.assertRaisesRegex(SystemExit, "T-004 implementerar inte US-011"):
+            self.commands(branch="task/T-004-editor", graph=graph)
+        for command in ("node --test --test-name-pattern 'editor saves' tests/js/plan/editor.test.js",
+                        "python -m unittest test_work.TestWorkCLI.test_multi_task_group_order_scope_and_claims",
+                        "python tests/offline.py --file --story US-010",
+                        "python3 -m py_compile tests/offline.py && python3 tests/offline.py --list-stories"):
+            graph.nodes["T-004"]["verify_cmd"] = command
+            calls = self.commands(branch="task/T-004-editor", graph=graph)
+            self.assertEqual([cmd for cmd, shell in calls if shell], [command])
+            self.assertEqual(any("playwright" in cmd for cmd, _ in calls), "--story" in command)
 
     def test_group_scope_mandate_and_dedup(self):
         graph = work.load_graph(REPO_ROOT)
