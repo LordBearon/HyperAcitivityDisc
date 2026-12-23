@@ -360,3 +360,10 @@
   - BEH-006
   - BEH-008
   - IFK-003
+- id: FK-026
+  type: FK
+  title: Hitta och följa aktiviteter
+  summary: Kombinera namnsökning med enkelval av spår, aktör och prioritet. Visa antal och återställning. Framhäv träffar med stabila nummer i hjul och Gantt även för en ihopfälld del. Urvalet följer vybyten men påverkar aldrig plan, lagring eller export och nollställs vid planbyte.
+  status: approved
+  domain: vyer
+  derives: [BEH-002, BEH-005, BEH-008]

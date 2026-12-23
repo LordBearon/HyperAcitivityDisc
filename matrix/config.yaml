@@ -29,5 +29,6 @@ legacy_migration:
 
 # Baslinje godkänd av produktägaren (arbetsprov 02, 2026-12-23).
 baseline: approved
-baseline_ref: PO-beslut arbetsprov 02 (2026-12-23) · godkänd baslinje och byggmandat LEV-02
+# Tidigare baseline_ref: PO-beslut arbetsprov 02 (2026-12-23) · godkänd baslinje och byggmandat LEV-02
 
+baseline_ref: PO 2026-12-23 11:09 Europe/Stockholm · Godkänn och bygg LEV-03 Fokus och urval enligt BES-033. Tidigare leveranser kvar i granskning.

@@ -1,0 +1,55 @@
+- id: LEV-03
+  type: LEV
+  title: Fokus och urval
+  summary: Hitta aktiviteter i en tät plan utan att förlora överblicken.
+  status: active
+  order: 3
+  verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
+- id: US-026
+  type: US
+  title: Följa ett urval mellan vyer
+  summary: Planeraren söker en delaktivitet, kombinerar filter och följer träffar i diagrammen före återgång till helheten.
+  status: in_progress
+  delivery: LEV-03
+  ui: true
+  belongs_to: [EP-005]
+  derives: [FK-026, FK-016, IFK-003, IFK-004, IFK-005]
+  representative_tf: TF-088
+  verify_cmd: npm run build && python tests/offline.py --file --story US-026
+  ac:
+  - 'AC-072 (Urval): Alla aktiva villkor ska uppfyllas. Visa antal även vid noll, behåll tangentbordsfokus och låt användaren återställa.'
+  - 'AC-073 (Diagram): Vid 50 aktiviteter kan en ihopfälld del följas med samma nummer mellan vyer. Tona ned övriga utan att byta period. Bevara hopfällning, plan och alla exporter.'
+- id: TF-088
+  type: TF
+  title: Sök en del i en tät plan offline
+  summary: Kombinera söktext, aktör, spår och prioritet för 50 aktiviteter. Kontrollera tomt urval, delträff, vybyte, period, återställning och planbyte. Jämför JSON, SVG, tabell och PowerPoint med och utan urval.
+  status: ready
+  delivery: LEV-03
+  level: integration
+  verifies: [FK-026, FK-016, IFK-003, IFK-004, IFK-005]
+  validates: [US-026]
+- id: T-031
+  type: T
+  title: Söka och filtrera i aktivitetslistan
+  summary: Kombinerbara villkor i sessionen, träffantal och återställning med stabil numrering och bibehållet inmatningsfokus.
+  status: ready
+  delivery: LEV-03
+  implements: [US-026]
+  test_refs: [TF-088]
+  read_refs: [src/vyer/index.js, src/vyer/editor.js]
+  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/focus.js, tests/js/focus.test.js]
+  verify_cmd: node --test tests/js/focus.test.js
+- id: T-032
+  type: T
+  title: Visa urval i diagram utan exportpåverkan
+  summary: Återanvänd urvalet i hjul och Gantt. Visa träffande delar tillfälligt och verifiera helheten offline.
+  status: ready
+  delivery: LEV-03
+  implements: [US-026]
+  test_refs: [TF-088]
+  depends_on:
+  - target: T-031
+    hardness: hard
+  read_refs: [src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/export/index.js]
+  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/focus.js, tests/offline.py]
+  verify_cmd: npm run build && python tests/offline.py --file --story US-026

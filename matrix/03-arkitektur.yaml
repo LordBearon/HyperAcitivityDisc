@@ -835,3 +835,10 @@
   decides:
   - TK-005
   - US-019
+- id: BES-033
+  category: design
+  type: BES
+  title: Tona ned övriga aktiviteter
+  summary: PO 2026-12-23 11:08 Europe/Stockholm. Visa träffarna i sidolistan och tona ned övriga i diagrammen med bibehållen geometri, samband och varningar. Visa matchande delar tillfälligt utan att ändra användarens hopfällning eller period.
+  status: approved
+  decides: [FK-026, US-026]
