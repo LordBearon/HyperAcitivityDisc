@@ -95,6 +95,14 @@ class Routing(unittest.TestCase):
         calls = self.commands(branch="task/T-004+T-005-redigering", graph=graph)
         self.assertEqual([cmd for cmd, shell in calls if shell], [graph.nodes["T-004"]["verify_cmd"]])
         self.assertEqual([cmd[cmd.index("check-scope")+1:cmd.index("--base")] for cmd,_ in calls if "check-scope" in cmd], [("T-004","T-005")])
+        graph.nodes["T-005"]["verify_cmd"] = "node --test tests/js/plan/editor.test.js && node --test tests/js/regression.test.js"
+        calls = self.commands(branch="task/T-004+T-005-redigering", graph=graph)
+        self.assertEqual([cmd for cmd,shell in calls if shell],
+                         ["node --test tests/js/plan/editor.test.js tests/js/regression.test.js"])
+        graph.nodes["T-005"]["verify_cmd"] = "grep -q test tests/js/layout.test.js && node --test tests/js/layout.test.js"
+        calls = self.commands(branch="task/T-004+T-005-redigering", graph=graph)
+        self.assertEqual([cmd for cmd,shell in calls if shell],
+                         [graph.nodes["T-004"]["verify_cmd"],graph.nodes["T-005"]["verify_cmd"]])
         for branch in ["task/T-004+T-004-test", "task/T-004+T-999-test", "task/T-004+T-025-test", "task/T-004+fel"]:
             with self.subTest(branch=branch), self.assertRaises(SystemExit):
                 self.commands(branch=branch, graph=graph)

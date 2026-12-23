@@ -42,8 +42,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("next", help="Lista körbara Tasks med deterministiskt beräknad tier.")
 
-    p_slice = sub.add_parser("slice", help="Kirurgiskt tvåblocks-kontextutsnitt för en nod.")
-    p_slice.add_argument("id", help="Nod-ID (t.ex. T-014, US-010, FK-001).")
+    p_slice = sub.add_parser("slice", help="Kirurgiskt tvåblocks-kontextutsnitt för en nod eller Task-grupp.")
+    p_slice.add_argument("id", help="Nod-ID (T-014, US-010) eller grupp (T-014+T-015).")
     p_slice.add_argument("--profile", required=True, choices=["lean", "deep", "review"], help="Kontextprofil.")
     p_slice.add_argument("--base", default="origin/main", help="Git-bas för fillista i --profile review.")
 

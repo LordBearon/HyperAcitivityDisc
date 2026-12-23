@@ -100,9 +100,25 @@ jobs:
                   commands.setdefault(graph.nodes[tid]["verify_cmd"], []).append(tid)
               if any("tests/offline.py" in cmd and "--list-stories" not in cmd for cmd in commands):
                   browser_setup()
+              # Only combine literal Node test paths; preserve arbitrary shell commands.
+              pending_files, pending_members = [], []
+              def flush_node_tests():
+                  if pending_files:
+                      command = "node --test " + " ".join(dict.fromkeys(pending_files))
+                      print(f"Verifierar {', '.join(pending_members)}: {command}", flush=True)
+                      subprocess.run(command, shell=True, check=True)
+                      pending_files.clear()
+                      pending_members.clear()
               for command, members in commands.items():
-                  print(f"Verifierar {', '.join(members)}: {command}", flush=True)
-                  subprocess.run(command, shell=True, check=True)
+                  parts = [part.strip() for part in command.split("&&")]
+                  if not all(re.fullmatch(r"node --test (?:tests/js/[\w./-]+\.test\.js(?: |$))+", part) for part in parts):
+                      flush_node_tests()
+                      print(f"Verifierar {', '.join(members)}: {command}", flush=True)
+                      subprocess.run(command, shell=True, check=True)
+                      continue
+                  pending_members.extend(members)
+                  pending_files.extend(path for part in parts for path in part.split()[2:])
+              flush_node_tests()
               if method or workflow_changed:
                   run(sys.executable, "-m", "unittest", "discover", "-s", "tests")
           elif selected:
