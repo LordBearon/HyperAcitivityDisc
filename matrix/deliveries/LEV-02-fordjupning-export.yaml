@@ -1532,7 +1532,7 @@
   status: verified
   revision: 34717d3e039bfff31eb1a5a36fa5967564d95f26
   result: pass
-  review_ref: 'PR #28, efter merge. Lokalt Playwright-prov 2026-12-23, Chromium 143 file:// 1440×960. JSON via filväljare, båglängder och stapelbredder, öppnade SVG-filer och jämförda koordinater.'
+  review_ref: 'https://github.com/LordBearon/HyperAcitivityDisc/pull/28#issuecomment-7988235370, efter merge. Lokalt Playwright-prov 2026-12-23, Chromium 143 file:// 1440×960. JSON via filväljare, båglängder och stapelbredder, öppnade SVG-filer och jämförda koordinater.'
   evidences:
   - TF-041
   - TF-062
@@ -1546,6 +1546,6 @@
   status: verified
   revision: 34717d3e039bfff31eb1a5a36fa5967564d95f26
   result: pass
-  review_ref: 'PR #28, efter merge. Lokal G4 2026-12-23, Chromium 143 file:// och kompletterande exportjämförelse. Bygge, lint, JS 58/58, Python 45/46, webbläsare 15/15 inklusive geometriprov.'
+  review_ref: 'https://github.com/LordBearon/HyperAcitivityDisc/pull/28#issuecomment-7988235370, efter merge. Lokal G4 2026-12-23, Chromium 143 file:// och kompletterande exportjämförelse. Bygge, lint, JS 58/58, Python 45/46, webbläsare 15/15 inklusive geometriprov.'
   evidences:
   - TF-053
