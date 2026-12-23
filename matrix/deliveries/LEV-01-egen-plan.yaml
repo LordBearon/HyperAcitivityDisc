@@ -1,10 +1,8 @@
-# Leveransskiva LEV-01 (tidigare LEV-004): Egen plan och gemensam genomgång
-
 - id: LEV-01
   type: LEV
   title: Egen plan och gemensam genomgång
   summary: Ett användbart första flöde enligt V15. Innehållet per krav framgår av kriterierna i denna del.
-  status: in_review
+  status: awaiting_acceptance
   order: 1
   legacy_ref: LEV-004
   verify_cmd: npm run build && npm test && python tests/offline.py --file
@@ -17,7 +15,7 @@
   title: Bygga en redigerbar plan
   summary: Planeraren öppnar filen, namnger spår och placerar aktiviteter i dem. Om en ändring avbryts kan arbetet
     fortsätta från senast bekräftade uppgifter.
-  status: in_progress
+  status: done
   delivery: LEV-01
   ui: true
   representative_tf: TF-025
@@ -49,7 +47,7 @@
   title: Förklara en tät månad i årshjulet
   summary: Planeraren går från helår till kvartal och fördjupar en månad. När etiketter trängs följer läsaren hänvisningarna
     eller öppnar månadens detaljer och återgår till samma urval.
-  status: in_progress
+  status: done
   delivery: LEV-01
   ui: true
   representative_tf: TF-026
@@ -89,7 +87,7 @@
   title: Kontrollera ett år i Gantt
   summary: Gruppen följer en aktivitet från hjulet till helårets tidsaxel. Vid byte till ett tomt år kan den återgå
     till föregående år och hitta samma aktivitet.
-  status: in_progress
+  status: done
   delivery: LEV-01
   ui: true
   representative_tf: TF-031
@@ -127,7 +125,7 @@
   title: Avgöra vad som behöver ske först
   summary: Gruppen följer en överlämning, bedömer ordning och anger prioritet. Efter ett avbrott kan gruppen åter
     visa sambandet från endera aktiviteten. Inga datum flyttas av en varning.
-  status: in_progress
+  status: done
   delivery: LEV-01
   ui: true
   representative_tf: TF-032
@@ -170,7 +168,7 @@
   title: Fortsätta arbetet från en JSON-fil
   summary: Planeraren sparar, öppnar i en ny session och fortsätter redigera. Avbruten eller misslyckad inläsning
     ska lämna den pågående planen användbar.
-  status: in_progress
+  status: done
   delivery: LEV-01
   ui: true
   representative_tf: TF-054
@@ -200,7 +198,7 @@
   type: US
   title: Dela ett läsbart årshjul
   summary: Planeraren tar med översikten som SVG. Om exporten avbryts kan användaren försöka igen från samma urval.
-  status: in_progress
+  status: done
   delivery: LEV-01
   ui: true
   representative_tf: TF-057
@@ -234,7 +232,7 @@
   title: Starta med tom plan
   summary: Tom datorprofil och lokal leveransfil. Öppna filen och skapa två spår, lägg A och B på samma dagar i
     ett spår. Ingen installation. A och B är valbara var för sig och båda spårnamnen finns kvar.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -249,7 +247,7 @@
   title: Ändra en aktivitet
   summary: A och B heter båda Möte och har olika datum. Ange X och Y på A, avbryt datum- och aktörsbyte och gör
     om med bekräftelse. Första försöket lämnar båda orörda. Andra ändrar bara A, utan rollkrav.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -263,7 +261,7 @@
   title: År och kvartal
   summary: Idag 7 maj, aktivitet 30 mars–2 april. Växla år, Q1, Q2, Q3, Q4 och tillbaka. 30–31 mars respektive 1–2
     april, inga träffar i Q3–Q4. En helårspost. Datum läsbart överallt, markör bara i år och Q2.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -280,7 +278,7 @@
   summary: A 1–10 maj med X/Y och B 5–15 maj med X/Z i samma spår. Läs bågarna den 7 maj och jämför med facit även
     efter omkastad inmatningsordning. Två parallella bågar 5–10 maj, inga nya spår. Rätt namn, period och aktörer
     per ID. Omkastade par räknas som två fel.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -298,7 +296,7 @@
   summary: Två planer med 50 namngivna aktiviteter på 5 respektive 10 spår, även endagsposter. Matcha utan klick
     varje synlig båge mot namn eller nummer i listan. 50 av 50 rätt i vardera planen, inga tvetydiga hänvisningar.
     Dokumentera visningsstorlek.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -313,7 +311,7 @@
   title: Fördjupa och återgå
   summary: Båda täta planerna i maj med känt urval. Öppna varje erbjuden fördjupning och återgå även efter avbruten
     navigering. Varje frigjord etikett pekar ut rätt båge. År, urval, datum och aktörer återställs.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -328,7 +326,7 @@
   title: Helår i Gantt
   summary: 20 december–10 januari, idag 7 maj första året. Öppna åren var för sig i Gantt, besök tomt år och återgå.
     20–31 december och 1–10 januari, rätt originaldatum, idag endast i första året, inga dataförluster.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -344,7 +342,7 @@
   title: Läsa samtidighet i Gantt
   summary: Samma överlapp och aktörspar som i TF-027. Byt från hjul till helårs-Gantt och tillbaka. Båda ID med
     korrekta namn, spår, datum och respektive X/Y och X/Z, inga dubbletter.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -358,7 +356,7 @@
   summary: A slutar 10 maj och ska föregå B med annan aktör. Välj båda ändarna, pröva B från 9, 10 och 11 maj samt
     helt i april. B visas som efterföljare, A som föregångare. Varning endast 9 maj och i april. Alla datum går
     att behålla.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -376,7 +374,7 @@
   summary: A och B enligt TF-027 med A före B. Ange fyra prioritetsvärden i tur och ordning, avbryt ett byte och
     spara. X och överlappet 5–10 maj kan ses på rätt aktiviteter. Hög, Normal, Låg och Ej angiven återges separat.
     Avbrott behåller senaste val. Inga datum flyttas.
-  status: ready
+  status: done
   delivery: LEV-01
   level: acceptance
   verifies:
@@ -396,7 +394,7 @@
   summary: Lokal lagring av, fyra prioritetsvärden på olika aktiviteter och paus i ett spår. Ladda ned JSON, öppna
     i ny session, ändra A, exportera och öppna igen. Namn, intervall, spår, aktörer, prioritet, samband och paus
     består. Endast A ändrad. Inga beständiga planposter i webbläsaren.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -414,7 +412,7 @@
   summary: Osparad ändring i A, giltig B och trasig fil. Avbryt filval, öppna trasig fil, avböj giltigt byte och
     bekräfta sist byte till B. A intakt efter varje avbrott. Fel förklaras utan delimport. Endast validerad B efter
     bekräftelse ersätter A.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -432,7 +430,7 @@
   summary: 50 aktiviteter på 5 respektive 10 spår, trängsel i maj. Avbryt export, exportera sedan år och Q2 till
     SVG och öppna i annan visare. Plan och urval intakta. Alla poster i utsnittet kan läsas utan klick inklusive
     parallella bågar och nummerlista.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -453,7 +451,7 @@
   summary: Ren profil, LEV-01 och syntetisk plan med igenkännbar testtext. Upprepa alla sex flöden utan nät. Granska
     utgående anrop även med nät tillgängligt. Samma plan och exporter. Inga externa överföringar av planinnehåll
     eller hämtningar som krävs för funktion.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -473,7 +471,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Spara och öppna
     JSON och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar
     från namn.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -489,7 +487,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Skriv och redigera
     namnet i planen och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa
     hämtningar från namn.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -505,7 +503,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna årshjulets
     SVG och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar
     från namn.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -520,7 +518,7 @@
   title: Överlämning mellan spår
   summary: A i grupp 1 slutar 10 maj och B i grupp 2 börjar 14 maj. Visa och dölj A → B i hjulet. Från A:s slut
     till B:s start utan att tillskriva passerade spår arbete. Datum och beroende består.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -535,7 +533,7 @@
   summary: Förberedelse slutar 10 maj och fortsättning börjar 1 juni i samma spår, plus fristående C. Visa paus
     i årshjulet och jämför vid återläsning. 11–31 maj är ingen arbetstid för paret. Två ID och rätt riktning. Ingen
     linje till C.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -551,7 +549,7 @@
     och dold vy med båda exportvalen. Öppna varje uttag separat. Linjer från slut till start för båda sambanden
     exakt när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess
     rader före och efter.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -566,7 +564,7 @@
   title: Överlämning och paus på tidsaxeln
   summary: Överlämning 10–14 maj mellan spår och paus 10 maj–1 juni inom ett spår. Visa och dölj båda linjerna i
     Gantt. Rätt ändpunkter. Glappen förlänger inga staplar. Beroenden och datum finns kvar.
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -581,7 +579,7 @@
   summary: En dag 29 februari 2028 samt ett intervall som korsar årsskiftet. Skär mot vald period och flytta lokal
     dag över midnatt. Upprepa efter vila. En dag förblir synlig, inga förskjutningar eller kopior. Idag följer ny
     lokal dag.
-  status: ready
+  status: done
   delivery: LEV-01
   level: unit
   verifies:
@@ -598,7 +596,7 @@
   summary: Osparat arbete samt filer med okänd version, saknat fält, dubblett-ID, 31 april och saknad referens.
     Öppna varje variant separat och därefter en giltig överlappande plan. Varje fel anges och inget byts delvis.
     Giltigt överlapp godtas efter bekräftelse.
-  status: ready
+  status: done
   delivery: LEV-01
   level: integration
   verifies:
@@ -614,9 +612,9 @@
   type: TF
   title: Förklara en plan
   summary: Jämför helår och kvartal i hjul samt helår i Gantt med dagens datum och återgång (månad/kvartal/24 månader
-    i Gantt kompletteras i LEV-02 enligt BES-017). Genomför även prioriteringsprov med vänd beroenderiktning på två
-    aktiviteter med delad aktör X. Full testspecifikation finns i docs/requirements-source.md.
-  status: ready
+    i Gantt kompletteras i LEV-02 enligt BES-017). Genomför även prioriteringsprov med vänd beroenderiktning på
+    två aktiviteter med delad aktör X. Full testspecifikation finns i docs/requirements-source.md.
+  status: done
   delivery: LEV-01
   level: acceptance
   validates:
@@ -632,7 +630,7 @@
   title: Återuppta eget arbete
   summary: Planerare med tom plan. Skapa A och B, återöppna via JSON, ändra A och avbryt ett nytt filbyte. Endast
     avsedd ändring består och planen går att fortsätta använda utan lokal aktivering.
-  status: ready
+  status: done
   delivery: LEV-01
   level: acceptance
   validates:
@@ -645,7 +643,7 @@
   summary: En mottagare utan appen och två Q2-uttag. Låt mottagaren identifiera överlämning, paus och samtidighet
     i bilden med linjer och jämföra bilden utan. Rätt par och riktning i första bilden, samma arbeten men inga linjer
     i andra.
-  status: ready
+  status: done
   delivery: LEV-01
   level: acceptance
   validates:
@@ -656,7 +654,7 @@
   title: Plan från tom fil till återstart
   summary: Tom plan med lokal lagring av. Skapa samtidiga namnlika arbeten, ladda ned, återöppna och byt aktörer
     på endast ett. Unika ID och korrekt aktör per aktivitet efter nytt filvarv. Ingen beroendeändring.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -672,7 +670,7 @@
   title: Skydd vid avbrott
   summary: Plan med osparad ändring och sparad jämförelsekopia av tidigare läge. Avbryt ett filbyte och försök sedan
     läsa en skadad kopia. Alla osparade värden och relationer återstår utan att tidigare fil ändras.
-  status: ready
+  status: done
   delivery: LEV-01
   level: quality
   verifies:
@@ -686,7 +684,7 @@
   title: Samma prioritering i två vyer
   summary: Två samtidiga aktiviteter med namnlika aktörer och riktat beroende. Ändra prioritet och växla årshjul,
     Gantt och tillbaka. Rätt aktivitet har kvar sitt val. Båda vyerna återger samma intervall, aktörer och riktning.
-  status: ready
+  status: done
   delivery: LEV-01
   level: system
   verifies:
@@ -704,7 +702,7 @@
   title: Läsbarhet mellan vyerna
   summary: 50 aktiviteter på 5 respektive 10 spår med gemensamt aktörspar. Låt läsare matcha aktiviteter i hjulet
     mot listan och aktörsparet i Gantt. Inget bortfall i hjulet, inga förväxlade aktörer i någondera vyn.
-  status: ready
+  status: done
   delivery: LEV-01
   level: quality
   verifies:
@@ -719,7 +717,7 @@
   title: Läsbar fristående bild
   summary: Årshjul med 50 aktiviteter på 5 och 10 spår. Öppna SVG på avsedd visningsstorlek och matcha namn utan
     interaktion. 50 av 50 rätt i vardera årsbilden. Anteckna skärmstorlek och tveksamma hänvisningar enligt DEP-003.
-  status: ready
+  status: done
   delivery: LEV-01
   level: quality
   verifies:
@@ -733,7 +731,7 @@
   title: Dra, byt spår, ändra längd och avbryt med Esc
   summary: 'Dra en aktivitet i både årshjul och Gantt: flytta i tid (bibehållen längd), byt spår och dra i start-/sluthandtag.
     Pröva även negativt fall: avbryt pågående drag med Esc och verifiera att datum och spår är helt oförändrade.'
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -747,7 +745,7 @@
   title: Mörkt standardläge, light-mode-toggle och offline-typsnittsbank
   summary: 'Öppna appen utan nät: kontrollera mörkt UI och mörk arbetsyta som standard, växla till light mode, byt
     typsnitt och palett ur inbyggd bank, spara/återläs JSON samt exportera SVG med valt tema utan externa anrop.'
-  status: ready
+  status: done
   delivery: LEV-01
   level: functional
   verifies:
@@ -756,14 +754,13 @@
   validates:
   - US-010
   - US-015
-
 - id: T-002
   type: T
   title: Planens datakontrakt, JSON-schema v1 och referensfixture (DEP-001)
-  summary: Fastställ versionsmärkt JSON-kontrakt (schemaVersion 1) för spår, aktiviteter, aktörer, prioritet,
-    beroenden, delaktiviteter och tema/typsnitt, samt validerare och referensfixture som verifierar och möjliggör
-    stängning av DEP-001.
-  status: in_review
+  summary: Fastställ versionsmärkt JSON-kontrakt (schemaVersion 1) för spår, aktiviteter, aktörer, prioritet, beroenden,
+    delaktiviteter och tema/typsnitt, samt validerare och referensfixture som verifierar och möjliggör stängning
+    av DEP-001.
+  status: done
   delivery: LEV-01
   implements:
   - ARK-002
@@ -786,9 +783,8 @@
   type: T
   title: Rena kalenderdagsregler och testbar klocka
   summary: Implementera rena funktioner för inkluderande kalenderdatum utan klockslag, periodskärning, beroendevarning
-    enligt BES-021 och explicit klockinjektion med enhetstester (inkl. skottdagen 2028-02-29 och årsskifte för
-    TF-070).
-  status: in_review
+    enligt BES-021 och explicit klockinjektion med enhetstester (inkl. skottdagen 2028-02-29 och årsskifte för TF-070).
+  status: done
   delivery: LEV-01
   implements:
   - ARK-003
@@ -833,9 +829,8 @@
 - id: T-004
   type: T
   title: Redigering av plan
-  summary: Validera isolerade utkast före byte av plan. Behåll identiteter och original
-    vid fel och avbrott.
-  status: in_review
+  summary: Validera isolerade utkast före byte av plan. Behåll identiteter och original vid fel och avbrott.
+  status: done
   delivery: LEV-01
   implements:
   - US-010
@@ -852,13 +847,11 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   verify_cmd: node --test tests/js/plan/editor.test.js
-
 - id: T-005
   type: T
   title: Arbetsyta och tema
-  summary: Bygg navigering, mörkt och ljust tema samt lokal färg- och typsnittsbank
-    enligt BES-028.
-  status: in_review
+  summary: Bygg navigering, mörkt och ljust tema samt lokal färg- och typsnittsbank enligt BES-028.
+  status: done
   delivery: LEV-01
   implements:
   - US-010
@@ -876,13 +869,11 @@
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
   verify_cmd: node --test tests/js/build.test.js
-
 - id: T-006
   type: T
   title: Spår och aktiviteter
-  summary: Redigera spår, datum och flera aktörer med bekräftelse och avbrott. Visa
-    plantext som text.
-  status: in_review
+  summary: Redigera spår, datum och flera aktörer med bekräftelse och avbrott. Visa plantext som text.
+  status: done
   delivery: LEV-01
   implements:
   - US-010
@@ -908,13 +899,11 @@
     hardness: hard
   - target: T-005
     hardness: hard
-
 - id: T-007
   type: T
   title: Återstart via JSON
-  summary: Förhandsvalidera hela dokumentet, skydda osparat arbete och prova avstämning
-    A utan lokal lagring.
-  status: in_review
+  summary: Förhandsvalidera hela dokumentet, skydda osparat arbete och prova avstämning A utan lokal lagring.
+  status: done
   delivery: LEV-01
   implements:
   - US-014
@@ -944,13 +933,11 @@
   depends_on:
   - target: T-006
     hardness: hard
-
 - id: T-008
   type: T
   title: Period och överlapp
-  summary: Klipp synligt intervall med bevarade original och fördela samtidiga aktiviteter
-    på parallella rader.
-  status: in_review
+  summary: Klipp synligt intervall med bevarade original och fördela samtidiga aktiviteter på parallella rader.
+  status: done
   delivery: LEV-01
   implements:
   - US-011
@@ -974,12 +961,11 @@
   depends_on:
   - target: T-004
     hardness: hard
-
 - id: T-009
   type: T
   title: Årshjul
   summary: Visa helår och kvartal med månadsfokus, parallella bågar och entydiga hänvisningar.
-  status: in_review
+  status: done
   delivery: LEV-01
   implements:
   - US-011
@@ -1010,13 +996,11 @@
     hardness: hard
   - target: T-008
     hardness: hard
-
 - id: T-010
   type: T
   title: Gantt
-  summary: Visa helår, dagens datum och samtidiga aktiviteter med samma urval och
-    identitet.
-  status: in_review
+  summary: Visa helår, dagens datum och samtidiga aktiviteter med samma urval och identitet.
+  status: done
   delivery: LEV-01
   implements:
   - US-012
@@ -1044,13 +1028,12 @@
     hardness: hard
   - target: T-008
     hardness: hard
-
 - id: T-011
   type: T
   title: Prioritet och samband
-  summary: Visa föregångare, efterföljare, valbara linjer, prioriteringar och rådgivande
-    varningar utan att flytta datum.
-  status: in_review
+  summary: Visa föregångare, efterföljare, valbara linjer, prioriteringar och rådgivande varningar utan att flytta
+    datum.
+  status: done
   delivery: LEV-01
   implements:
   - US-013
@@ -1084,13 +1067,11 @@
     hardness: hard
   - target: T-010
     hardness: hard
-
 - id: T-012
   type: T
   title: Direktmanipulering
-  summary: Dra i båda vyer med datumtips, spårbyte, längdändring och Esc. Genomför
-    avstämning B.
-  status: in_review
+  summary: Dra i båda vyer med datumtips, spårbyte, längdändring och Esc. Genomför avstämning B.
+  status: done
   delivery: LEV-01
   implements:
   - US-010
@@ -1118,12 +1099,11 @@
     hardness: hard
   - target: T-010
     hardness: hard
-
 - id: T-013
   type: T
   title: Fristående SVG
   summary: Exportera helår eller kvartal med tema, plantext och oberoende linjeval.
-  status: in_review
+  status: done
   delivery: LEV-01
   implements:
   - US-015
@@ -1154,12 +1134,12 @@
     hardness: hard
   - target: T-011
     hardness: hard
-
 - id: T-014
   type: T
   title: Förbered leveransens offlineprov och regression
-  summary: Förvalta testharness och underlag för G4. Kör riktad harnesskontroll här; full regression och samtliga 33 TF bedöms på LEV-01, inte i denna Task. Historiska prov kvarstår i EV-016.
-  status: in_review
+  summary: Förvalta testharness och underlag för G4. Kör riktad harnesskontroll här; full regression och samtliga
+    33 TF bedöms på LEV-01, inte i denna Task. Historiska prov kvarstår i EV-016.
+  status: done
   delivery: LEV-01
   implements:
   - TK-001
@@ -1183,19 +1163,40 @@
     hardness: hard
   - target: T-013
     hardness: hard
-
 - id: T-015
   type: T
   title: Rätta fyra granskningsfynd från PR 8
   summary: Skydda filbyte, följ dragets riktning och sära hänvisningar i skalbara hjul. Omprova AVV-001 till AVV-004.
   delivery: LEV-01
-  status: in_review
-  implements: [US-010, US-011, US-014]
-  test_refs: [TF-035, TF-085, TF-028, TF-029]
-  read_refs: [docs/lev-01-verifiering.md, matrix/changes.yaml]
-  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/drag.js, tests/offline.py, tests/js/layout.test.js, tests/test_work.py, docs/lev-01-verifiering.md]
+  status: done
+  implements:
+  - US-010
+  - US-011
+  - US-014
+  test_refs:
+  - TF-035
+  - TF-085
+  - TF-028
+  - TF-029
+  read_refs:
+  - docs/lev-01-verifiering.md
+  - matrix/changes.yaml
+  write_scope:
+  - src/app/main.js
+  - src/app/styles.css
+  - src/vyer/layout.js
+  - src/vyer/wheel.js
+  - src/vyer/drag.js
+  - tests/offline.py
+  - tests/js/layout.test.js
+  - tests/test_work.py
+  - docs/lev-01-verifiering.md
   verify_cmd: node --test tests/js/layout.test.js tests/js/drag.test.js tests/js/storage.test.js
-  resolves: [AVV-001, AVV-002, AVV-003, AVV-004]
+  resolves:
+  - AVV-001
+  - AVV-002
+  - AVV-003
+  - AVV-004
 - id: EV-015
   type: EV
   title: Avgränsat omprov av fyra avvikelser
@@ -1221,10 +1222,9 @@
 - id: EV-016
   type: EV
   title: Offline- och file://-verifiering av T-014 på pilotkandidat
-  summary: Rapporterade PASS på 49afd14 för bygge, JS- och Pythonprov, isolerad HTTP
-    och direkt file://. Nät på provades enbart vid start och SVG av tom plan (TF-050
-    delprov). Full nätkontroll, mänskliga 50/50-läsprov (DEP-003), mottagarprov och
-    oberoende slutgranskning återstår.
+  summary: Rapporterade PASS på 49afd14 för bygge, JS- och Pythonprov, isolerad HTTP och direkt file://. Nät på
+    provades enbart vid start och SVG av tom plan (TF-050 delprov). Full nätkontroll, mänskliga 50/50-läsprov (DEP-003),
+    mottagarprov och oberoende slutgranskning återstår.
   status: verified
   delivery: LEV-01
   revision: 49afd14
@@ -1263,3 +1263,63 @@
   - TF-086
   refs:
   - docs/lev-01-verifiering.md
+- id: EV-027
+  type: EV
+  title: Samlad G2/G3-verifiering av LEV-01 (T-002..T-015, US-010..US-015)
+  summary: Oberoende granskning i ren subagent-kontext på 9e7154f/4401e9d verifierade 51/51 JS-enhetstester samt
+    6/6 representativa file://-flöden (US-010..US-015) efter AVV-007/T-028. LEV-01 redo för produktägarens acceptans
+    (ACC).
+  status: verified
+  delivery: LEV-01
+  revision: 4401e9dcffba42b2cbb7b63c3c0392ac926e5c55
+  result: pass
+  review_ref: 'Oberoende granskning i ren subagent-kontext 2026-12-23 (51/51 JS, file:// US-010..US-015 PASS, PR
+    #22 CI 51277576981)'
+  evidences:
+  - T-002
+  - T-003
+  - T-004
+  - T-005
+  - T-006
+  - T-007
+  - T-008
+  - T-009
+  - T-010
+  - T-011
+  - T-012
+  - T-013
+  - T-014
+  - T-015
+  - TF-024
+  - TF-025
+  - TF-026
+  - TF-027
+  - TF-028
+  - TF-029
+  - TF-030
+  - TF-031
+  - TF-032
+  - TF-033
+  - TF-034
+  - TF-035
+  - TF-036
+  - TF-050
+  - TF-054
+  - TF-056
+  - TF-057
+  - TF-063
+  - TF-064
+  - TF-065
+  - TF-069
+  - TF-070
+  - TF-071
+  - TF-073
+  - TF-074
+  - TF-076
+  - TF-080
+  - TF-081
+  - TF-082
+  - TF-083
+  - TF-084
+  - TF-085
+  - TF-086

@@ -45,8 +45,8 @@
 - id: AVV-007
   type: AVV
   title: Aktörsvarningens aria-label läcker rå aktivitetstitel i SVG-attribut (US-015)
-  summary: 'Reproducerat på e26d995 vid US-015/TF-057: actorWarningMarker i src/vyer/links.js lägger aktivitetstitel med https:// i aria-label-attributet. Flytta detaljtext till SVG title-element och behåll ren etikett i aria-label.'
-  status: open
+  summary: 'Rättat i PR #22 (9e7154f, T-028): actorWarningMarker använder nu <g><desc>...</desc><text>◆</text></g> utan URL i aria-label. Omprovat med EV-026 (US-012, US-015, US-023 PASS).'
+  status: closed
   blocks:
   - TF-057
 

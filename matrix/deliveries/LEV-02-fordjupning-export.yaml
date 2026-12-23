@@ -1,5 +1,3 @@
-# Leveransskiva LEV-02 (tidigare LEV-005): Fördjupning och fler presentationsformat
-
 - id: LEV-02
   type: LEV
   title: Fördjupning och fler presentationsformat
@@ -67,7 +65,7 @@
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
     och fortsätta utan att flytta aktiviteter.
-  status: in_progress
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-039
@@ -576,7 +574,6 @@
   summary: LEV-02 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
     utan nät, kontrollera även anrop med nät. Samma data och exportinnehåll. Inga externa planöverföringar och ingen
     förlorad lokal funktion.
-  # Körs på LEV-02 vid G4, inte i varje Task eller Story.
   status: draft
   delivery: LEV-02
   level: system
@@ -929,33 +926,56 @@
   - BEH-008
   refs:
   - docs/requirements-source.md#mal-008
-
 - id: T-016
   type: T
   title: Gemensam båge och aktörsfokus
-  summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n.
-    Återanvänd kandidatens aktörsprojektion/TF-087 i layout.test.js; lägg till story-selektion US-016 (TF-037).
+  summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n. Återanvänd kandidatens
+    aktörsprojektion/TF-087 i layout.test.js; lägg till story-selektion US-016 (TF-037).
   status: done
   delivery: LEV-02
-  implements: [US-016, FK-018]
-  test_refs: [TF-037, TF-087]
-  read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
-  write_scope: [src/vyer/wheel.js, src/vyer/layout.js, src/app/main.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
+  implements:
+  - US-016
+  - FK-018
+  test_refs:
+  - TF-037
+  - TF-087
+  read_refs:
+  - docs/plan-schema-v1.md
+  - .agents/skills/design-skill/SKILL.md
+  write_scope:
+  - src/vyer/wheel.js
+  - src/vyer/layout.js
+  - src/app/main.js
+  - tests/js/layout.test.js
+  - tests/offline.py
+  - tests/test_work.py
   verify_cmd: grep -q "TF-087" tests/js/layout.test.js && node --test tests/js/layout.test.js
-
 - id: T-017
   type: T
   title: Redigera och fälla ihop delaktiviteter
-  summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte.
-    Skapa tests/js/hierarchy.test.js för editor och kollaps; återanvänd befintligt schemadjupstest; lägg till story-selektion US-017 (TF-040).
+  summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte. Skapa tests/js/hierarchy.test.js
+    för editor och kollaps; återanvänd befintligt schemadjupstest; lägg till story-selektion US-017 (TF-040).
   status: done
   delivery: LEV-02
-  implements: [US-017, FK-005]
-  test_refs: [TF-040, TF-075, TF-078]
-  read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
-  write_scope: [src/vyer/editor.js, src/vyer/layout.js, src/app/main.js, src/app/styles.css, tests/offline.py, tests/js/layout.test.js, tests/js/hierarchy.test.js]
+  implements:
+  - US-017
+  - FK-005
+  test_refs:
+  - TF-040
+  - TF-075
+  - TF-078
+  read_refs:
+  - docs/plan-schema-v1.md
+  - .agents/skills/design-skill/SKILL.md
+  write_scope:
+  - src/vyer/editor.js
+  - src/vyer/layout.js
+  - src/app/main.js
+  - src/app/styles.css
+  - tests/offline.py
+  - tests/js/layout.test.js
+  - tests/js/hierarchy.test.js
   verify_cmd: node --test tests/js/plan/schema.test.js tests/js/hierarchy.test.js
-
 - id: T-018
   type: T
   title: Jämför två år och växla Ganttperiod
@@ -963,10 +983,24 @@
     Återanvänd kandidatens periodgränsprov i layout.test.js; lägg till story-selektion US-018 (TF-042).
   status: done
   delivery: LEV-02
-  implements: [US-018]
-  test_refs: [TF-041, TF-042, TF-062]
-  read_refs: [src/plan/dates.js, .agents/skills/design-skill/SKILL.md]
-  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/layout.js, src/vyer/gantt.js, src/vyer/links.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
+  implements:
+  - US-018
+  test_refs:
+  - TF-041
+  - TF-042
+  - TF-062
+  read_refs:
+  - src/plan/dates.js
+  - .agents/skills/design-skill/SKILL.md
+  write_scope:
+  - src/app/main.js
+  - src/app/styles.css
+  - src/vyer/layout.js
+  - src/vyer/gantt.js
+  - src/vyer/links.js
+  - tests/js/layout.test.js
+  - tests/offline.py
+  - tests/test_work.py
   verify_cmd: grep -q "Gantt preserves inclusive intervals" tests/js/layout.test.js && node --test tests/js/layout.test.js
 - id: TF-087
   type: TF
@@ -985,8 +1019,7 @@
   type: T
   title: Anpassa aktörshanteringen för hela planen
   summary: Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver
-    förankras före G1.
-    Skapa tests/js/actor-settings.test.js och story-selektion US-022 (TF-038).
+    förankras före G1. Skapa tests/js/actor-settings.test.js och story-selektion US-022 (TF-038).
   delivery: LEV-02
   status: ready
   implements:
@@ -1010,8 +1043,8 @@
   type: T
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
-    och fortsätta utan att flytta aktiviteter.
-    Tillför warning-display.test.js för visningsregeln; lägg till story-selektion US-023 (TF-039).
+    och fortsätta utan att flytta aktiviteter. Tillför warning-display.test.js för visningsregeln; lägg till story-selektion
+    US-023 (TF-039).
   delivery: LEV-02
   status: done
   pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/19
@@ -1036,11 +1069,11 @@
 - id: T-021
   type: T
   title: Styra en lokal kopia
-  summary: Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller
-    radera kopian. Om lagring inte fungerar återstår JSON.
-    Tillför local-copy.test.js för lokal kopia/radering/fel; lägg till story-selektion US-019 (TF-043).
+  summary: Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller radera
+    kopian. Om lagring inte fungerar återstår JSON. Tillför local-copy.test.js för lokal kopia/radering/fel; lägg
+    till story-selektion US-019 (TF-043).
   delivery: LEV-02
-  status: draft
+  status: ready
   implements:
   - US-019
   test_refs:
@@ -1064,8 +1097,8 @@
 - id: T-022
   type: T
   title: Dela tidsplanen som SVG
-  summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
-    Skapa tests/js/gantt-svg.test.js och story-selektion US-020 (TF-045).
+  summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts. Skapa tests/js/gantt-svg.test.js
+    och story-selektion US-020 (TF-045).
   delivery: LEV-02
   status: done
   implements:
@@ -1091,8 +1124,7 @@
   type: T
   title: Lämna ut en komplett aktivitetslista
   summary: Planeraren granskar en period men behöver ge mottagaren hela listan. Efter avbrutet uttag kan tabellen
-    exporteras på nytt med samma period vald.
-    Skapa tests/js/table-svg.test.js och story-selektion US-024 (TF-046).
+    exporteras på nytt med samma period vald. Skapa tests/js/table-svg.test.js och story-selektion US-024 (TF-046).
   delivery: LEV-02
   status: done
   pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/20
@@ -1117,9 +1149,9 @@
 - id: T-024
   type: T
   title: Dela ett hjul med gemensamma aktiviteter
-  summary: När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till
-    appen. Växla mellan intilliggande och åtskilda spår och exportera på nytt.
-    Skapa tests/js/shared-svg.test.js och story-selektion US-025 (TF-051).
+  summary: När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till appen.
+    Växla mellan intilliggande och åtskilda spår och exportera på nytt. Skapa tests/js/shared-svg.test.js och story-selektion
+    US-025 (TF-051).
   delivery: LEV-02
   status: done
   pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/21
@@ -1147,8 +1179,8 @@
   type: T
   title: Presentera och bearbeta i PowerPoint
   summary: Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell får fortsätta på fler bilder
-    utan att aktiviteter försvinner. Avbruten export kan göras om.
-    Skapa tests/js/pptx.test.js och story-selektion US-021 (TF-048).
+    utan att aktiviteter försvinner. Avbruten export kan göras om. Skapa tests/js/pptx.test.js och story-selektion
+    US-021 (TF-048).
   delivery: LEV-02
   status: ready
   implements:
@@ -1181,18 +1213,21 @@
 - id: EV-017
   type: EV
   title: G2-verifiering och granskning av T-018
-  summary: Riktat T-018 layoutprov (grep + node --test tests/js/layout.test.js PASS 5/5) oberoende verifierat av Alex samt isolerat jämförelse-/periodprov (US-018 PASS offline=True av agent; ej oberoende file://-omprovat av Alex p.g.a. saknad Chromium). Gäller G2 för T-018; US-018/TF-042 kvarstår för G3.
+  summary: Riktat T-018 layoutprov (grep + node --test tests/js/layout.test.js PASS 5/5) oberoende verifierat av
+    Alex samt isolerat jämförelse-/periodprov (US-018 PASS offline=True av agent; ej oberoende file://-omprovat
+    av Alex p.g.a. saknad Chromium). Gäller G2 för T-018; US-018/TF-042 kvarstår för G3.
   status: verified
   delivery: LEV-02
   revision: 080342c
   result: pass
-  review_ref: Alex G2-granskning 2026-12-23 (5/5 riktade JS-prov, provåterinföring PR #9, 224 noder OK)
+  review_ref: Alex G2-granskning 2026-12-23 (5/5 riktade JS-prov, provåterinföring PR
   evidences:
   - T-018
 - id: EV-018
   type: EV
   title: G2-verifiering och granskning av T-022
-  summary: Riktade JS-prov (gantt-svg.test.js 3/3 + render.test.js 3/3 = 6/6 PASS), korrekt scope (4 filer), bygge och grön CI på PR #14 (run 51217287697) oberoende verifierade av Alex. US-020 file://-prov PASS av agent men ej oberoende omprovat av Alex p.g.a. saknad Chromium; US-020/TF-045 kvarstår för G3.
+  summary: Riktade JS-prov (gantt-svg.test.js 3/3 + render.test.js 3/3 = 6/6 PASS), korrekt scope (4 filer), bygge
+    och grön CI på PR
   status: verified
   delivery: LEV-02
   revision: e0899d8
@@ -1203,7 +1238,8 @@
 - id: T-026
   type: T
   title: Åtgärda och omprova samtidiga gemensamma bågar (AVV-005)
-  summary: Rätta och omprova SVG-geometri för 1, 2 och 3 samtidiga gemensamma aktiviteter (TF-087) så att AVV-005 kan stängas efter oberoende kontroll.
+  summary: Rätta och omprova SVG-geometri för 1, 2 och 3 samtidiga gemensamma aktiviteter (TF-087) så att AVV-005
+    kan stängas efter oberoende kontroll.
   delivery: LEV-02
   status: done
   implements:
@@ -1225,7 +1261,8 @@
 - id: T-027
   type: T
   title: Lägg till saknat hierarkiprov tests/js/hierarchy.test.js (AVV-006)
-  summary: Skapa tests/js/hierarchy.test.js för editor och kollaps av delaktiviteter (en nivå, bevarade beroenden) och verifiera utan tyst PASS för att stänga AVV-006 och slutföra T-017.
+  summary: Skapa tests/js/hierarchy.test.js för editor och kollaps av delaktiviteter (en nivå, bevarade beroenden)
+    och verifiera utan tyst PASS för att stänga AVV-006 och slutföra T-017.
   delivery: LEV-02
   status: done
   implements:
@@ -1247,9 +1284,10 @@
 - id: T-028
   type: T
   title: Flytta aktörsvarningens detaljtext till SVG title-element (AVV-007)
-  summary: Undvik att rå aktivitetstitel med URL läcker i SVG aria-label-attribut i src/vyer/links.js så att US-015 (TF-057) och warning-display.test.js båda passerar.
+  summary: Undvik att rå aktivitetstitel med URL läcker i SVG aria-label-attribut i src/vyer/links.js så att US-015
+    (TF-057) och warning-display.test.js båda passerar.
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-023
   resolves:
@@ -1262,15 +1300,16 @@
   - src/vyer/links.js
   - tests/js/warning-display.test.js
   verify_cmd: node --test tests/js/warning-display.test.js
+  pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/22
 - id: EV-019
   type: EV
   title: G2/G3-verifiering av T-026, T-016, TF-087 och TF-037 (AVV-005)
-  summary: Oberoende granskning på PR #17 (59c11ae, CI run 51227908164) verifierade layout.test.js 5/5, check-scope, file:// US-016 samt live SVG bounding-box-kontroll (n=1..3, 0 överlapp, 0 över Z). Mänsklig visuell UAT kvarstår till G4.
+  summary: Oberoende granskning på PR
   status: verified
   delivery: LEV-02
   revision: 59c11ae
   result: pass
-  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR #17, CI run 51227908164, file:// US-016 + live SVG bbox PASS)
+  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR
   evidences:
   - T-026
   - T-016
@@ -1281,12 +1320,12 @@
 - id: EV-020
   type: EV
   title: G2/G3-verifiering av T-027, T-017, TF-040 och TF-078 (AVV-006)
-  summary: Oberoende granskning på PR #18 (1392ede, CI run 51227914465) verifierade hierarchy.test.js + schema.test.js 15/15, check-scope, file:// US-017 samt 3/3 dödade in-memory-mutationer (inget tyst PASS). TF-075 (acceptance) kvarstår till G4.
+  summary: Oberoende granskning på PR
   status: verified
   delivery: LEV-02
   revision: 1392ede
   result: pass
-  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR #18, CI run 51227914465, 3/3 mutationer dödade, file:// US-017 PASS)
+  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR
   evidences:
   - T-027
   - T-017
@@ -1294,22 +1333,22 @@
   - TF-078
   retests:
   - AVV-006
-
 - id: EV-021
   type: EV
   title: G3-verifiering US-018 (periodjämförelse)
-  summary: CI PR #16 run 51225880755 verifierade US-018/TF-042 via file:// offline på 2e9ded1 (jämförelse, Gantt och återgång med bevarad JSON). Alex granskade körloggen och omprovade 5/5 layoutprov på a78c435 inklusive 5 januari och 22 kalenderdagar. Nytt lokalt browserprov blockerat av saknad Chromium.
+  summary: CI PR
   status: verified
   delivery: LEV-02
   revision: 2e9ded1ba128cef7b10042197e41a07e9c6d6886
   result: pass
-  review_ref: Alex oberoende G3-granskning 2026-12-23 (CI 51225880755 och riktat layoutprov a78c435; Ganttflöde oförändrat)
+  review_ref: Alex oberoende G3-granskning 2026-12-23 (CI 51225880755 och riktat layoutprov a78c435; Ganttflöde
+    oförändrat)
   evidences:
   - TF-042
 - id: EV-022
   type: EV
   title: G3-verifiering US-020 (Gantt SVG)
-  summary: CI PR #16 run 51225880755 verifierade US-020/TF-045 i faktisk lokal HTML och fristående SVG (offline=True). Alex granskade logg och oförändrad exportkod samt omprovade 3/3 Gantt-SVG-enhetsprov på a78c435. Nytt lokalt browserprov blockerat av saknad Chromium.
+  summary: CI PR
   status: verified
   delivery: LEV-02
   revision: 2e9ded1ba128cef7b10042197e41a07e9c6d6886
@@ -1320,24 +1359,24 @@
 - id: EV-023
   type: EV
   title: G2/G3-verifiering av T-020 och TF-039 (US-023)
-  summary: Oberoende granskning på PR #19 (e62484f, CI run 51272787914) verifierade dates.test.js 7/7, warning-display.test.js 2/2, render/gantt/layout 11/11, check-scope, file:// US-023 (offline=True) samt 2/2 dödade mutationer.
+  summary: Oberoende granskning på PR
   status: verified
   delivery: LEV-02
   revision: e62484fd1301a6afbb0323db221e31b1f4574ccb
   result: pass
-  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #19, CI run 51272787914, 2/2 mutationer dödade, file:// US-023 PASS)
+  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR
   evidences:
   - T-020
   - TF-039
 - id: EV-024
   type: EV
   title: G2/G3-verifiering av T-023, TF-046 och TF-059 (US-024)
-  summary: Oberoende granskning på PR #20 (7704ff0, CI run 51273328959) verifierade table-svg.test.js 3/3, gantt-svg/warning-display 5/5, check-scope, file:// US-024 (plus US-020/US-023) samt 2/2 dödade mutationer (Q1-filter och externt SVG-element).
+  summary: Oberoende granskning på PR
   status: verified
   delivery: LEV-02
   revision: 7704ff0d766ef2235bd3db7b64b62d48846478e7
   result: pass
-  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #20, CI run 51273328959, 2/2 mutationer dödade, file:// US-024 PASS)
+  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR
   evidences:
   - T-023
   - TF-046
@@ -1345,13 +1384,30 @@
 - id: EV-025
   type: EV
   title: G2/G3-verifiering av T-024, TF-051 och TF-061 (US-025)
-  summary: Oberoende granskning på PR #21 (5f35ba5, CI run 51274232519) verifierade shared-svg.test.js och relaterade 13/13 (alla JS 31/31), check-scope, file:// US-025 (plus US-023/US-024) samt 2/2 dödade mutationer (borttagna aktörer och externt SVG-element).
+  summary: Oberoende granskning på PR
   status: verified
   delivery: LEV-02
   revision: 5f35ba59ff70f90c39d89e8a135994a5f417c1ee
   result: pass
-  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #21, CI run 51274232519, 2/2 mutationer dödade, file:// US-025 PASS)
+  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR
   evidences:
   - T-024
   - TF-051
   - TF-061
+- id: EV-026
+  type: EV
+  title: G2/G3-omprov av T-028 och TF-039 (AVV-007)
+  summary: 'Oberoende granskning på PR #22 (9e7154f, CI run 51277576981) verifierade warning-display.test.js 2/2,
+    alla JS 51/51, live Chromium DOM (<g><desc>...</desc><text>◆</text></g>) samt file:// US-012, US-015 och US-023.'
+  status: verified
+  delivery: LEV-02
+  revision: 9e7154f68513d9036fd770e8115691e3adc93f5f
+  result: pass
+  review_ref: 'Oberoende granskning i ren subagent-kontext 2026-12-23 (PR #22, CI run 51277576981, live Chromium
+    DOM + US-012/US-015/US-023 PASS)'
+  evidences:
+  - T-028
+  - TF-039
+  - TF-057
+  retests:
+  - AVV-007
