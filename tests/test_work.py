@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -730,6 +731,29 @@ class TestWorkCLI(unittest.TestCase):
             self.assertIn("`US-002`", out)
             self.assertNotIn("US-003", out)
 
+    def test_impact_changes_only_for_linked_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            def direct():
+                code, out, err = run_cli("impact", "TK-001", root=root)
+                self.assertEqual(code, 0, err)
+                ids = re.findall(r"`([^`]+)` \(avstånd \d+\)", out)
+                self.assertEqual(len(ids), len(set(ids)))
+                self.assertEqual(int(re.search(r"\*\*Direkt påverkade noder:\*\* (\d+)", out).group(1)), len(ids))
+                return set(ids)
+
+            before = direct()
+            rows.append(dict(id="EV-991", type="EV", status="draft",
+                             summary="Belägg för berört prov", delivery="LEV-01",
+                             evidences=["TF-001"]))
+            rows.append(dict(id="EV-992", type="EV", status="draft",
+                             summary="Belägg för orelaterad grundplatta", delivery="LEV-00",
+                             evidences=["T-000"]))
+            write_yaml(path, rows)
+            self.assertEqual(direct(), before | {"EV-991"})
+
     def test_v063_git_branch_claim_bootstrap_status_enum_or_and_graph_rules(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = create_minimal_repo(Path(td), active_delivery=True)
@@ -883,15 +907,29 @@ class TestWorkCLI(unittest.TestCase):
         if "T-015" in g.nodes:
             tasks.append("T-015")
             self.assertIn("`EV-015`", out_i)
-        self.assertIn(f"**Direkt påverkade noder:** {32 + 2 * int('T-015' in g.nodes)}", out_i)
+        # The report may grow with legitimate evidence and future work.
+        # Assert semantic membership and consistency of the displayed count,
+        # not a fixed total tied to a particular revision of the matrix.
+        direct_ids = re.findall(r"`([^`]+)` \(avstånd \d+\)", out_i)
+        self.assertEqual(len(direct_ids), len(set(direct_ids)))
+        self.assertEqual(int(re.search(r"\*\*Direkt påverkade noder:\*\* (\d+)", out_i).group(1)), len(direct_ids))
+        related_evidence = {e.source for nid in direct_ids for e in g.in_edges.get(nid, [])
+                            if e.relation == "evidences" and g.nodes[e.source]["type"] == "EV"
+                            and g.nodes[e.source]["status"] != "rejected"}
+        self.assertTrue(related_evidence <= set(direct_ids), related_evidence - set(direct_ids))
         for node in tasks + [f"TF-{n:03}" for n in range(54, 62)]:
             self.assertIn(f"`{node}` (avstånd", out_i)
         self.assertNotIn("`T-008`", out_i)
-        self.assertIn("**Potentiellt påverkade US:** 2", out_i)
+        potential_text = out_i.split("## Potentiellt påverkade Stories (kräver bedömning)", 1)[1]
+        potential_ids = re.findall(r"`(US-[^`]+)`", potential_text)
+        self.assertEqual(len(potential_ids), len(set(potential_ids)))
+        self.assertEqual(int(re.search(r"\*\*Potentiellt påverkade US:\*\* (\d+)", out_i).group(1)), len(potential_ids))
+        self.assertTrue({"US-013", "US-017"} <= set(potential_ids))
+        self.assertFalse(set(potential_ids) & set(direct_ids))
         self.assertIn("`RISK-006`", out_i)
         for uid in ("US-010", "US-014", "US-015", "US-019", "US-020", "US-021", "US-024", "US-025"):
             self.assertIn(uid, out_i)
-        self.assertIn("`US-013`, `US-017`", out_i)
+
 
 
 if __name__ == "__main__":

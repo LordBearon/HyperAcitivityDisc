@@ -1245,11 +1245,10 @@
 - id: EV-016
   type: EV
   title: Offline- och file://-verifiering av T-014 på pilotkandidat
-  summary: npm run build, npm test (lint + 32/32 JS-tester), 27/27 Python-tester samt
-    Playwright Chromium (1440x960) PASS i både isolerat HTTP-läge och direkt file://-läge
-    (inkl. SVG-tema, obekräftat nedladdningsskydd och noll externa anrop med offline=False).
-    Partial eftersom mänskliga 50/50-läsprov (DEP-003), användar-/mottagarprov (TF-073/074/076)
-    och oberoende slutgranskning återstår.
+  summary: Rapporterade PASS på 49afd14 för bygge, JS- och Pythonprov, isolerad HTTP
+    och direkt file://. Nät på provades enbart vid start och SVG av tom plan (TF-050
+    delprov). Full nätkontroll, mänskliga 50/50-läsprov (DEP-003), mottagarprov och
+    oberoende slutgranskning återstår.
   status: verified
   delivery: LEV-01
   revision: 49afd14

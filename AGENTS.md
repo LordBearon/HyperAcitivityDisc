@@ -24,4 +24,4 @@ Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](
 
 ## Styrning
 
-Kör `python tools/work.py report` för gemensam plan, status och evidens. Läs [migreringsbesluten](docs/migrering-064.md). Följ G0–G5. Ny produktkod kräver komplett plan och aktivt mandat. För granskning av staplade grenar används PR:ens verkliga bas. Kontrollera delade moduler, kombinationsfall och öppna avvikelser. Registrera aldrig godkännande åt produktägaren.
+Kör `python tools/work.py report` för gemensam plan, status och evidens. Läs [migreringsbesluten](docs/migrering-064.md). Följ G0–G5. Ny produktkod kräver komplett plan och aktivt mandat. För granskning av staplade grenar används PR:ens verkliga bas. Kontrollera delade moduler, kombinationsfall och öppna avvikelser. Kör check-scope på den exakta Task-revisionen före integrering av EV/status. Granska matrisregistrering som en separat integrationsdiff (validera matrisen; utöka inte Taskens write_scope). Registrera aldrig godkännande åt produktägaren.
