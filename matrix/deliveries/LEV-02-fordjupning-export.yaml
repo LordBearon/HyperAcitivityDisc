@@ -40,7 +40,7 @@
   title: Anpassa aktörshanteringen för hela planen
   summary: Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver
     förankras före G1.
-  status: draft
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-038
@@ -326,7 +326,7 @@
   title: Gemensamt aktörsval
   summary: DEP-006 preciserat och två befintliga aktiviteter. Byt det gemensamma valet, skapa en tredje och återställ.
     Alla tre följer beslutad inställning utan omval. Inga aktörskopplingar förloras. Jämför mot beslutet för DEP-006.
-  status: draft
+  status: done
   delivery: LEV-02
   level: functional
   verifies:
@@ -1021,7 +1021,7 @@
   summary: Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver
     förankras före G1. Skapa tests/js/actor-settings.test.js och story-selektion US-022 (TF-038).
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-022
   test_refs:
@@ -1039,6 +1039,7 @@
   depends_on:
   - target: T-016
     hardness: hard
+  pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/23
 - id: T-020
   type: T
   title: Undersöka samtidig medverkan
@@ -1411,3 +1412,18 @@
   - TF-057
   retests:
   - AVV-007
+- id: EV-028
+  type: EV
+  title: G2/G3-verifiering av T-019 och TF-038 (US-022)
+  summary: 'Oberoende granskning på PR #23 (9aac38a, CI run 51278664848) verifierade 53/53 JS-tester, check-scope,
+    file:// US-022 (offline=True) samt 2/2 dödade mutationer (actorSettings-persistering och bevarade actorIds vid
+    återställning).'
+  status: verified
+  delivery: LEV-02
+  revision: 9aac38a11bf9d93ffff6c443ae9609163d73b910
+  result: pass
+  review_ref: 'Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #23, CI run 51278664848, 2/2 mutationer
+    dödade, file:// US-022 PASS)'
+  evidences:
+  - T-019
+  - TF-038
