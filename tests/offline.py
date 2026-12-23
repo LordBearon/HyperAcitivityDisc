@@ -16,7 +16,7 @@ STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
-    "US-020": "TF-045", "US-023": "TF-039", "US-024": "TF-046", "US-025": "TF-051",
+    "US-020": "TF-045", "US-022": "TF-038", "US-023": "TF-039", "US-024": "TF-046", "US-025": "TF-051",
 }
 
 
@@ -720,6 +720,47 @@ def exercise_story(p, story, allowed_navigation):
                 tab.close()
         expect(period).to_have_value("1")
         assert save() == original
+    elif story == "US-022":
+        data = sample(3)
+        data["activities"] = data["activities"][:2]
+        data["dependencies"] = []
+        load(data)
+        expect(p.locator('aside [data-actor-mode="roles"]')).to_have_count(1)
+        # Cancel preserves previous setting.
+        p.get_by_title("Aktörsinställningar").click()
+        p.get_by_label("Arbetssätt för aktörer").select_option("roles-and-names")
+        click("Avbryt")
+        expect(p.locator('aside [data-actor-mode="roles"]')).to_have_count(1)
+        # Confirm applies to both existing activities and a newly created 3rd activity.
+        p.get_by_title("Aktörsinställningar").click()
+        p.get_by_label("Arbetssätt för aktörer").select_option("roles-and-names")
+        p.get_by_label("Standardroller (en per rad)").fill("Beställare\nUtförare")
+        click("Bekräfta")
+        expect(p.locator('aside [data-actor-mode="roles-and-names"]')).to_have_count(1)
+        for idx in (0, 1):
+            p.locator(".activity").nth(idx).click()
+            expect(p.locator('dialog fieldset[data-actor-mode="roles-and-names"]')).to_have_count(1)
+            click("Avbryt")
+        click("＋ Ny aktivitet")
+        expect(p.locator('dialog fieldset[data-actor-mode="roles-and-names"]')).to_have_count(1)
+        p.get_by_label("Aktivitet", exact=True).fill("Tredje aktivitet")
+        p.locator('dialog fieldset[data-actor-mode="roles-and-names"] input[type="checkbox"]').first.check()
+        click("Bekräfta")
+        saved = save()
+        assert saved["meta"]["actorSettings"] == {"mode": "roles-and-names", "roles": ["Beställare", "Utförare"]}
+        links_before = [(a["id"], a["actorIds"]) for a in saved["activities"]]
+        assert len(links_before) == 3
+        # Reload JSON confirms settings travel with JSON export/save (BES-031).
+        load(saved)
+        expect(p.locator('aside [data-actor-mode="roles-and-names"]')).to_have_count(1)
+        # Reset restores defaults without losing any actor links across all 3 activities.
+        p.get_by_title("Aktörsinställningar").click()
+        click("Återställ standard")
+        click("Bekräfta")
+        expect(p.locator('aside [data-actor-mode="roles"]')).to_have_count(1)
+        after = save()
+        assert after["meta"]["actorSettings"]["mode"] == "roles"
+        assert [(a["id"], a["actorIds"]) for a in after["activities"]] == links_before
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")

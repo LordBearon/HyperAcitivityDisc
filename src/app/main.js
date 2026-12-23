@@ -1,11 +1,11 @@
 import { actorWarningDetails, relationships } from "../vyer/links.js";
-import { editActivity, editName, priorities } from "../vyer/editor.js";
+import { actorModes, editActivity, editActorSettings, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
 import { exportGantt, exportTable, exportWheel, ganttPeriodLabel } from "../export/index.js";
 // Composition root. Only the session owns the current plan and view selection.
-import { createEmptyPlan, serializePlan } from "../plan/schema.js";
+import { createEmptyPlan, getActorSettings, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
 import { editPlan } from "../plan/editor.js";
 import { el, button, select, appearance, FONT_BANK, palettes } from "../vyer/index.js";
@@ -137,10 +137,18 @@ export function mountApp(root) {
     side.append(button(plan.meta.title || "Min plan",()=>editName(plan,commit),"title","Ändra plannamn"),
       button(plan.tracks.length ? "＋ Ny aktivitet" : "＋ Skapa första spåret",
         ()=>plan.tracks.length ? edit() : addTrack(),"primary wide"));
+    const actorSettings = getActorSettings(plan);
     for (const [key,label] of [["tracks","Spår"],["actors","Aktörer"]]) {
       const list = plan[key];
-      side.append(el("div",{className:"row group"},label+" · "+list.length,
-        button("＋",()=>editName(plan,commit,key),"","Lägg till "+label.toLowerCase())));
+      const groupRow = el("div",{className:"row group"},label+" · "+list.length,
+        button("＋",()=>editName(plan,commit,key),"","Lägg till "+label.toLowerCase()));
+      if (key==="actors") groupRow.append(button("⚙",()=>editActorSettings(plan,commit),"","Aktörsinställningar"));
+      side.append(groupRow);
+      if (key==="actors") {
+        const modeNote = el("small",{},"Arbetssätt · "+actorModes.get(actorSettings.mode));
+        modeNote.setAttribute("data-actor-mode",actorSettings.mode);
+        side.append(modeNote);
+      }
       list.forEach((item,i)=>{
         const b = button(item.name,()=>editName(plan,commit,key,item),"item");
         if (key==="tracks") b.style.borderLeftColor = colors[i%colors.length];

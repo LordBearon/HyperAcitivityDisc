@@ -2,6 +2,19 @@
 import { actorWarningDetails, relationships } from "./links.js";
 import { el, button, select } from "./index.js";
 import { put } from "../plan/editor.js";
+import { DEFAULT_ACTOR_SETTINGS, getActorSettings } from "../plan/schema.js";
+
+export const actorModes = new Map([
+  ["roles", "Roller (standard)"],
+  ["roles-and-names", "Roller och namn"],
+  ["free", "Fria namn"],
+]);
+
+const actorPlaceholders = {
+  roles: "Ny aktör (roll)",
+  "roles-and-names": "Ny aktör (roll · namn)",
+  free: "Ny aktör (namn)",
+};
 
 function formDialog(title, fields, save) {
   const error = el("output",{role:"alert"});
@@ -35,6 +48,29 @@ export function editName(plan, commit, collection, item) {
   }));
 }
 
+export function editActorSettings(plan, commit) {
+  const current = getActorSettings(plan);
+  const mode = select("Arbetssätt för aktörer",[...actorModes],current.mode,()=>{});
+  const roles = el("textarea",{value:current.roles.join("\n"),rows:5});
+  const reset = button("Återställ standard",()=>{
+    mode.value = DEFAULT_ACTOR_SETTINGS.mode;
+    roles.value = DEFAULT_ACTOR_SETTINGS.roles.join("\n");
+  });
+  const note = el("small",{},"Inställningen sparas i planen och följer med JSON-sparning. Återställning bevarar alla befintliga aktörer och aktörskopplingar.");
+  formDialog("Aktörsinställningar",[
+    field("Arbetssätt för aktörer",mode),
+    field("Standardroller (en per rad)",roles),
+    el("div",{className:"row"},reset),
+    note,
+  ],()=>commit(d=>{
+    const parsedRoles = [...new Set(roles.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean))];
+    if (mode.value !== "free" && !parsedRoles.length) {
+      throw new Error("Ange minst en standardroll eller välj Fria namn.");
+    }
+    d.meta.actorSettings = { mode: mode.value, roles: parsedRoles };
+  }));
+}
+
 export const priorities = new Map([["none","Ej angiven"],["high","Hög"],["normal","Normal"],["low","Låg"]]);
 
 export function editActivity(plan, commit, view, activity) {
@@ -52,10 +88,19 @@ export function editActivity(plan, commit, view, activity) {
   const tracks = choices(plan.tracks,a.trackIds);
   const actors = choices(plan.actors,a.actorIds);
   const selected = list => list.map(l=>l.lastChild).filter(x=>x.checked).map(x=>x.value);
-  const addActor = el("input",{placeholder:"Ny aktör"});
+  const actorSettings = getActorSettings(plan);
+  const roleListId = "actor-roles-datalist";
+  const addActor = el("input",{placeholder:actorPlaceholders[actorSettings.mode] || "Ny aktör"});
+  const actorFieldsetChildren = [el("legend",{},"Aktörer · "+actorModes.get(actorSettings.mode)),...actors,addActor];
+  if (actorSettings.mode !== "free" && actorSettings.roles.length) {
+    addActor.setAttribute("list",roleListId);
+    actorFieldsetChildren.push(el("datalist",{id:roleListId},...actorSettings.roles.map(r=>el("option",{value:r}))));
+  }
+  const actorFieldset = el("fieldset",{},...actorFieldsetChildren);
+  actorFieldset.setAttribute("data-actor-mode",actorSettings.mode);
   const fields = [field("Aktivitet",title),el("div",{className:"row"},field("Start",start),field("Slut",end)),
     el("fieldset",{},el("legend",{},"Spår"),...tracks),
-    el("fieldset",{},el("legend",{},"Aktörer"),...actors,addActor),field("Anteckningar",notes)];
+    actorFieldset,field("Anteckningar",notes)];
   const priority = select("Prioritet",[...priorities],a.priority,()=>{});
   const candidates = plan.activities.filter(x=>x.id!==a.id).map(x=>({
     id:x.id,name:(plan.activities.indexOf(x)+1)+" · "+x.title}));
