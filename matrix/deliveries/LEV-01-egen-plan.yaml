@@ -615,7 +615,7 @@
   title: Förklara en plan
   summary: Jämför helår och kvartal i hjul samt helår i Gantt med dagens datum och återgång (månad/kvartal/24 månader
     i Gantt kompletteras i LEV-02 enligt BES-017). Genomför även prioriteringsprov med vänd beroenderiktning på två
-    aktiviteter med delad aktör X. Full testspecifikation finns i docs/pilot-01-underlag.md.
+    aktiviteter med delad aktör X. Full testspecifikation finns i docs/requirements-source.md.
   status: ready
   delivery: LEV-01
   level: acceptance
@@ -624,7 +624,7 @@
   - US-013
   legacy_ref: AC-026, AC-027, AC-029, AC-033
   refs:
-  - docs/pilot-01-underlag.md#tf-073
+  - docs/requirements-source.md#tf-073
   mitigates:
   - RISK-004
 - id: TF-074

@@ -2,7 +2,7 @@
 
 project_id: HyperActivityDisc
 project_name: HyperActivityDisc
-method_doc: docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md
+method_doc: docs/delivery-method.md
 domains:
 - plan
 - vyer

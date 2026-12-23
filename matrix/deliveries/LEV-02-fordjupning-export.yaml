@@ -356,7 +356,7 @@
   - US-023
   legacy_ref: AC-039
   refs:
-  - docs/pilot-01-underlag.md#tf-039
+  - docs/requirements-source.md#tf-039
 - id: TF-040
   type: TF
   title: En nivå med bibehållna samband
@@ -837,7 +837,7 @@
   validates:
   - BEH-001
   refs:
-  - docs/pilot-01-underlag.md#mal-001
+  - docs/requirements-source.md#mal-001
 - id: TF-VAL-002
   type: TF
   title: 'Verksamhetsvalidering: Inga missade parallella aktiviteter'
@@ -850,7 +850,7 @@
   validates:
   - BEH-002
   refs:
-  - docs/pilot-01-underlag.md#mal-002
+  - docs/requirements-source.md#mal-002
 - id: TF-VAL-003
   type: TF
   title: 'Verksamhetsvalidering: Rätt tolkning av samband'
@@ -863,7 +863,7 @@
   validates:
   - BEH-003
   refs:
-  - docs/pilot-01-underlag.md#mal-003
+  - docs/requirements-source.md#mal-003
 - id: TF-VAL-004
   type: TF
   title: 'Verksamhetsvalidering: Återuppta utan ofrivillig lagring'
@@ -876,7 +876,7 @@
   validates:
   - BEH-004
   refs:
-  - docs/pilot-01-underlag.md#mal-004
+  - docs/requirements-source.md#mal-004
 - id: TF-VAL-005
   type: TF
   title: 'Verksamhetsvalidering: Motivera vad som ska ske först'
@@ -889,7 +889,7 @@
   validates:
   - BEH-005
   refs:
-  - docs/pilot-01-underlag.md#mal-005
+  - docs/requirements-source.md#mal-005
 - id: TF-VAL-006
   type: TF
   title: 'Verksamhetsvalidering: Användbara mötesunderlag'
@@ -902,7 +902,7 @@
   validates:
   - BEH-006
   refs:
-  - docs/pilot-01-underlag.md#mal-006
+  - docs/requirements-source.md#mal-006
 - id: TF-VAL-007
   type: TF
   title: 'Verksamhetsvalidering: Redigera från två startlägen'
@@ -915,7 +915,7 @@
   validates:
   - BEH-007
   refs:
-  - docs/pilot-01-underlag.md#mal-007
+  - docs/requirements-source.md#mal-007
 - id: TF-VAL-008
   type: TF
   title: 'Verksamhetsvalidering: Samma plan fungerar enskilt och gemensamt'
@@ -928,7 +928,7 @@
   validates:
   - BEH-008
   refs:
-  - docs/pilot-01-underlag.md#mal-008
+  - docs/requirements-source.md#mal-008
 
 - id: T-016
   type: T
