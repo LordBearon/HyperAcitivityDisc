@@ -58,3 +58,8 @@ dialog>label{margin:18px 0}
 .part-toggle{background:transparent;color:var(--key);font-size:13px;margin:0 0 9px;padding:5px 9px}
 .comparison{display:grid;grid-template-columns:repeat(2,minmax(360px,1fr));align-items:center}
 @media(max-width:1050px){.comparison{grid-template-columns:1fr}}
+.focus-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.focus-controls input,.focus-controls output{grid-column:1/-1}
+.focus-controls select,.focus-controls button{font-size:13px;padding:7px 5px}
+.focus-controls output{color:var(--muted);font-size:13px}
+.canvas .subdued{opacity:.32}

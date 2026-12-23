@@ -1,3 +1,4 @@
+import { activityMatches, focusControls } from "../vyer/focus.js";
 import { actorWarningDetails, relationships } from "../vyer/links.js";
 import { actorModes, editActivity, editActorSettings, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
@@ -25,6 +26,7 @@ import {
 export function mountApp(root) {
   const today = getLocalTodayIso();
   let plan = createEmptyPlan();
+  let filters = {};
   let downloadPending = false;
   const storage = createSessionStorageState();
   let localOffer = hasLocalCopy().exists;
@@ -60,6 +62,7 @@ export function mountApp(root) {
         const next = replacement(text,storage.hasUnsavedChanges,()=>confirm("Ersätt planen och förlora osparade ändringar?"));
         if (!next) return;
         plan = next;
+        filters = {};
         view.collapsed.clear();
         view.compare = false;
         view.span = "year";
@@ -252,7 +255,10 @@ export function mountApp(root) {
       if (!children.has(a.parentId)) children.set(a.parentId,[]);
       children.get(a.parentId).push(a);
     });
-    function appendActivity(a) {
+    const results = el("div",{});
+    const controls = focusControls(plan,priorities,filters,refresh);
+    if (plan.activities.length) side.append(controls.node,results);
+    function appendActivity(a,filtered = false) {
       const i = numbers.get(a.id)-1;
       const b = button((i+1)+"  "+a.title,()=>edit(a),"item activity");
       const names = (list,ids)=>list.filter(x=>ids.includes(x.id)).map(x=>x.name).join(", ");
@@ -265,7 +271,8 @@ export function mountApp(root) {
         b.classList.add("child");
         b.prepend(el("small",{},"↳ Del av "+numbers.get(a.parentId)));
       }
-      side.append(b);
+      results.append(b);
+      if (filtered) return;
       const parts = children.get(a.id);
       if (!parts) return;
       const hidden = view.collapsed.has(a.id);
@@ -275,10 +282,9 @@ export function mountApp(root) {
         render();
       },"part-toggle");
       toggle.setAttribute("aria-expanded",String(!hidden));
-      side.append(toggle);
-      if (!hidden) parts.forEach(appendActivity);
+      results.append(toggle);
+      if (!hidden) parts.forEach(part=>appendActivity(part));
     }
-    plan.activities.filter(a=>!a.parentId).forEach(appendActivity);
     const tabs = el("div",{className:"tabs"}, ...["Årshjul","Gantt"].map(mode =>
       button(mode,()=>show({mode,month:0}),view.mode===mode?"active":"")));
     const year = el("input",{type:"number",className:"year",ariaLabel:"År",min:1,max:9999,value:view.year});
@@ -293,21 +299,7 @@ export function mountApp(root) {
     const canvas = el("section",{className:"canvas"});
     if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
       ()=>show({compare:!view.compare})));
-    if (view.mode==="Årshjul" && view.compare) {
-      canvas.classList.add("comparison");
-      const first = Math.min(view.year,9998);
-      for (const year of [first,first+1]) {
-        const chart = wheel(plan,{...view,year,month:0,quarter:0},style,edit);
-        const marker = chart.querySelector("marker");
-        if (marker) {
-          marker.id = "arrow-"+year;
-          for (const line of chart.querySelectorAll("[marker-end]")) {
-            line.setAttribute("marker-end","url(#"+marker.id+")");
-          }
-        }
-        canvas.append(chart);
-      }
-    } else if (view.mode==="Årshjul") {
+    if (view.mode==="Årshjul" && !view.compare) {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
@@ -319,27 +311,79 @@ export function mountApp(root) {
         side.prepend(el("small",{},"Aktörsspår utifrån och in · "+plan.actors.map((a,i)=>
           (i+1)+" "+a.name).join(" · ")+". Byt till spår för att dra."));
       }
-      const chart = wheel(plan,view,style,edit,show,commit);
-      canvas.append(chart);
-      if (chart.dataset.dense) {
-        toolbar.append(button(view.overview?"Lässtorlek":"Överblick",()=>show({overview:!view.overview})));
-        if (!view.overview) requestAnimationFrame(()=>{
-          const label = chart.querySelector("[data-number] text");
-          if (!label || !canvas.isConnected) return;
-          const box = label.getBoundingClientRect();
-          const area = canvas.getBoundingClientRect();
-          canvas.scrollTo(box.x-area.x-area.width/2,box.y-area.y-area.height/2);
-        });
-      }
-    } else {
+    } else if (view.mode==="Gantt") {
       toolbar.append(select("Ganttperiod",[["month","Månad"],["quarter","Kvartal"],
         ["year","Helår"],["24","24 månader"]],view.span,span=>show({span})));
       if (view.span==="month") toolbar.append(select("Månad",months.map((name,i)=>[i+1,name]),
         view.ganttMonth,v=>show({ganttMonth:+v})));
       if (view.span==="quarter") toolbar.append(select("Kvartal",[1,2,3,4].map(q=>[q,"Kvartal "+q]),
         view.ganttQuarter,v=>show({ganttQuarter:+v})));
-      canvas.append(gantt(plan,view,style,edit,commit));
     }
+    const overview = button(view.overview?"Lässtorlek":"Överblick",()=>show({overview:!view.overview}));
+    function draw(chartView) {
+      canvas.replaceChildren();
+      overview.remove();
+      if (view.mode==="Årshjul" && view.compare) {
+        canvas.classList.add("comparison");
+        const first = Math.min(view.year,9998);
+        for (const year of [first,first+1]) {
+          const chart = wheel(plan,{...chartView,year,month:0,quarter:0},style,edit);
+          const marker = chart.querySelector("marker");
+          if (marker) {
+            marker.id = "arrow-"+year;
+            for (const line of chart.querySelectorAll("[marker-end]")) {
+              line.setAttribute("marker-end","url(#"+marker.id+")");
+            }
+          }
+          canvas.append(chart);
+        }
+      } else if (view.mode==="Årshjul") {
+        const chart = wheel(plan,chartView,style,edit,show,commit);
+        canvas.append(chart);
+        if (chart.dataset.dense) {
+          toolbar.append(overview);
+          if (!view.overview) requestAnimationFrame(()=>{
+            const label = chart.querySelector("[data-number] text");
+            if (!label || !canvas.isConnected) return;
+            const box = label.getBoundingClientRect();
+            const area = canvas.getBoundingClientRect();
+            canvas.scrollTo(box.x-area.x-area.width/2,box.y-area.y-area.height/2);
+          });
+        }
+      } else {
+        canvas.append(gantt(plan,chartView,style,edit,commit));
+      }
+    }
+    let previousCollapsed;
+    function refresh() {
+      const matches = activityMatches(plan.activities,filters);
+      const collapsed = new Set(view.collapsed);
+      results.replaceChildren();
+      if (matches) {
+        controls.count.textContent = matches.length
+          ? matches.length+" av "+plan.activities.length+" aktiviteter"
+          : "0 träffar. Ändra sökningen eller återställ urvalet.";
+        for (const activity of matches) {
+          collapsed.delete(activity.parentId);
+          appendActivity(activity,true);
+        }
+      } else {
+        controls.count.textContent = "";
+        for (const activity of plan.activities) if (!activity.parentId) appendActivity(activity);
+      }
+      // Only the on-screen diagram temporarily expands matching children.
+      if (!previousCollapsed || previousCollapsed.size!==collapsed.size ||
+          [...collapsed].some(id=>!previousCollapsed.has(id))) {
+        draw({...view,collapsed});
+        previousCollapsed = collapsed;
+      }
+      const ids = matches && new Set(matches.map(a=>a.id));
+      for (const node of canvas.querySelectorAll("[data-number],[data-shared-id]")) {
+        const id = node.dataset.sharedId ?? plan.activities[Number(node.dataset.number)-1].id;
+        node.classList.toggle("subdued",Boolean(ids && !ids.has(id)));
+      }
+    }
+    refresh();
     const statusText = statusNote || (storage.localAutoSaveEnabled && !storage.hasUnsavedChanges
       ? "Lokal lagring: på (sparad)"
       : (storage.hasUnsavedChanges ? "Osparade ändringar" : "Lokal plan"));
@@ -355,6 +399,7 @@ export function mountApp(root) {
           if (res.status === "ok") {
             if (storage.hasUnsavedChanges && !confirm("Ersätt planen och förlora osparade ändringar?")) return;
             plan = res.plan;
+            filters = {};
             view.collapsed.clear();
             view.compare = false;
             view.span = "year";

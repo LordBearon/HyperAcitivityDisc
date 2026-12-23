@@ -18,7 +18,7 @@ STORY_CASES = {
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
-    "US-024": "TF-046", "US-025": "TF-051",
+    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088",
 }
 
 
@@ -460,6 +460,10 @@ def exercise_story(p, story, allowed_navigation):
             dict(id="cross-year", title="Årsskifte", startDate="2028-12-29", endDate="2029-01-05",
                  priority="normal", trackIds=["1"], actorIds=[]),
         ])
+    if story == "US-026":
+        data = sample(5)
+        data["activities"][3].update(title="Årsdel", parentId="2")
+        data["activities"][5].update(title="Årsdel låg", priority="low")
     p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
     p.goto(URL)
     load(data)
@@ -861,9 +865,73 @@ def exercise_story(p, story, allowed_navigation):
                     for node in root.iter():
                         assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
         assert save() == original
+    elif story == "US-026":
+        check_focus(p, click, load, save, original)
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
+
+
+def check_focus(p, click, load, save, original):
+    def export(kind):
+        click("Exportera " + kind)
+        with p.expect_download() as dl:
+            click("Hämta PowerPoint" if kind == "PowerPoint" else "Hämta SVG")
+        return dl.value.path().read_bytes()
+
+    def focused():
+        charts = p.locator(".canvas [data-number]:not(.subdued)")
+        assert charts.evaluate_all("ns=>ns.map(n=>n.dataset.number)") == ["4"]
+        assert p.locator(".canvas .subdued").count() > 0
+        expect(p.locator(".activity")).to_have_count(1)
+        expect(p.locator(".activity")).to_contain_text("4  Årsdel")
+
+    click("Dölj delaktiviteter (1)")
+    expect(p.locator(".activity")).to_have_count(49)
+    before = p.evaluate("JSON.stringify(localStorage)")
+    baseline = [export(k) for k in ("SVG", "tabell (SVG)", "PowerPoint")]
+    click("Gantt")
+    gantt = export("SVG")
+    click("Årshjul")
+    p.get_by_label("Filtrera på aktör").select_option("Y")
+    p.get_by_label("Filtrera på prioritet").select_option("high")
+    expect(p.locator(".activity")).to_have_count(24)
+    search = p.get_by_label("Sök aktivitet")
+    search.press_sequentially("års")
+    expect(search).to_be_focused()
+    focused()
+    track = p.get_by_label("Filtrera på spår")
+    track.select_option("0")
+    expect(p.locator(".focus-controls output")).to_contain_text("0 träffar")
+    expect(p.locator(".activity")).to_have_count(0)
+    track.select_option("3")
+    focused()
+    assert [export(k) for k in ("SVG", "tabell (SVG)", "PowerPoint")] == baseline
+    click("Jämför två år")
+    focused()
+    click("Tillbaka till ett år")
+    click("Gantt")
+    focused()
+    assert export("SVG") == gantt
+    period = p.get_by_label("Ganttperiod", exact=True)
+    period.select_option("quarter")
+    p.get_by_label("Kvartal", exact=True).select_option("2")
+    expect(p.locator(".canvas [data-number]:not(.subdued)")).to_have_count(0)
+    expect(search).to_have_value("års")
+    period.select_option("year")
+    focused()
+    assert save() == original
+    assert p.evaluate("JSON.stringify(localStorage)") == before
+    click("Återställ urval")
+    expect(p.locator(".activity")).to_have_count(49)
+    expect(p.locator(".canvas .subdued")).to_have_count(0)
+    expect(p.locator('.canvas [data-number="4"]')).to_have_count(0)
+    click("Visa delaktiviteter (1)")
+    expect(p.locator(".activity")).to_have_count(50)
+    search.fill("Årsdel")
+    load(sample(5))
+    expect(search).to_have_value("")
+    expect(p.locator(".activity")).to_have_count(50)
 
 
 def verify_geometry(page):
@@ -959,8 +1027,8 @@ if __name__ == "__main__":
             run_exercise(browser, offline=args.story not in ("US-014", "US-015"), story=args.story)
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
-            # Reuse the six remaining Story selectors once per network condition.
-            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024")
+            # Reuse the remaining Story selectors once per network condition.
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026")
             for offline in ((True, False) if FILE else (True,)):
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:
