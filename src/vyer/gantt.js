@@ -49,7 +49,7 @@ export function gantt(plan,view,style,edit,commit) {
       svg("text",{x:cx,y:cy+5,fill:"#12161f","font-weight":700},item.number));
     if (w>item.a.title.length*10+40) g.append(svg("text",{x:x(item.start)+30,y:cy+5,
       "text-anchor":"start",fill:"#12161f"},item.a.title));
-    if (warnings.has(item.a.id)) g.append(actorWarningMarker(cx,cy-11,warnings.get(item.a.id),style));
+    if (warnings.has(item.a.id)) g.append(actorWarningMarker(cx,cy-25,warnings.get(item.a.id),style));
     g.onclick = ()=>edit(item.a);
     if (commit) draggable(g,item,t,data,(row,t)=>[x(t),y(row)],
       p=>({time:(p.x-left)/width,row:(p.y-55)/step}),commit,false);

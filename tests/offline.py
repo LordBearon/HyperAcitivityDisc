@@ -24,7 +24,9 @@ STORY_CASES = {
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--file", action="store_true")
-parser.add_argument("--story", choices=STORY_CASES)
+selection = parser.add_mutually_exclusive_group()
+selection.add_argument("--story", choices=STORY_CASES)
+selection.add_argument("--check", choices=["warning-geometry"])
 parser.add_argument("--list-stories", action="store_true")
 args = parser.parse_args()
 FILE = args.file
@@ -864,7 +866,58 @@ def exercise_story(p, story, allowed_navigation):
     print(story, STORY_CASES[story], "representative technical flow OK")
 
 
-def run_exercise(browser, offline, story=None):
+def verify_geometry(page):
+    badges=page.locator("svg g[data-number] > text").evaluate_all(
+        "(nodes)=>nodes.filter(e=>/^\\d+$/.test(e.textContent)).map(e=>{const b=e.getBoundingClientRect();return [e.textContent,b.x,b.y,b.width,b.height]})")
+    warnings=page.locator("svg g[data-number] [data-actor-warning] > text").evaluate_all(
+        "(nodes)=>nodes.map(e=>{const b=e.getBoundingClientRect();return [e.closest('[data-number]').dataset.number,b.x,b.y,b.width,b.height]})")
+    assert sorted(int(b[0]) for b in badges)==list(range(1,51))
+    assert sorted(int(w[0]) for w in warnings)==list(range(1,51))
+    overlaps=[(b[0],w[0]) for b in badges for w in warnings
+        if min(b[1]+b[3],w[1]+w[3])>max(b[1],w[1])
+        and min(b[2]+b[4],w[2]+w[4])>max(b[2],w[2])]
+    assert not overlaps, f"Number/warning bounds overlap: {overlaps}"
+
+def check_warning_geometry(page, allowed_navigation):
+    """AVV-009: actual badge/warning bounds in UI and standalone exported SVG."""
+    page.clock.set_fixed_time(datetime.fromisoformat("2028-05-07T12:00:00+00:00"))
+    page.goto(URL)
+    for n in (5,10):
+        data = sample(n)
+        data["dependencies"] = []
+        for i, activity in enumerate(data["activities"]):
+            activity["title"] = f"Aktivitet {i+1:02}"
+            if i%4 == 0:
+                activity["endDate"] = activity["startDate"]
+        with page.expect_file_chooser() as picker:
+            page.get_by_text("Öppna JSON",exact=True).click()
+        picker.value.set_files(dict(name="plan.json",mimeType="application/json",buffer=json.dumps(data).encode()))
+        expect(page.locator("svg [data-number]")).to_have_count(50)
+        for mode in ("Årshjul","Gantt"):
+            page.get_by_text(mode,exact=True).first.click()
+            verify_geometry(page)
+            page.get_by_text("Dölj aktörsvarningar",exact=True).click()
+            expect(page.locator("[data-actor-warning]")).to_have_count(0)
+            page.get_by_text("Exportera SVG",exact=True).click()
+            page.get_by_label("Visa aktörsvarningar i bilden",exact=True).check()
+            with page.expect_download() as downloaded:
+                page.get_by_text("Hämta SVG",exact=True).click()
+            with tempfile.TemporaryDirectory() as folder:
+                path=Path(folder)/"diagram.svg"
+                path.write_bytes(downloaded.value.path().read_bytes())
+                allowed_navigation.add(path.as_uri())
+                tab=page.context.new_page()
+                try:
+                    tab.goto(path.as_uri())
+                    verify_geometry(tab)
+                finally:
+                    tab.close()
+            expect(page.locator("[data-actor-warning]")).to_have_count(0)
+            page.get_by_text("Visa aktörsvarningar",exact=True).click()
+            print(f"{n} tracks {mode}: 50 numbers and 50 warnings without overlap, UI and standalone SVG")
+
+
+def run_exercise(browser, offline, story=None, check=None):
     # Fresh context for each run; start observing before navigation.
     context = browser.new_context(offline=offline, viewport={"width": 1440, "height": 960})
     page = context.new_page()
@@ -879,7 +932,9 @@ def run_exercise(browser, offline, story=None):
     try:
         if not FILE:
             page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
-        if story:
+        if check == "warning-geometry":
+            check_warning_geometry(page, allowed_navigation)
+        elif story:
             exercise_story(page, story, allowed_navigation)
         else:
             exercise(page, allowed_navigation)
@@ -898,7 +953,9 @@ if __name__ == "__main__":
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=pw.chromium.executable_path if Path(pw.chromium.executable_path).exists() else shutil.which("chromium"))
-        if args.story:
+        if args.check:
+            run_exercise(browser, offline=True, check=args.check)
+        elif args.story:
             run_exercise(browser, offline=args.story not in ("US-014", "US-015"), story=args.story)
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
@@ -908,4 +965,6 @@ if __name__ == "__main__":
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:
                     run_exercise(browser, offline=offline, story=story)
+            # Geometry needs only one network mode; the normal regression covers parity.
+            run_exercise(browser, offline=True, check="warning-geometry")
         browser.close()

@@ -108,6 +108,9 @@ export function wheel(plan,view,style,edit,show,commit) {
       }
     }
   }
+  const numberCenters = tracks.flatMap(t=>t.items.map(item=>
+    point(radius(item.row),(item.start+item.end)/2)));
+  const warningCenters = [];
   for (const t of tracks) for (const item of t.items) {
     const r = radius(item.row);
     const color = style.colors[t.index%style.colors.length];
@@ -122,7 +125,15 @@ export function wheel(plan,view,style,edit,show,commit) {
       svg("circle",{cx:x,cy:y,r:Math.min(15,step/2-1),fill:color}),
       svg("text",{x,y:y+Math.min(7,step*.2),fill:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
     if (warnings.has(item.a.id)) {
-      const [wx,wy] = point(r+Math.min(12,step*.4),(item.start+item.end)/2);
+      // Keep warning symbols along the same lane, clear of nearby numeric badges.
+      const center = (item.start+item.end)/2;
+      const candidates = [30,-30,42,-42,54,-54].map(offset=>point(r,center+offset/(2*Math.PI*r)));
+      const clearance = ([cx,cy],centers)=>Math.min(...centers
+        .map(([nx,ny])=>Math.max(Math.abs(cx-nx)-22,Math.abs(cy-ny)-27)));
+      const free = candidates.filter(p=>clearance(p,numberCenters)>=0);
+      const [wx,wy] = free.find(p=>clearance(p,warningCenters)>=0) || free[0] ||
+        candidates.reduce((best,p)=>clearance(p,numberCenters)>clearance(best,numberCenters)?p:best);
+      warningCenters.push([wx,wy]);
       g.append(actorWarningMarker(wx,wy+5,warnings.get(item.a.id),style));
     }
     if (edit) g.onclick = ()=>edit(item.a);
