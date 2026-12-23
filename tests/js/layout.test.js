@@ -56,6 +56,7 @@ import { createEmptyPlan, validatePlanDocument } from "../../src/plan/schema.js"
 
 test("TF-087: one distinct connector per shared activity, none across Z", () => {
   class Element {
+    constructor(tag) { this.tag = tag; }
     attrs = {};
     kids = [];
     classList = { add() {} };
@@ -64,8 +65,8 @@ test("TF-087: one distinct connector per shared activity, none across Z", () => 
   }
   const previous = globalThis.document;
   try {
-    globalThis.document = {createElementNS:()=>new Element()};
-    for (const order of ["XY","XZY"]) for (const n of [1,2,3]) {
+    globalThis.document = {createElementNS:(_,tag)=>new Element(tag)};
+    for (const order of ["XYZ","XZY"]) for (const n of [1,2,3]) {
       const plan = {...createEmptyPlan(),tracks:[{id:"t",name:"Plan",order:0}],
         actors:[...order].map(id=>({id,name:id})),
         activities:Array.from({length:n+1},(_,i)=>({id:String(i),title:"A"+i,
@@ -73,14 +74,28 @@ test("TF-087: one distinct connector per shared activity, none across Z", () => 
           actorIds:i<n?["X","Y"]:["X"],trackIds:["t"]}))};
       assert.equal(validatePlanDocument(plan).ok,true);
       const before = JSON.stringify(plan);
-      for (const actorFocus of ["X","Y"]) {
+      for (const actorFocus of ["X","Y","Z"]) {
         const chart = wheel(plan,{year:2028,today:"2028-01-05",byActor:true,actorFocus},
-          {colors:["red","green"],accent:"blue",bg:"white"});
+          {colors:["red","green","blue"],accent:"cyan",bg:"white"});
         const joins = chart.kids.filter(a=>a.attrs.class==="shared-arc");
         assert.deepEqual(joins.map(a=>a.attrs["data-shared-id"]).sort(),
-          order==="XY"?Array.from({length:n},(_,i)=>String(i)):[]);
-        assert.equal(new Set(joins.map(a=>a.attrs.d??a.attrs.x1)).size,joins.length);
+          order==="XYZ"?Array.from({length:n},(_,i)=>String(i)):[]);
+        assert.equal(new Set(joins.map(a=>a.attrs.d??`${a.attrs.x1},${a.attrs.y1}`)).size,joins.length);
         assert.equal(chart.kids.filter(a=>a.attrs["data-actor"]==="Z").length,0);
+        assert.equal(joins.some(a=>a.attrs["data-shared-id"]===String(n)),false);
+        const badges = chart.kids.filter(a=>a.tag==="g")
+          .flatMap(g=>g.kids.filter(k=>k.tag==="circle").map(c=>[c.attrs.cx,c.attrs.cy]));
+        for (const join of joins) {
+          assert.equal(join.attrs.opacity, actorFocus==="Z" ? 0.35 : undefined);
+          if (join.tag==="line") {
+            const length = Math.hypot(join.attrs.x2-join.attrs.x1, join.attrs.y2-join.attrs.y1);
+            assert.ok(length>1, "connector line must span between distinct radii");
+            for (const [bx,by] of badges) {
+              const midDist = Math.hypot((join.attrs.x1+join.attrs.x2)/2-bx, (join.attrs.y1+join.attrs.y2)/2-by);
+              assert.ok(midDist>1, "connector must not cross center number badge");
+            }
+          }
+        }
         assert.equal(JSON.stringify(plan),before);
       }
     }

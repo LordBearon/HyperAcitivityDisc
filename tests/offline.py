@@ -258,18 +258,29 @@ def check_actor_tracks(p, click, load, save):
             assert p.locator(f'[data-actor="{actor}"]').first.get_attribute("opacity") is None
         click("Visa spår")
         assert save() == before
-    for count in (2, 3):
-        data = sample(5)
-        data["activities"] = data["activities"][:count]
-        for item in data["activities"]:
-            item["actorIds"] = ["X", "Y"]
-        load(data)
-        expect(p.locator(".activity")).to_have_count(count)
-        click("Visa aktörsspår")
-        expect(p.locator(".shared-arc")).to_have_count(count)
-        for i in range(count):
-            expect(p.locator(f'[data-shared-id="{i}"]')).to_have_count(1)
-        click("Visa spår")
+    for order in ["XYZ", "XZY"]:
+        for count in (2, 3):
+            data = sample(5)
+            data["actors"] = [dict(id=x, name=x) for x in order]
+            data["activities"] = data["activities"][:count + 1]
+            data["dependencies"] = []
+            for idx, item in enumerate(data["activities"]):
+                item["actorIds"] = ["X", "Y"] if idx < count else ["X"]
+            load(data)
+            expect(p.locator(".activity")).to_have_count(count + 1)
+            before = save()
+            click("Visa aktörsspår")
+            expected_joins = count if order == "XYZ" else 0
+            expect(p.locator(".shared-arc")).to_have_count(expected_joins)
+            assert p.locator('[data-actor="Z"]').count() == 0
+            for i in range(count):
+                expect(p.locator(f'[data-shared-id="{i}"]')).to_have_count(int(order == "XYZ"))
+            assert p.locator(f'[data-shared-id="{count}"]').count() == 0
+            for actor in ["X", "Y", "X"]:
+                p.get_by_label("Aktörsfokus").select_option(actor)
+                assert p.locator(f'[data-actor="{actor}"]').first.get_attribute("opacity") is None
+            click("Visa spår")
+            assert save() == before
     print("TF-037/087 actor focus, parallel shared arcs and JSON OK")
 
 
