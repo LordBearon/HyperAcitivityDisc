@@ -36,25 +36,32 @@ export function ganttPeriodLabel(view, period) {
 export function exportWheel(plan,view,style,lines) {
   const snapshot = {...view,lines,month:0,mode:"Årshjul"};
   const chart = wheel(plan,snapshot,style);
-  const {visible} = layout(plan,snapshot);
+  const {visible,tracks} = layout(plan,snapshot);
   const size = viewBoxSize(chart).width;
   const rows = visible.map(({a,number})=>({
     label:number+"   "+a.title,
-    detail:a.startDate+" – "+a.endDate+" · "+listNames(plan.tracks,a.trackIds)
+    detail:[a.startDate+" – "+a.endDate,listNames(plan.tracks,a.trackIds),
+      listNames(plan.actors,a.actorIds)].filter(Boolean).join(" · ")
   }));
   const widthOf = measureTextWidth(style);
   const col = Math.max(330,...rows.flatMap(r=>[r.label,r.detail]).map(s=>widthOf(s)+44));
   const per = Math.max(20,Math.floor(size/42));
-  const width = Math.max(size+col*Math.ceil(rows.length/per),widthOf(plan.meta.title || "")*2+60);
-  const height = Math.max(size,Math.min(rows.length,per)*42)+64;
+  const actorOrder = snapshot.byActor
+    ? "Aktörsspår utifrån och in · "+tracks.map(t=>t.track.name).join(" · ") : "";
+  const chartY = actorOrder ? 72 : 50;
+  const width = Math.max(size+col*Math.ceil(rows.length/per),widthOf(plan.meta.title || "")*2+60,
+    widthOf(actorOrder)+48);
+  const height = Math.max(size,Math.min(rows.length,per)*42)+chartY+14;
   const page = svg("svg",{width,height,viewBox:"0 0 "+width+" "+height,
     "font-family":style.font,"font-size":16,fill:style.ink});
   chart.removeAttribute("style");
-  for (const [key,value] of Object.entries({width:size,height:size,y:50})) chart.setAttribute(key,value);
+  for (const [key,value] of Object.entries({width:size,height:size,y:chartY})) chart.setAttribute(key,value);
   page.append(svg("rect",{width,height,fill:style.bg}),
-    svg("text",{x:24,y:35,"font-size":23,"font-weight":700},plan.meta.title || "Min plan"),chart);
+    svg("text",{x:24,y:35,"font-size":23,"font-weight":700},plan.meta.title || "Min plan"));
+  if (actorOrder) page.append(svg("text",{x:24,y:57,fill:style.muted},actorOrder));
+  page.append(chart);
   rows.forEach(({label,detail},i)=>{
-    const x = size+14+Math.floor(i/per)*col, y = 70+i%per*42;
+    const x = size+14+Math.floor(i/per)*col, y = chartY+20+i%per*42;
     page.append(svg("text",{x,y},label),svg("text",{x,y:y+17,"font-size":13,fill:style.muted},detail));
   });
   return new XMLSerializer().serializeToString(page);

@@ -92,7 +92,7 @@ export function mountApp(root) {
       downloadPending = storage.hasUnsavedChanges;
       render();
     }));
-    const canExportWheel = view.mode==="Årshjul" && !view.byActor && !view.compare;
+    const canExportWheel = view.mode==="Årshjul" && !view.compare;
     const canExportGantt = view.mode==="Gantt";
     function svgDialog(heading, filename, buildSvg, showDiagramOptions) {
       const dialog = el("dialog",{});
@@ -224,7 +224,7 @@ export function mountApp(root) {
         toolbar.append(select("Aktörsfokus",[["","Alla aktörer"],...plan.actors.map((a,i)=>
           [a.id,(i+1)+" · "+a.name])],view.actorFocus,actorFocus=>show({actorFocus})));
         side.prepend(el("small",{},"Aktörsspår utifrån och in · "+plan.actors.map((a,i)=>
-          (i+1)+" "+a.name).join(" · ")+". Byt till spår för att dra eller exportera."));
+          (i+1)+" "+a.name).join(" · ")+". Byt till spår för att dra."));
       }
       const chart = wheel(plan,view,style,edit,show,commit);
       canvas.append(chart);
