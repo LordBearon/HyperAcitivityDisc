@@ -290,7 +290,7 @@ def check_shared_svg(p, click, load, save, allowed_navigation):
     raw_name = 'Gemensam <img src="https://example.invalid/probe"> & "B"'
     for order in ["XYZ", "XZY"]:
         data = sample(5)
-        data["actors"] = [dict(id=actor, name=actor, order=i) for i, actor in enumerate(order)]
+        data["actors"] = [dict(id=actor, name=actor) for actor in order]
         data["activities"] = data["activities"][:1]
         data["activities"][0].update(title=raw_name, actorIds=["X", "Y"])
         data["dependencies"] = []
@@ -336,6 +336,7 @@ def check_shared_svg(p, click, load, save, allowed_navigation):
                 expect(tab.locator("img, image, script, iframe, foreignObject")).to_have_count(0)
             finally:
                 tab.close()
+        click("Visa spår")
         assert save() == before
     print("TF-051/061 shared SVG geometry, identity and text OK")
 
