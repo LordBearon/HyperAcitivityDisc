@@ -9,13 +9,25 @@ import { createEmptyPlan, getActorSettings, serializePlan } from "../plan/schema
 import { getLocalTodayIso } from "../plan/dates.js";
 import { editPlan } from "../plan/editor.js";
 import { el, button, select, appearance, FONT_BANK, palettes } from "../vyer/index.js";
-import { createSessionStorageState, replacement, download } from "../lagring/index.js";
+import {
+  createSessionStorageState,
+  deleteLocalCopy,
+  disableLocalAutoSave,
+  download,
+  enableLocalAutoSave,
+  hasLocalCopy,
+  readLocalCopy,
+  replacement,
+  writeLocalCopy,
+} from "../lagring/index.js";
 
 export function mountApp(root) {
   const today = getLocalTodayIso();
   let plan = createEmptyPlan();
   let downloadPending = false;
   const storage = createSessionStorageState();
+  let localOffer = hasLocalCopy().exists;
+  let statusNote = "";
   const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true, actorWarnings:true};
   root.setAttribute("data-app","hyperactivitydisc");
   root.setAttribute("data-theme",plan.presentation.themeMode);
@@ -53,7 +65,12 @@ export function mountApp(root) {
         view.byActor = false;
         view.actorFocus = "";
         downloadPending = false;
+        disableLocalAutoSave(storage);
+        storage.knownRecord = undefined;
         storage.hasUnsavedChanges = false;
+        storage.issue = "";
+        localOffer = false;
+        statusNote = "";
         show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
       } catch (e) { alert(e.message); }
     };
@@ -68,6 +85,15 @@ export function mountApp(root) {
     }
     downloadPending = false;
     storage.hasUnsavedChanges = true;
+    statusNote = "";
+    if (storage.localAutoSaveEnabled) {
+      const res = writeLocalCopy(storage, plan);
+      if (!res.ok) {
+        statusNote = res.issue === "conflict"
+          ? "Konflikt i lokal kopia · Osparade ändringar (använd Spara JSON)"
+          : "Lokal lagring otillgänglig · Osparade ändringar (använd Spara JSON)";
+      }
+    }
     render();
   }
 
@@ -126,8 +152,29 @@ export function mountApp(root) {
     if (downloadPending) actions.append(button("Bekräfta sparad fil",()=>{
       storage.hasUnsavedChanges = false;
       downloadPending = false;
+      statusNote = "";
       render();
     },"primary","Bekräfta först när du har kontrollerat att JSON-filen sparades"));
+    const localToggle = button(storage.localAutoSaveEnabled ? "Lokal lagring: på" : "Lokal lagring: av",()=>{
+      if (storage.localAutoSaveEnabled) {
+        disableLocalAutoSave(storage);
+        statusNote = "";
+      } else {
+        const res = enableLocalAutoSave(storage, plan, undefined, ()=>
+          confirm("Det finns redan en lokal kopia i webbläsaren. Vill du ersätta den med aktuell plan?"));
+        if (res.ok) {
+          localOffer = false;
+          statusNote = "";
+        } else if (res.issue === "declined") {
+          statusNote = "Befintlig lokal kopia behölls oförändrad. Använd Spara JSON för aktuell plan.";
+        } else {
+          statusNote = "Lokal lagring otillgänglig · Osparade ändringar (använd Spara JSON)";
+        }
+      }
+      render();
+    });
+    localToggle.setAttribute?.("aria-pressed",String(storage.localAutoSaveEnabled));
+    actions.append(localToggle);
     const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
       actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));
     const side = el("aside",{});
@@ -255,10 +302,54 @@ export function mountApp(root) {
         view.ganttQuarter,v=>show({ganttQuarter:+v})));
       canvas.append(gantt(plan,view,style,edit,commit));
     }
+    const statusText = statusNote || (storage.localAutoSaveEnabled && !storage.hasUnsavedChanges
+      ? "Lokal lagring: på (sparad)"
+      : (storage.hasUnsavedChanges ? "Osparade ändringar" : "Lokal plan"));
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
-      el("small",{},storage.hasUnsavedChanges?"Osparade ändringar":"Lokal plan"));
+      el("small",{"data-storage-status":storage.issue || (storage.localAutoSaveEnabled?"on":"off")},statusText));
+    if (localOffer) {
+      const offer = el("div",{className:"row"},
+        el("small",{},"En lokal kopia finns i den här webbläsaren."),
+        button("Öppna lokal kopia",()=>{
+          const res = readLocalCopy();
+          if (res.status === "ok") {
+            if (storage.hasUnsavedChanges && !confirm("Ersätt planen och förlora osparade ändringar?")) return;
+            plan = res.plan;
+            view.collapsed.clear();
+            view.compare = false;
+            view.span = "year";
+            view.byActor = false;
+            view.actorFocus = "";
+            downloadPending = false;
+            disableLocalAutoSave(storage);
+            storage.knownRecord = res.record;
+            storage.hasUnsavedChanges = false;
+            storage.issue = "";
+            localOffer = false;
+            statusNote = "";
+            show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
+          } else {
+            localOffer = false;
+            disableLocalAutoSave(storage);
+            statusNote = "Den lokala kopian kunde inte läsas. Planen är oförändrad; använd Öppna JSON.";
+            render();
+          }
+        },"primary"),
+        button("Radera lokal kopia",()=>{
+          const res = deleteLocalCopy(storage);
+          if (res.ok) {
+            localOffer = false;
+            statusNote = "Lokal kopia raderad.";
+          } else {
+            statusNote = "Kunde inte radera lokal kopia (lagring otillgänglig).";
+          }
+          render();
+        }));
+      offer.setAttribute?.("data-local-copy-offer","true");
+      side.prepend(offer);
+    }
     const scroll = root.querySelector("aside")?.scrollTop || 0;
     root.replaceChildren(header,el("div",{className:"workspace"},side,
       el("article",{},toolbar,canvas,footer)));
