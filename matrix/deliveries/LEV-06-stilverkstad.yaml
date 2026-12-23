@@ -2,14 +2,14 @@
   type: LEV
   title: Stilverkstad
   summary: Användaren kan välja och blanda visuell identitet med utgångspunkt i den förfinade standardstilen och Statusljus.
-  status: active
+  status: in_review
   order: 6
   verify_cmd: npm run build && npm test && python tests/offline.py --file
 - id: US-029
   type: US
   title: Anpassa planens utseende med en stilbank
   summary: Välj basstil, låna enskilda stildelar och återställ vald del eller hela basstilen. Spara i planfil v2 med bibehållen v1-presentation vid läsning.
-  status: in_progress
+  status: done
   delivery: LEV-06
   ui: true
   belongs_to: [EP-005]
@@ -28,7 +28,7 @@
   type: TF
   title: Blanda stil och återställ offline
   summary: Prova alla 14 profiler och HAD-standard, låna en stildel, kontrollera oförändrade övriga delar och återställ. Jämför hjul, Gantt, lista och exporter på samma plan. Kontrollera kontrast och återläsning från planfil samt fasta knappar med och utan spår.
-  status: ready
+  status: done
   delivery: LEV-06
   level: integration
   verifies: [FK-029, FK-025, FK-002, FK-001, IFK-003, IFK-004, IFK-005]
@@ -37,7 +37,7 @@
   type: T
   title: Anpassa Statusljus stilmodell till HyperActivityDisc
   summary: Återanvänd domänlogik för stilval, delkopiering, återställning och kontrast från Statusljus PR 27 vid 17d6646. Ingen Kanbanlayout eller runtime-beroende. Inför planfil v2 med strikt validering och v1-läsning.
-  status: ready
+  status: done
   delivery: LEV-06
   implements: [US-029]
   test_refs: [TF-091]
@@ -48,7 +48,7 @@
   type: T
   title: Anslut stilverkstaden till vyer och export
   summary: Använd samma upplösta stil i gränssnitt, diagram, aktivitetslista och export. Välj basstil och låna, finjustera eller återställ en del; testa representativt flöde offline. Behåll fasta knappar för nytt spår och ny aktivitet.
-  status: ready
+  status: done
   delivery: LEV-06
   implements: [US-029]
   test_refs: [TF-091]
@@ -58,3 +58,13 @@
   read_refs: [src/vyer/index.js, src/vyer/wheel.js, src/vyer/gantt.js, src/export/index.js, src/export/pptx.js]
   write_scope: [src/app/main.js, src/app/styles.css, src/vyer/index.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/vyer/studio.js, src/vyer/links.js, src/export/index.js, src/export/pptx.js, tests/js/build.test.js, tests/offline.py]
   verify_cmd: npm run build && python tests/offline.py --file --story US-029
+- id: EV-039
+  type: EV
+  title: Stilverkstad och fasta skaparknappar offline
+  summary: T-035 riktade stil-/schemaprov 14/14 i CI; T-036 och TF-091 PASS via file:// offline med 50 aktiviteter, 15 basstilar, mix, återställning, v1/v2, SVG/PPTX och fasta knappar. Alex granskade diff, bilder och riktade lagringsprov samt omprovade US-029/019.
+  status: verified
+  delivery: LEV-06
+  revision: 83462870602131ebbecd365c237a26d85b3f84ee
+  result: pass
+  review_ref: 'Alex oberoende granskning, PR #32, CI run 51340079571. Verifierat produktträd b949b035. Mergad 373d6fed.'
+  evidences: [T-035, T-036, TF-091]
