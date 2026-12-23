@@ -1204,6 +1204,7 @@
   - src/export/**
   - tests/js/**
   - tests/offline.py
+  - scripts/lint.mjs
   verify_cmd: node --test tests/js/pptx.test.js
   depends_on:
   - target: T-022
