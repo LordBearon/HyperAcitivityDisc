@@ -56,7 +56,7 @@ export function select(title, entries, value, change) {
 export function appearance(presentation) {
   const dark = presentation.themeMode === "dark";
   const [, ...colors] = palettes.get(presentation.paletteId) || palettes.get("default");
-  return {colors, font:(FONT_BANK.find(x => x.id === presentation.fontId) || FONT_BANK[0]).stack,
+  return {radius:10, gap:4, colors, font:(FONT_BANK.find(x => x.id === presentation.fontId) || FONT_BANK[0]).stack,
     bg:dark ? "#12161f" : "#fafbfe", ink:dark ? "#eef1fa" : "#1c2638",
     muted:dark ? "#a3aec5" : "#465671", grid:dark ? "#323b50" : "#d5dbe6",
     band:dark ? "#1c2332" : "#edf1f8", accent:dark ? "#b3a2ff" : "#6342c9"};

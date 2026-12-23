@@ -18,7 +18,7 @@ STORY_CASES = {
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
-    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089",
+    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090",
 }
 
 
@@ -467,6 +467,8 @@ def exercise_story(p, story, allowed_navigation):
     if story == "US-027":
         data["activities"][0].update(title="Nyår", startDate="2021-01-01", endDate="2021-01-10")
         data["activities"][1].update(title="Vår", startDate="2021-05-05", endDate="2021-05-15")
+    if story == "US-028":
+        data = appearance_plan(5)
     p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
     p.goto(URL)
     load(data)
@@ -868,6 +870,8 @@ def exercise_story(p, story, allowed_navigation):
                     for node in root.iter():
                         assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
         assert save() == original
+    elif story == "US-028":
+        check_appearance(p, click, load, save, original)
     elif story == "US-027":
         check_weeks(p, click, load)
     elif story == "US-026":
@@ -875,6 +879,85 @@ def exercise_story(p, story, allowed_navigation):
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
+
+
+def appearance_plan(n):
+    data = sample(n)
+    for i, activity in enumerate(data["activities"]):
+        m = 1 + 12 * (i//n) // (50//n)
+        day = 1 + (i % n) % 5 * 3
+        activity.update(title=f"Aktivitet {i+1:02}", startDate=f"2028-{m:02}-{day:02}",
+                        endDate=f"2028-{m:02}-{day+14:02}")
+    data["activities"][0].update(startDate="2027-12-28", endDate="2028-01-07")
+    data["activities"][1].update(startDate="2028-01-08", endDate="2028-01-08")
+    data["activities"][n].update(startDate="2028-01-08", endDate="2028-01-25")
+    return data
+
+
+def check_appearance(p, click, load, save, original):
+    def download(kind):
+        click("Exportera " + kind)
+        with p.expect_download() as dl:
+            click("Hämta " + kind)
+        return dl.value.path()
+
+    def shapes(raw):
+        root = ET.fromstring(raw)
+        return [(node.tag, node.attrib) for node in root.iter()
+                if node.get("data-month") or node.get("rx") or node.get("d", "").endswith(" Z")]
+
+    for n in (5, 10):
+        if n == 10:
+            load(appearance_plan(n))
+            original = save()
+        p.get_by_title("Nästa år").click()
+        for weeks in (False, True):
+            if weeks:
+                click("Visa veckonummer")
+                click("☀ Ljust")
+            for mode in ("Årshjul", "Gantt"):
+                click(mode)
+                chart = p.locator(".canvas svg")
+                assert chart.locator("[data-number]").count() == 50
+                assert bool(chart.locator("[data-week]").count()) == weeks
+                assert chart.locator("[data-actor-warning]").count() > 0
+                assert chart.locator("[marker-end]").count() == 1
+                assert not chart.locator('[data-number="1"] [data-handle="start"]').count()
+                if mode == "Årshjul":
+                    assert chart.locator("[data-month]").count() == 12
+                    assert chart.locator('[data-number] > path[fill]:not([fill="none"])').count() == 50
+                else:
+                    rects = chart.locator("[data-number] > rect")
+                    assert rects.evaluate_all("rs=>rs.every(r=>r.rx.baseVal.value>0 && r.rx.baseVal.value<=r.width.baseVal.value/2)")
+                    def bar(i):
+                        return chart.locator(f'[data-number="{i}"] > rect').evaluate(
+                            "r=>[r.x.baseVal.value,r.width.baseVal.value]")
+                    x, width = bar(1)
+                    other, day = bar(2)
+                    assert math.isclose(x+width, other, abs_tol=.001)
+                    assert math.isclose(width, 7*day, abs_tol=.001)
+                if weeks:
+                    raw = download("SVG").read_bytes()
+                    name = "wheel" if mode == "Årshjul" else "gantt"
+                    with zipfile.ZipFile(download("PowerPoint")) as z:
+                        assert shapes(raw) and shapes(raw) == shapes(z.read(f"ppt/media/{name}.svg"))
+        click("Dölj veckonummer")
+        click("☾ Mörkt")
+        assert save() == original
+    for mode in ("Årshjul", "Gantt"):
+        click(mode)
+        before = save()
+        label = p.locator('[data-number="3"] > text').first
+        label.scroll_into_view_if_needed()
+        box = label.bounding_box()
+        x, y = box["x"]+box["width"]/2, box["y"]+box["height"]/2
+        p.mouse.move(x, y)
+        p.mouse.down()
+        p.mouse.move(x+24, y, steps=6)
+        p.mouse.up()
+        after = save()
+        assert after["activities"][2]["startDate"] != before["activities"][2]["startDate"]
+        assert all(a == b for i,(a,b) in enumerate(zip(before["activities"], after["activities"], strict=True)) if i != 2)
 
 
 def check_weeks(p, click, load):
@@ -1116,7 +1199,7 @@ if __name__ == "__main__":
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
             # Reuse the remaining Story selectors once per network condition.
-            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027")
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028")
             for offline in ((True, False) if FILE else (True,)):
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:
