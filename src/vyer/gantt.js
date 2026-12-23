@@ -1,10 +1,11 @@
 import { draggable } from "./drag.js";
-import { connectors } from "./links.js";
+import { actorWarningDetails, actorWarningMarker, actorWarningLegend, connectors } from "./links.js";
 // One horizontal time scale for all tracks, with an independent row per overlap.
 import { layout, plot, svg } from "./layout.js";
 
 export function gantt(plan,view,style,edit,commit) {
   const data = layout(plan,view);
+  const warnings = actorWarningDetails(plan,view.actorWarnings,data.period);
   const left = 175, width = 1100, step = 50;
   const x = t=>left+t*width;
   const y = row=>55+(row+.5)*step;
@@ -35,6 +36,7 @@ export function gantt(plan,view,style,edit,commit) {
     chart.append(svg("line",{x1:x(data.today),x2:x(data.today),y1:40,y2:height,stroke:"#ff7b71","stroke-width":2}));
   }
   if (!data.visible.length) chart.append(svg("text",{x:x(.5),y:110},"Inga aktiviteter under vald period"));
+  if (data.visible.some(({a})=>warnings.has(a.id))) chart.append(actorWarningLegend(left/2,33,style));
   for (const t of data.tracks) for (const item of t.items) {
     const color = style.colors[t.index%style.colors.length];
     const g = svg("g",{"data-number":item.number});
@@ -47,6 +49,7 @@ export function gantt(plan,view,style,edit,commit) {
       svg("text",{x:cx,y:cy+5,fill:"#12161f","font-weight":700},item.number));
     if (w>item.a.title.length*10+40) g.append(svg("text",{x:x(item.start)+30,y:cy+5,
       "text-anchor":"start",fill:"#12161f"},item.a.title));
+    if (warnings.has(item.a.id)) g.append(actorWarningMarker(cx,cy-11,warnings.get(item.a.id),style));
     g.onclick = ()=>edit(item.a);
     if (commit) draggable(g,item,t,data,(row,t)=>[x(t),y(row)],
       p=>({time:(p.x-left)/width,row:(p.y-55)/step}),commit,false);

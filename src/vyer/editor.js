@@ -1,5 +1,5 @@
 // Form fields live in the modal until the user confirms the complete edit.
-import { relationships } from "./links.js";
+import { actorWarningDetails, relationships } from "./links.js";
 import { el, button, select } from "./index.js";
 import { put } from "../plan/editor.js";
 
@@ -70,6 +70,7 @@ export function editActivity(plan, commit, view, activity) {
   fields.push(field("Prioritet",priority));
   if (predecessors.length) fields.push(el("fieldset",{},el("legend",{},"Föregångare"),...predecessors));
   for (const link of relationships(plan,a)) fields.push(el("small",{},link));
+  for (const warning of actorWarningDetails(plan,view.actorWarnings).get(a.id) || []) fields.push(el("small",{},warning));
   formDialog(activity?"Redigera aktivitet":"Ny aktivitet",fields,()=>commit(d=>{
     if (!selected(tracks).length) throw new Error("Välj minst ett spår.");
     if (start.value>end.value) throw new Error("Slut måste vara på eller efter start.");
