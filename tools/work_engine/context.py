@@ -6,7 +6,7 @@ import argparse
 import sys
 from .dependencies import inherited_blockers
 from .graph import MatrixGraph, _collect_ancestors, is_rejected, linked
-from .scope import _git_diff_text, module_users
+from .scope import module_users, review_files
 
 
 CONTRACT_START = "<!-- AGENT-CONTRACT:START -->"
@@ -422,14 +422,9 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
         else:
             b2.append("- Inga kopplade TF.")
         b2.append("")
-        diff_text = _git_diff_text(graph.root, args.base)
-        b2.append("## Aktuell git diff")
-        if diff_text:
-            b2.append("```diff")
-            b2.append(diff_text)
-            b2.append("```")
-        else:
-            b2.append("_Ingen git diff detekterad mot basen._")
+        b2.append("## Ändrade filer")
+        b2.append(review_files(graph.root, args.base))
+        b2.append("Läs relevanta ändringar med git diff <bas>...HEAD -- <fil> och kontrollera lokala ändringar separat.")
         b2.append("")
 
     block2 = "\n".join(b2)
@@ -439,11 +434,11 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
     tokens = estimate_tokens(output)
 
     footer = [f"\n---\n**Tokenuppskattning:** ~{tokens} tokens (Block 1: ~{block1_tokens}, Block 2: ~{block2_tokens})"]
-    lean_max = graph.token_budgets.get("lean_slice_max", 2500)
-    if profile == "lean" and block2_tokens > lean_max:
+    budget = graph.token_budgets.get(f"{profile}_slice_max", 2500 if profile == "lean" else None)
+    if budget is not None and block2_tokens > budget:
         footer.append(
-            f"**VARNING:** `--profile lean`-utsnittet (Block 2: ~{block2_tokens} tokens) överskrider budgeten ({lean_max} tokens). "
-            "Överväg att dela upp uppgiften före kodning."
+            f"**VARNING:** `--profile {profile}`-utsnittet (Block 2: ~{block2_tokens} tokens) överskrider budgeten ({budget} tokens). "
+            "Avgränsa läsningen till berörda krav och filer."
         )
 
     print(output + "\n".join(footer))

@@ -48,29 +48,29 @@ def glob_matches(filepath: str, pattern: str) -> bool:
     return re.fullmatch("".join(regex_parts), fp) is not None
 
 
-def _git_diff_text(root: Path, base: str = "origin/main") -> str:
+def review_files(root: Path, base: str) -> str:
+    """List committed and local changes without loading patch bodies."""
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-c", "core.quotePath=false", *args], cwd=root,
+            text=True, stderr=subprocess.DEVNULL,
+        ).strip()
+
     try:
-        proc = subprocess.run(
-            ["git", "diff", f"{base}...HEAD"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc.returncode == 0 and proc.stdout.strip():
-            return proc.stdout.strip()
-        proc2 = subprocess.run(
-            ["git", "diff"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if proc2.returncode == 0 and proc2.stdout.strip():
-            return proc2.stdout.strip()
-    except OSError:
-        pass
-    return ""
+        committed = git("diff", "--name-status", "--end-of-options", f"{base}...HEAD", "--")
+    except (OSError, subprocess.CalledProcessError):
+        committed = "VARNING: Git-jämförelsen misslyckades. Kontrollera --base och Git-historiken."
+    try:
+        local = git("diff", "--name-status", "HEAD", "--")
+        new = git("ls-files", "--others", "--exclude-standard")
+    except (OSError, subprocess.CalledProcessError):
+        return committed + "\nLokala ändringar kunde inte kontrolleras."
+    parts = [committed or "Inga committade ändringar mot basen."]
+    if local:
+        parts.append("Lokala ändringar:\n" + local)
+    if new:
+        parts.append("Ospårade filer:\n" + new)
+    return "\n".join(parts)
 
 
 def cmd_check_scope(graph: MatrixGraph, args: argparse.Namespace) -> int:

@@ -8,10 +8,14 @@ on:
         description: "Story eller leverans att verifiera (US-/LEV-ID); Task körs på arbets-PR"
         required: true
         type: string
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -96,7 +100,6 @@ jobs:
                   browser_setup()
               subprocess.run(command, shell=True, check=True)
           else:
-              # A draft integration is not a request for full product regression.
               if governance:
                   run(sys.executable, "tools/work.py", "validate")
               if method or workflow_changed:
@@ -111,21 +114,10 @@ jobs:
                   run("npm", "run", "build")
               if js_tests:
                   run("node", "--test", *js_tests)
-              # A changed story selector itself warrants representative selector checks.
-              if "tests/offline.py" in changed:
-                  story_ids = story_selectors()
-                  if not story_ids:
-                      sys.exit("Inga implementerade storyprov.")
-                  browser_setup()
-                  run("npm", "run", "build")
-                  for story in story_ids:
-                      run(sys.executable, "tests/offline.py", "--file", "--story", story)
-          if governance or selected:
+              # Check the harness contract here. Browser flows belong to US/LEV.
+              if "tests/offline.py" in changed and not story_selectors():
+                  sys.exit("Inga implementerade storyprov.")
+          if selected.startswith("LEV-"):
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
                   subprocess.run([sys.executable, "tools/work.py", "report"], stdout=summary, check=True)
-          if method:
-              run(sys.executable, "-m", "pip", "install", "tiktoken")
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-                  subprocess.run([sys.executable, "tools/work.py", "measure", "T-016", "--base", "HEAD"],
-                                 stdout=summary, check=True)
           PY

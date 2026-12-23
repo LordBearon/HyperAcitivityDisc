@@ -346,14 +346,35 @@ class TestWorkCLI(unittest.TestCase):
             self.assertIn("Tokenuppskattning:", out1)
             self.assertIn("Full spårbarhetsgren uppåt", out2)
             self.assertIn("Kravunderlag för oberoende granskning", out3)
-            self.assertIn("Aktuell git diff", out3)
+            self.assertIn("Ändrade filer", out3)
 
             # Lean budget warning when lean_slice_max is tiny
             cfg = yaml.safe_load((root / "matrix/config.yaml").read_text(encoding="utf-8"))
             cfg["token_budgets"]["lean_slice_max"] = 50
+            cfg["token_budgets"]["review_slice_max"] = 50
             write_yaml(root / "matrix/config.yaml", cfg)
             _, out_warn, _ = run_cli("slice", "T-001", "--profile", "lean", root=root)
             self.assertIn("VARNING:", out_warn)
+
+            _, review, _ = run_cli("slice", "T-001", "--profile", "review", root=root)
+            self.assertIn("**VARNING:** `--profile review`", review)
+
+    def test_evidence_pr_number_survives_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            ev = next(r for r in rows if r["id"] == "EV-001")
+            ev.update(summary="Granskning på PR #17", review_ref="CI (PR #17)")
+            write_yaml(path, rows)
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 0, out)
+            ev.update(summary="Granskning på PR", review_ref="CI (PR")
+            write_yaml(path, rows)
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            for field in ("summary", "review_ref"):
+                self.assertIn("EV-001 G2: avklippt " + field, out)
 
     def test_validate_broken_yaml(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -449,6 +470,12 @@ class TestWorkCLI(unittest.TestCase):
             code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
             self.assertEqual(code, 0, out)
             self.assertIn("OK:", out)
+
+            code, review, _ = run_cli("slice", "T-001", "--profile", "review", "--base", "main", root=root)
+            self.assertEqual(code, 0, review)
+            self.assertIn("M\tsrc/mod_a/app.py", review)
+            self.assertNotIn("VALUE = 2", review)
+            self.assertNotIn("diff --git", review)
 
             # 2. Forbidden import from spikes/ in production code
             (root / "src/mod_a/app.py").write_text("from spikes.proto import x\n", encoding="utf-8")

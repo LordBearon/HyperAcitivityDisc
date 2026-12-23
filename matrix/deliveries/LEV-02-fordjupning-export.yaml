@@ -5,7 +5,7 @@
   status: in_review
   order: 2
   legacy_ref: LEV-005
-  verify_cmd: npm run build && npm test && python tests/offline.py --file
+  verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py && python tests/offline.py --file
   ac:
   - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
     samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
@@ -1223,14 +1223,13 @@
   delivery: LEV-02
   revision: 080342c
   result: pass
-  review_ref: Alex G2-granskning 2026-12-23 (5/5 riktade JS-prov, provåterinföring PR
+  review_ref: "Alex G2-granskning 2026-12-23 (5/5 riktade JS-prov, provåterinföring PR #9, 224 noder OK)"
   evidences:
   - T-018
 - id: EV-018
   type: EV
   title: G2-verifiering och granskning av T-022
-  summary: Riktade JS-prov (gantt-svg.test.js 3/3 + render.test.js 3/3 = 6/6 PASS), korrekt scope (4 filer), bygge
-    och grön CI på PR
+  summary: "Riktade JS-prov (gantt-svg.test.js 3/3 + render.test.js 3/3 = 6/6 PASS), korrekt scope (4 filer), bygge och grön CI på PR #14 (run 51217287697) oberoende verifierade av Alex. US-020 file://-prov PASS av agent men ej oberoende omprovat av Alex p.g.a. saknad Chromium; US-020/TF-045 kvarstår för G3."
   status: verified
   delivery: LEV-02
   revision: e0899d8
@@ -1307,12 +1306,12 @@
 - id: EV-019
   type: EV
   title: G2/G3-verifiering av T-026, T-016, TF-087 och TF-037 (AVV-005)
-  summary: Oberoende granskning på PR
+  summary: "Oberoende granskning på PR #17 (59c11ae, CI run 51227908164) verifierade layout.test.js 5/5, check-scope, file:// US-016 samt live SVG bounding-box-kontroll (n=1..3, 0 överlapp, 0 över Z). Mänsklig visuell UAT kvarstår till G4."
   status: verified
   delivery: LEV-02
   revision: 59c11ae
   result: pass
-  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR
+  review_ref: "Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR #17, CI run 51227908164, file:// US-016 + live SVG bbox PASS)"
   evidences:
   - T-026
   - T-016
@@ -1323,12 +1322,12 @@
 - id: EV-020
   type: EV
   title: G2/G3-verifiering av T-027, T-017, TF-040 och TF-078 (AVV-006)
-  summary: Oberoende granskning på PR
+  summary: "Oberoende granskning på PR #18 (1392ede, CI run 51227914465) verifierade hierarchy.test.js + schema.test.js 15/15, check-scope, file:// US-017 samt 3/3 dödade in-memory-mutationer (inget tyst PASS). TF-075 (acceptance) kvarstår till G4."
   status: verified
   delivery: LEV-02
   revision: 1392ede
   result: pass
-  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR
+  review_ref: "Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR #18, CI run 51227914465, 3/3 mutationer dödade, file:// US-017 PASS)"
   evidences:
   - T-027
   - T-017
@@ -1339,7 +1338,7 @@
 - id: EV-021
   type: EV
   title: G3-verifiering US-018 (periodjämförelse)
-  summary: CI PR
+  summary: "CI PR #16 run 51225880755 verifierade US-018/TF-042 via file:// offline på 2e9ded1 (jämförelse, Gantt och återgång med bevarad JSON). Alex granskade körloggen och omprovade 5/5 layoutprov på a78c435 inklusive 5 januari och 22 kalenderdagar. Nytt lokalt browserprov blockerat av saknad Chromium."
   status: verified
   delivery: LEV-02
   revision: 2e9ded1ba128cef7b10042197e41a07e9c6d6886
@@ -1351,7 +1350,7 @@
 - id: EV-022
   type: EV
   title: G3-verifiering US-020 (Gantt SVG)
-  summary: CI PR
+  summary: "CI PR #16 run 51225880755 verifierade US-020/TF-045 i faktisk lokal HTML och fristående SVG (offline=True). Alex granskade logg och oförändrad exportkod samt omprovade 3/3 Gantt-SVG-enhetsprov på a78c435. Nytt lokalt browserprov blockerat av saknad Chromium."
   status: verified
   delivery: LEV-02
   revision: 2e9ded1ba128cef7b10042197e41a07e9c6d6886
@@ -1362,24 +1361,24 @@
 - id: EV-023
   type: EV
   title: G2/G3-verifiering av T-020 och TF-039 (US-023)
-  summary: Oberoende granskning på PR
+  summary: "Oberoende granskning på PR #19 (e62484f, CI run 51272787914) verifierade dates.test.js 7/7, warning-display.test.js 2/2, render/gantt/layout 11/11, check-scope, file:// US-023 (offline=True) samt 2/2 dödade mutationer."
   status: verified
   delivery: LEV-02
   revision: e62484fd1301a6afbb0323db221e31b1f4574ccb
   result: pass
-  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR
+  review_ref: "Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #19, CI run 51272787914, 2/2 mutationer dödade, file:// US-023 PASS)"
   evidences:
   - T-020
   - TF-039
 - id: EV-024
   type: EV
   title: G2/G3-verifiering av T-023, TF-046 och TF-059 (US-024)
-  summary: Oberoende granskning på PR
+  summary: "Oberoende granskning på PR #20 (7704ff0, CI run 51273328959) verifierade table-svg.test.js 3/3, gantt-svg/warning-display 5/5, check-scope, file:// US-024 (plus US-020/US-023) samt 2/2 dödade mutationer (Q1-filter och externt SVG-element)."
   status: verified
   delivery: LEV-02
   revision: 7704ff0d766ef2235bd3db7b64b62d48846478e7
   result: pass
-  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR
+  review_ref: "Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #20, CI run 51273328959, 2/2 mutationer dödade, file:// US-024 PASS)"
   evidences:
   - T-023
   - TF-046
@@ -1387,12 +1386,12 @@
 - id: EV-025
   type: EV
   title: G2/G3-verifiering av T-024, TF-051 och TF-061 (US-025)
-  summary: Oberoende granskning på PR
+  summary: "Oberoende granskning på PR #21 (5f35ba5, CI run 51274232519) verifierade shared-svg.test.js och relaterade 13/13 (alla JS 31/31), check-scope, file:// US-025 (plus US-023/US-024) samt 2/2 dödade mutationer (borttagna aktörer och externt SVG-element)."
   status: verified
   delivery: LEV-02
   revision: 5f35ba59ff70f90c39d89e8a135994a5f417c1ee
   result: pass
-  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR
+  review_ref: "Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #21, CI run 51274232519, 2/2 mutationer dödade, file:// US-025 PASS)"
   evidences:
   - T-024
   - TF-051

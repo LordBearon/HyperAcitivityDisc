@@ -34,7 +34,6 @@ from work_engine.dependencies import (
 from work_engine.scope import (
     SPIKE_IMPORT_PATTERNS,
     glob_matches,
-    _git_diff_text,
     cmd_check_scope,
     module_users,
 )

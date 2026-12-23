@@ -36,6 +36,14 @@ class Routing(unittest.TestCase):
                 exec(script, {})
         return calls
 
+    def test_triggers_and_concurrency(self):
+        y = yaml.safe_load((REPO_ROOT / ".github/workflows/verify.yml").read_text())
+        triggers = y.get("on", y.get(True))  # PyYAML also parses "on" as True.
+        self.assertEqual(set(triggers), {"pull_request", "workflow_dispatch"})
+        self.assertIn("ready_for_review", triggers["pull_request"]["types"])
+        self.assertIn("draft == false", y["jobs"]["verify"]["if"])
+        self.assertIn("pull_request.number || github.run_id", y["concurrency"]["group"])
+
     def test_selected_levels_and_fail_closed(self):
         graph = work.load_graph(REPO_ROOT)
         for args, selected in [
@@ -48,6 +56,7 @@ class Routing(unittest.TestCase):
             with self.subTest(selected=selected):
                 calls = self.commands(**args)
                 self.assertEqual([cmd for cmd, shell in calls if shell], [graph.nodes[selected]["verify_cmd"]])
+                self.assertEqual(any("report" in cmd for cmd, _ in calls), selected.startswith("LEV-"))
                 if selected.startswith("T-"):
                     self.assertTrue(any("check-scope" in cmd for cmd, _ in calls))
         draft = self.commands(branch="delivery/lev-01", files=["matrix/config.yaml"])
@@ -64,5 +73,6 @@ class Routing(unittest.TestCase):
         self.assertTrue(any("discover" in cmd for cmd, _ in method_doc))
         self.assertFalse(any(shell for _, shell in method_doc))
         harness = self.commands(branch="method/change", files=["tests/offline.py"])
-        self.assertEqual([cmd[-1] for cmd, _ in harness if "--story" in cmd], ["US-010", "US-011"])
+        self.assertFalse(any("--story" in cmd or "playwright" in cmd for cmd, _ in harness))
+        self.assertFalse(any("measure" in cmd or "report" in cmd for cmd, _ in method_doc))
         self.assertFalse(any("npm test" in cmd for cmd, shell in harness if shell))

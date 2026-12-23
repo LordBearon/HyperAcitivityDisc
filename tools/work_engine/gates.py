@@ -1,6 +1,8 @@
 """Delivery and evidence gates G0–G5."""
 from __future__ import annotations
 
+import re
+
 
 from .dependencies import active_deliveries, inherited_blockers
 from .graph import incoming, is_bootstrap_delivery, is_done, is_rejected, linked, portfolio
@@ -109,6 +111,10 @@ def gates(g):
             errors.append(oid+' G2: saknar godkänd EV med revision och granskning')
     for eid in portfolio(g,'EV'):
         ev = g.nodes[eid]
+        # YAML treats an unquoted space followed by # as a comment.
+        for field in ("summary", "review_ref"):
+            if re.search(r"\bPR\s*$", str(ev.get(field, ""))):
+                errors.append(f"{eid} G2: avklippt {field}. Citera hela värdet med PR-nummer.")
         if ev['status']=='verified' and not (linked(g,eid,'evidences') and ev.get('revision')
                                               and ev.get('result') in ('partial','pass','fail')):
             errors.append(eid+' G2: ofullständig evidens')
