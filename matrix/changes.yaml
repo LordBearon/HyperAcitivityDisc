@@ -85,3 +85,10 @@
   summary: PO 2026-12-23 11:22 önskar stilbyte enligt senaste Statusljus. Byggstart 13:51, precisering 13:53 enligt BES-036.
   status: closed
   amends: [US-029]
+- id: AVV-010
+  type: AVV
+  title: Snabb dragning över årslinjen lämnar visat år
+  summary: Reproducerat i Chromium file:// på 577aacc7a34f83b5de28e3f730630d7cebb5d46d. 20–25 dec 2028 +20 dagar gav 9–14 jan 2029 och 10–15 jan 2028 −20 gav 21–26 dec 2027. Båda försvann från 2028.
+  status: open
+  blocks: [T-037]
+  affects: [TF-085]

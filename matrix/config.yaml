@@ -34,4 +34,5 @@ baseline: approved
 # Tidigare baseline_ref: PO 2026-12-23 11:09 Europe/Stockholm · Godkänn och bygg LEV-03 Fokus och urval enligt BES-033. Tidigare leveranser kvar i granskning.
 # Tidigare baseline_ref: PO 2026-12-23 11:19–11:20 Europe/Stockholm · LEV-04 Veckonummer enligt BES-034, tidigare leveranser kvar i granskning.
 # Tidigare baseline_ref: PO 2026-12-23 13:16 Europe/Stockholm · LEV-05 standardutseende enligt BES-035 och CR-001. LEV-06 inväntar beslut.
-baseline_ref: PO 2026-12-23 13:51 och 13:53 Europe/Stockholm · LEV-06 enligt BES-036, stil i planfil enligt kommunicerat antagande.
+# Tidigare baseline_ref: PO 2026-12-23 13:51 och 13:53 Europe/Stockholm · LEV-06 enligt BES-036, stil i planfil enligt kommunicerat antagande.
+baseline_ref: PO 2026-12-23 15:09 Europe/Stockholm · LEV-07 enligt BES-037 och AVV-010.

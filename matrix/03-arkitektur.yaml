@@ -863,3 +863,10 @@
   summary: PO 2026-12-23 13:51 och 13:53 Europe/Stockholm. Anpassa alla 14 profiler från Statusljus v0.9.12 (17d6646) till diagram och lista. Behåll HAD som standard. Utgå från sparning i planens presentation enligt kommunicerat antagande. Visa alltid båda skapandeknapparna.
   status: approved
   decides: [FK-029, US-029]
+- id: BES-037
+  type: BES
+  category: design
+  title: Magnetisk förhandsvisning och hållning vid årslinjen
+  summary: PO 2026-12-23 15:09 Europe/Stockholm. Visa dag, spår och intervall samt växande accentljus i cirka två sekunder. Från december framåt, från januari bakåt. Respektera minskad rörelse.
+  status: approved
+  decides: [FK-030, US-030]

@@ -1,0 +1,43 @@
+- id: LEV-07
+  type: LEV
+  title: Dra över årslinjen
+  summary: Håll kvar aktiviteten i visat år vid snabb passage och byt år avsiktligt.
+  status: active
+  order: 7
+  verify_cmd: npm run build && npm test && python tests/offline.py --file
+- id: US-030
+  type: US
+  title: Dra till rätt dag och år i spårhjulet
+  summary: Som planerare vill jag se föreslaget intervall och målspår och själv välja när årsvyn växlar.
+  status: ready
+  delivery: LEV-07
+  ui: true
+  belongs_to: [EP-005]
+  derives: [FK-030, FK-024]
+  representative_tf: TF-092
+  verify_cmd: npm run build && python tests/offline.py --file --story US-030
+  ac:
+  - 'AC-082: Snabb passage i båda riktningar bevarar greppdag i visat helår och längd, med klippning även för verkliga årsspann.'
+  - 'AC-083: Förhandsvisa dag och spår. Håll vid årslinjen i cirka två sekunder med progressiv glöd för ett årssteg från ankomstsidan. Nytt steg kräver utträde. Fortsätt med samma grepp eller ändpunkt.'
+  - 'AC-084: Endast giltigt släpp sparar en gång. Avbrott inklusive Esc återställer plan och år. Respektera datumordning och år 1–9999.'
+- id: TF-092
+  type: TF
+  title: Flytta, håll och sträck över årslinjen
+  summary: Prova båda snabba passager 2028, målspår och förhandsdatum, kvarvarande år efter 1,9 s, årsväxling efter 2 s, fortsatt drag, ändpunkt och Esc mot sparad plan.
+  status: ready
+  delivery: LEV-07
+  level: integration
+  verifies: [FK-030, FK-024]
+  validates: [US-030]
+- id: T-037
+  type: T
+  title: Förankra drag i helårets spårhjul och växla år vid hållning
+  summary: Rätta AVV-010 och behåll en dragsession med magnetisk förhandsvisning över årsväxling. Behåll övriga projektioner.
+  status: ready
+  delivery: LEV-07
+  implements: [US-030]
+  resolves: [AVV-010]
+  test_refs: [TF-092]
+  read_refs: [src/vyer/layout.js, src/plan/dates.js]
+  write_scope: [src/app/main.js, src/vyer/wheel.js, src/vyer/drag.js, tests/js/year-drag.test.js, tests/offline.py]
+  verify_cmd: node --test tests/js/year-drag.test.js

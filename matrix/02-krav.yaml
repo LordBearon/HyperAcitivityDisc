@@ -388,3 +388,10 @@
   status: approved
   domain: vyer
   derives: [BEH-006, BEH-008]
+- id: FK-030
+  type: FK
+  title: Avsiktlig årsväxling vid drag
+  summary: I helårets spårhjul följer greppet visad kalenderdag. Visa mål före släpp. Byt år först efter två sekunder vid årslinjen, även för ändpunkter. Avbrott återställer år och plan.
+  status: approved
+  domain: vyer
+  derives: [BEH-007, FK-024]
