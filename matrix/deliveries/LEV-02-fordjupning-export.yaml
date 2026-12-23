@@ -236,7 +236,7 @@
   title: Dela ett hjul med gemensamma aktiviteter
   summary: När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till appen.
     Växla mellan intilliggande och åtskilda spår och exportera på nytt.
-  status: draft
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-051
@@ -538,7 +538,7 @@
   title: Gemensam aktivitet i SVG
   summary: Två aktörer på samma arbete i både angränsande och åtskilda spår. Öppna båda hjulens SVG utan appen.
     Gemensam båge vid närhet och entydig identitet i båda fallen, ingen extra aktivitet eller felaktig mellanaktör.
-  status: draft
+  status: done
   delivery: LEV-02
   level: system
   verifies:
@@ -666,7 +666,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna SVG med en
     gemensam aktivitet i åtskilda spår och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva
     element eller externa hämtningar från namn.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -1120,7 +1120,8 @@
     appen. Växla mellan intilliggande och åtskilda spår och exportera på nytt.
     Skapa tests/js/shared-svg.test.js och story-selektion US-025 (TF-051).
   delivery: LEV-02
-  status: ready
+  status: done
+  pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/21
   implements:
   - US-025
   test_refs:
@@ -1322,3 +1323,16 @@
   - T-023
   - TF-046
   - TF-059
+- id: EV-025
+  type: EV
+  title: G2/G3-verifiering av T-024, TF-051 och TF-061 (US-025)
+  summary: Oberoende granskning på PR #21 (5f35ba5, CI run 51274232519) verifierade shared-svg.test.js och relaterade 13/13 (alla JS 31/31), check-scope, file:// US-025 (plus US-023/US-024) samt 2/2 dödade mutationer (borttagna aktörer och externt SVG-element).
+  status: verified
+  delivery: LEV-02
+  revision: 5f35ba59ff70f90c39d89e8a135994a5f417c1ee
+  result: pass
+  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #21, CI run 51274232519, 2/2 mutationer dödade, file:// US-025 PASS)
+  evidences:
+  - T-024
+  - TF-051
+  - TF-061
