@@ -155,7 +155,7 @@ class Gates(unittest.TestCase):
         g = work.load_graph(REPO_ROOT)
         self.assertFalse(work.baseline_gaps(g))
         self.assertEqual(len(work.portfolio(g,'US','LEV-02')),10)
-        self.assertEqual(len(work.portfolio(g,'T','LEV-02')),10)
+        self.assertGreaterEqual(len(work.portfolio(g,'T','LEV-02')),10)
         self.assertIn('TF-087',work.linked(g,'T-016','test_refs'))
         if (REPO_ROOT/'src/vyer/wheel.js').exists():
             self.assertIn('src/export/index.js',work.module_users(g,'T-016'))

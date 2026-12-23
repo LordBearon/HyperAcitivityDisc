@@ -35,4 +35,11 @@
   status: open
   blocks:
   - TF-087
+- id: AVV-006
+  type: AVV
+  title: T-017 saknar tests/js/hierarchy.test.js
+  summary: Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknas och att node --test gav tyst PASS på enbart schema.test.js.
+  status: open
+  blocks:
+  - T-017
 

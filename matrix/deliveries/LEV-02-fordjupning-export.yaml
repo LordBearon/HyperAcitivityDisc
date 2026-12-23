@@ -1196,5 +1196,49 @@
   review_ref: Alex G2-granskning 2026-12-23 (6/6 riktade JS-prov, scope, bygge, CI run 51217287697)
   evidences:
   - T-022
+- id: T-026
+  type: T
+  title: Åtgärda och omprova samtidiga gemensamma bågar (AVV-005)
+  summary: Rätta och omprova SVG-geometri för 1, 2 och 3 samtidiga gemensamma aktiviteter (TF-087) så att AVV-005 kan stängas efter oberoende kontroll.
+  delivery: LEV-02
+  status: ready
+  implements:
+  - US-016
+  - FK-018
+  resolves:
+  - AVV-005
+  test_refs:
+  - TF-087
+  read_refs:
+  - docs/plan-schema-v1.md
+  - .agents/skills/design-skill/SKILL.md
+  write_scope:
+  - src/vyer/wheel.js
+  - src/vyer/layout.js
+  - tests/js/layout.test.js
+  - tests/offline.py
+  verify_cmd: grep -q "TF-087" tests/js/layout.test.js && node --test tests/js/layout.test.js
+- id: T-027
+  type: T
+  title: Lägg till saknat hierarkiprov tests/js/hierarchy.test.js (AVV-006)
+  summary: Skapa tests/js/hierarchy.test.js för editor och kollaps av delaktiviteter (en nivå, bevarade beroenden) och verifiera utan tyst PASS för att stänga AVV-006 och slutföra T-017.
+  delivery: LEV-02
+  status: ready
+  implements:
+  - US-017
+  - FK-005
+  resolves:
+  - AVV-006
+  test_refs:
+  - TF-040
+  - TF-075
+  - TF-078
+  read_refs:
+  - docs/plan-schema-v1.md
+  - src/vyer/editor.js
+  - src/vyer/layout.js
+  write_scope:
+  - tests/js/hierarchy.test.js
+  verify_cmd: test -f tests/js/hierarchy.test.js && node --test tests/js/plan/schema.test.js tests/js/hierarchy.test.js
 
 
