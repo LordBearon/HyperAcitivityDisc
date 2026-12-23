@@ -20,3 +20,72 @@ test("period boundary separates adjacent labels only on circular projections",()
   assert.equal(layout(plan,view).rows,2);
   assert.equal(layout(plan,{...view,mode:"Gantt"}).rows,1);
 });
+
+test("actor projection keeps a shared identity, original order and parallel work",()=>{
+  const a = {id:"1",startDate:"2028-01-01",endDate:"2028-01-20",actorIds:["x","y"],trackIds:["t"]};
+  const actors = ["x","z","y"].map(id=>({id}));
+  const plan = {actors,activities:[a,{...a,id:"2",actorIds:["x"]}]};
+  const view = {byActor:true,year:2028,today:"2028-01-10"};
+  const separate = layout(plan,view);
+  assert.equal(separate.tracks[1].items.length,0);
+  assert.equal(separate.tracks[2].items[0].a,a);
+  const joined = layout({...plan,actors:[actors[0],actors[2]]},view);
+  assert.equal(joined.tracks[0].items[0].row,1);
+  assert.equal(joined.tracks[1].items[0].row,2);
+  assert.equal(joined.tracks[0].items[1].row,0);
+});
+
+test("Gantt preserves inclusive intervals and one today across the year boundary",()=>{
+  const plan = {tracks:[],activities:[{startDate:"2027-12-20",endDate:"2028-01-10"},
+    {startDate:"2028-03-30",endDate:"2028-04-02"}]};
+  const view = {mode:"Gantt",year:2027,span:"24",today:"2028-01-05"};
+  const both = layout(plan,view);
+  assert.equal(both.ticks.length,24);
+  assert.equal(both.visible[0].clippedDays,22);
+  assert.equal(both.today,369/731);
+  for (const [span,n] of [["month",3],["month",4],["quarter",1],["quarter",2]]) {
+    const d = layout(plan,{...view,year:2028,span,ganttMonth:n,ganttQuarter:n,today:"2028-05-07"});
+    assert.equal(d.visible.at(-1).clippedDays,2);
+    assert.equal(d.today>=0 && d.today<1,span==="quarter" && n===2);
+  }
+  assert.equal(layout(plan,{...view,year:9999}).period.endDate,"9999-12-31");
+});
+
+import { wheel } from "../../src/vyer/wheel.js";
+import { createEmptyPlan, validatePlanDocument } from "../../src/plan/schema.js";
+
+test("TF-087: one distinct connector per shared activity, none across Z", () => {
+  class Element {
+    attrs = {};
+    kids = [];
+    classList = { add() {} };
+    setAttribute(k,v) { this.attrs[k]=v; }
+    append(...nodes) { this.kids.push(...nodes); this.lastChild=this.kids.at(-1); }
+  }
+  const previous = globalThis.document;
+  try {
+    globalThis.document = {createElementNS:()=>new Element()};
+    for (const order of ["XY","XZY"]) for (const n of [1,2,3]) {
+      const plan = {...createEmptyPlan(),tracks:[{id:"t",name:"Plan",order:0}],
+        actors:[...order].map(id=>({id,name:id})),
+        activities:Array.from({length:n+1},(_,i)=>({id:String(i),title:"A"+i,
+          startDate:"2028-01-01",endDate:"2028-01-20",priority:"none",
+          actorIds:i<n?["X","Y"]:["X"],trackIds:["t"]}))};
+      assert.equal(validatePlanDocument(plan).ok,true);
+      const before = JSON.stringify(plan);
+      for (const actorFocus of ["X","Y"]) {
+        const chart = wheel(plan,{year:2028,today:"2028-01-05",byActor:true,actorFocus},
+          {colors:["red","green"],accent:"blue",bg:"white"});
+        const joins = chart.kids.filter(a=>a.attrs.class==="shared-arc");
+        assert.deepEqual(joins.map(a=>a.attrs["data-shared-id"]).sort(),
+          order==="XY"?Array.from({length:n},(_,i)=>String(i)):[]);
+        assert.equal(new Set(joins.map(a=>a.attrs.d??a.attrs.x1)).size,joins.length);
+        assert.equal(chart.kids.filter(a=>a.attrs["data-actor"]==="Z").length,0);
+        assert.equal(JSON.stringify(plan),before);
+      }
+    }
+  } finally {
+    if (previous===undefined) delete globalThis.document;
+    else globalThis.document=previous;
+  }
+});

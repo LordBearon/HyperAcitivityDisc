@@ -28,3 +28,11 @@
   status: closed
   blocks:
   - TF-029
+- id: AVV-005
+  type: AVV
+  title: Samtidiga gemensamma aktiviteter tappar sammanbindning
+  summary: Reproducerat på d1f579c. Omprov av SVG-geometri och oberoende visuell kontroll krävs.
+  status: open
+  blocks:
+  - TF-087
+

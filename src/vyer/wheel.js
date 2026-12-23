@@ -65,20 +65,55 @@ export function wheel(plan,view,style,edit,show,commit) {
   chart.append(svg("text",{x:c,y:c-35,fill:style.muted,"letter-spacing":3},period.toUpperCase()),
     svg("text",{x:c,y:c+18,"font-size":50,"font-weight":700},view.year),
     svg("text",{x:c,y:c+50,fill:style.muted},data.visible.length+" aktiviteter"));
+  const actors = view.byActor && view.mode!=="Gantt";
+  const bridges = [];
+  if (actors) {
+    for (const t of tracks.slice(1)) {
+      const previous = tracks[t.index-1];
+      const pairs = t.items.map(item => ({
+        item, other:previous.items.find(x=>x.a.id===item.a.id)
+      })).filter(pair=>pair.other);
+      for (const [index,{item,other}] of pairs.entries()) {
+        // With parallel activities, a full-width band would hide unrelated lanes.
+        // Place a narrow connector inside each shared interval instead.
+        if (item.row-other.row !== 1) {
+          const u = item.start+(item.end-item.start)*(index+1)/(pairs.length+1);
+          const [x1,y1] = point(radius(other.row),u);
+          const [x2,y2] = point(radius(item.row),u);
+          const attrs = {x1,y1,x2,y2,"pointer-events":"none"};
+          bridges.push(svg("line",{...attrs,stroke:style.bg,"stroke-width":5}),
+            svg("line",{...attrs,class:"shared-arc","data-shared-id":item.a.id,
+              stroke:style.accent,"stroke-width":2}));
+          continue;
+        }
+        const bridge = arc((radius(item.row)+radius(other.row))/2,item.start,item.end,
+          style.accent,step);
+        bridge.setAttribute("class","shared-arc");
+        bridge.setAttribute("data-shared-id",item.a.id);
+        if (edit) bridge.onclick = ()=>edit(item.a);
+        chart.append(bridge);
+      }
+    }
+  }
   for (const t of tracks) for (const item of t.items) {
     const r = radius(item.row);
     const color = style.colors[t.index%style.colors.length];
     const g = svg("g",{"data-number":item.number});
+    if (actors) {
+      g.setAttribute("data-actor",t.track.name);
+      if (view.actorFocus && view.actorFocus!==t.track.id) g.setAttribute("opacity",.35);
+    }
     const body = arc(r,item.start,item.end,color,Math.min(38,step-5));
     const [x,y] = point(r,(item.start+item.end)/2);
     g.append(svg("title",{},item.a.title+" · "+t.track.name),body,
       svg("circle",{cx:x,cy:y,r:Math.min(15,step/2-1),fill:color}),
       svg("text",{x,y:y+Math.min(7,step*.2),fill:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
     if (edit) g.onclick = ()=>edit(item.a);
-    if (commit) draggable(g,item,t,data,(row,t)=>point(radius(row),t),
+    if (commit && !actors) draggable(g,item,t,data,(row,t)=>point(radius(row),t),
       p=>({time:Math.atan2(p.x-c,c-p.y)/(2*Math.PI),row:(outer-Math.hypot(p.x-c,p.y-c))/step}),commit,true);
     chart.append(g);
   }
+  chart.append(...bridges);
   if (view.lines) connectors(chart,plan,data,style,(row,t)=>point(radius(row),t));
   return chart;
 }

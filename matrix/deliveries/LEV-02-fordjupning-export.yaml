@@ -4,7 +4,7 @@
   type: LEV
   title: Fördjupning och fler presentationsformat
   summary: Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.
-  status: draft
+  status: active
   order: 2
   legacy_ref: LEV-005
   verify_cmd: npm run build && npm test && python tests/offline.py --file
@@ -17,7 +17,7 @@
   title: Följa en gemensam aktivitet mellan aktörer
   summary: Planeraren granskar en aktivitet med två aktörer och växlar perspektiv. Vid återgång ska en gemensam
     aktivitet fortfarande kunna skiljas från två samtidiga arbeten.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-037
@@ -96,7 +96,7 @@
   title: Bryta ut arbetet under en huvudaktivitet
   summary: Planeraren visar och döljer delaktiviteter och öppnar samma struktur efter ett avbrott. Delar ska gå
     att skilja från förutsättningar.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-040
@@ -120,7 +120,7 @@
   title: Följa förlopp över periodgränser
   summary: Jämför två årshjul och växla mellan månad, kvartal och 24 månader i Gantt. Vid återgång till ett år finns
     hela aktiviteten kvar.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-042
@@ -935,7 +935,7 @@
   title: Gemensam båge och aktörsfokus
   summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n.
     Återanvänd kandidatens aktörsprojektion/TF-087 i layout.test.js; lägg till story-selektion US-016 (TF-037).
-  status: draft
+  status: in_review
   delivery: LEV-02
   implements: [US-016, FK-018]
   test_refs: [TF-037, TF-087]
@@ -948,7 +948,7 @@
   title: Redigera och fälla ihop delaktiviteter
   summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte.
     Skapa tests/js/hierarchy.test.js för editor och kollaps; återanvänd befintligt schemadjupstest; lägg till story-selektion US-017 (TF-040).
-  status: draft
+  status: in_review
   delivery: LEV-02
   implements: [US-017, FK-005]
   test_refs: [TF-040, TF-075, TF-078]
@@ -961,7 +961,7 @@
   title: Jämför två år och växla Ganttperiod
   summary: Visa två årshjul och en obruten tidsaxel över månad, kvartal, helår eller 24 månader med bevarade originaldatum.
     Återanvänd kandidatens periodgränsprov i layout.test.js; lägg till story-selektion US-018 (TF-042).
-  status: draft
+  status: in_review
   delivery: LEV-02
   implements: [US-018]
   test_refs: [TF-041, TF-042, TF-062]

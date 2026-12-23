@@ -26,5 +26,7 @@ legacy_migration:
     LEV-005: LEV-02
     VAL-001..008: TF-VAL-001..008
 
-# Utförda piloter får inte retroaktiv acceptans.
-baseline: pending
+# Baslinje godkänd av produktägaren (arbetsprov 02, 2026-12-23).
+baseline: approved
+baseline_ref: PO-beslut arbetsprov 02 (2026-12-23) · godkänd baslinje och byggmandat LEV-02
+

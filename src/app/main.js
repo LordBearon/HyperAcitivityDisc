@@ -1,6 +1,7 @@
 import { relationships } from "../vyer/links.js";
 import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
+import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
 import { exportWheel } from "../export/index.js";
 // Composition root. Only the session owns the current plan and view selection.
@@ -15,7 +16,7 @@ export function mountApp(root) {
   let plan = createEmptyPlan();
   let downloadPending = false;
   const storage = createSessionStorageState();
-  const view = {year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
+  const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
   root.setAttribute("data-app","hyperactivitydisc");
   root.setAttribute("data-theme",plan.presentation.themeMode);
   root.textContent = "HyperActivityDisc · lokal lagring: av";
@@ -46,6 +47,11 @@ export function mountApp(root) {
         const next = replacement(text,storage.hasUnsavedChanges,()=>confirm("Ersätt planen och förlora osparade ändringar?"));
         if (!next) return;
         plan = next;
+        view.collapsed.clear();
+        view.compare = false;
+        view.span = "year";
+        view.byActor = false;
+        view.actorFocus = "";
         downloadPending = false;
         storage.hasUnsavedChanges = false;
         show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
@@ -55,7 +61,11 @@ export function mountApp(root) {
   }
 
   function commit(change) {
+    const previous = new Map(plan.activities.map(a=>[a.id,a.parentId]));
     plan = editPlan(plan, change);
+    for (const a of plan.activities) {
+      if (a.parentId && previous.get(a.id)!==a.parentId) view.collapsed.delete(a.parentId);
+    }
     downloadPending = false;
     storage.hasUnsavedChanges = true;
     render();
@@ -82,7 +92,7 @@ export function mountApp(root) {
       downloadPending = storage.hasUnsavedChanges;
       render();
     }));
-    if (view.mode==="Årshjul") actions.append(button("Exportera SVG",()=>{
+    if (view.mode==="Årshjul" && !view.byActor && !view.compare) actions.append(button("Exportera SVG",()=>{
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
       dialog.append(el("h2",{},"Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year),
@@ -122,15 +132,40 @@ export function mountApp(root) {
     side.append(el("div",{className:"group"},"Aktiviteter · "+plan.activities.length));
     if (!plan.activities.length) side.append(el("small",{},plan.tracks.length ?
       "Lägg till en aktivitet för att se den i planen." : "Börja med ett spår, till exempel Kommunikation."));
+    const children = new Map();
+    const numbers = new Map();
     plan.activities.forEach((a,i)=>{
+      numbers.set(a.id,i+1);
+      if (!a.parentId) return;
+      if (!children.has(a.parentId)) children.set(a.parentId,[]);
+      children.get(a.parentId).push(a);
+    });
+    function appendActivity(a) {
+      const i = numbers.get(a.id)-1;
       const b = button((i+1)+"  "+a.title,()=>edit(a),"item activity");
       const names = (list,ids)=>list.filter(x=>ids.includes(x.id)).map(x=>x.name).join(", ");
       b.append(el("small",{},a.startDate+" – "+a.endDate),
         el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
       b.append(el("small",{},"Prioritet · "+priorities.get(a.priority)));
       for (const text of relationships(plan,a)) b.append(el("small",{},text));
+      if (a.parentId) {
+        b.classList.add("child");
+        b.prepend(el("small",{},"↳ Del av "+numbers.get(a.parentId)));
+      }
       side.append(b);
-    });
+      const parts = children.get(a.id);
+      if (!parts) return;
+      const hidden = view.collapsed.has(a.id);
+      const toggle = button((hidden?"Visa":"Dölj")+" delaktiviteter ("+parts.length+")",()=>{
+        if (hidden) view.collapsed.delete(a.id);
+        else view.collapsed.add(a.id);
+        render();
+      },"part-toggle");
+      toggle.setAttribute("aria-expanded",String(!hidden));
+      side.append(toggle);
+      if (!hidden) parts.forEach(appendActivity);
+    }
+    plan.activities.filter(a=>!a.parentId).forEach(appendActivity);
     const tabs = el("div",{className:"tabs"}, ...["Årshjul","Gantt"].map(mode =>
       button(mode,()=>show({mode,month:0}),view.mode===mode?"active":"")));
     const year = el("input",{type:"number",className:"year",ariaLabel:"År",min:1,max:9999,value:view.year});
@@ -140,10 +175,34 @@ export function mountApp(root) {
       button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
     toolbar.append(button(view.lines?"Dölj samband":"Visa samband",()=>show({lines:!view.lines})));
     const canvas = el("section",{className:"canvas"});
-    if (view.mode==="Årshjul") {
+    if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
+      ()=>show({compare:!view.compare})));
+    if (view.mode==="Årshjul" && view.compare) {
+      canvas.classList.add("comparison");
+      const first = Math.min(view.year,9998);
+      for (const year of [first,first+1]) {
+        const chart = wheel(plan,{...view,year,month:0,quarter:0},style,edit);
+        const marker = chart.querySelector("marker");
+        if (marker) {
+          marker.id = "arrow-"+year;
+          for (const line of chart.querySelectorAll("[marker-end]")) {
+            line.setAttribute("marker-end","url(#"+marker.id+")");
+          }
+        }
+        canvas.append(chart);
+      }
+    } else if (view.mode==="Årshjul") {
       toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
         .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
+      if (plan.actors.length) toolbar.append(button(view.byActor?"Visa spår":"Visa aktörsspår",
+        ()=>show({byActor:!view.byActor,actorFocus:""})));
+      if (view.byActor) {
+        toolbar.append(select("Aktörsfokus",[["","Alla aktörer"],...plan.actors.map((a,i)=>
+          [a.id,(i+1)+" · "+a.name])],view.actorFocus,actorFocus=>show({actorFocus})));
+        side.prepend(el("small",{},"Aktörsspår utifrån och in · "+plan.actors.map((a,i)=>
+          (i+1)+" "+a.name).join(" · ")+". Byt till spår för att dra eller exportera."));
+      }
       const chart = wheel(plan,view,style,edit,show,commit);
       canvas.append(chart);
       if (chart.dataset.dense) {
@@ -156,7 +215,15 @@ export function mountApp(root) {
           canvas.scrollTo(box.x-area.x-area.width/2,box.y-area.y-area.height/2);
         });
       }
-    } else canvas.append(gantt(plan,view,style,edit,commit));
+    } else {
+      toolbar.append(select("Ganttperiod",[["month","Månad"],["quarter","Kvartal"],
+        ["year","Helår"],["24","24 månader"]],view.span,span=>show({span})));
+      if (view.span==="month") toolbar.append(select("Månad",months.map((name,i)=>[i+1,name]),
+        view.ganttMonth,v=>show({ganttMonth:+v})));
+      if (view.span==="quarter") toolbar.append(select("Kvartal",[1,2,3,4].map(q=>[q,"Kvartal "+q]),
+        view.ganttQuarter,v=>show({ganttQuarter:+v})));
+      canvas.append(gantt(plan,view,style,edit,commit));
+    }
     const footer = el("footer",{className:"row"},
       select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
       select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
