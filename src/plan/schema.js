@@ -7,6 +7,22 @@ export const SUPPORTED_SCHEMA_VERSION = 1;
 
 export const PRIORITY_VALUES = Object.freeze(["high", "normal", "low", "none"]);
 export const THEME_MODE_VALUES = Object.freeze(["dark", "light"]);
+export const ACTOR_MODE_VALUES = Object.freeze(["roles", "roles-and-names", "free"]);
+export const DEFAULT_ACTOR_SETTINGS = Object.freeze({
+  mode: "roles",
+  roles: Object.freeze(["Projektledare", "Kommunikation", "Verksamhet", "Teknik", "Ekonomi"]),
+});
+
+export function getActorSettings(plan) {
+  const raw = plan?.meta?.actorSettings;
+  if (!raw || typeof raw !== "object") {
+    return { mode: DEFAULT_ACTOR_SETTINGS.mode, roles: [...DEFAULT_ACTOR_SETTINGS.roles] };
+  }
+  return {
+    mode: ACTOR_MODE_VALUES.includes(raw.mode) ? raw.mode : DEFAULT_ACTOR_SETTINGS.mode,
+    roles: Array.isArray(raw.roles) ? [...raw.roles] : [...DEFAULT_ACTOR_SETTINGS.roles],
+  };
+}
 
 import { isValidIsoDate } from "./dates.js";
 export { isValidIsoDate };
@@ -72,15 +88,59 @@ export function validatePlanDocument(input) {
 
   // Optional meta
   let metaTitle = "";
+  let actorSettings;
   if (input.meta !== undefined) {
     if (!isPlainObject(input.meta)) {
       pushError("INVALID_META", "$.meta", "meta must be an object when provided.");
     } else {
-      rejectUnknownFields(input.meta, "$.meta", ["title"]);
+      rejectUnknownFields(input.meta, "$.meta", ["title", "actorSettings"]);
       if (input.meta.title !== undefined && typeof input.meta.title !== "string") {
         pushError("INVALID_META_TITLE", "$.meta.title", "meta.title must be a string.");
       } else if (typeof input.meta.title === "string") {
         metaTitle = input.meta.title;
+      }
+      if (input.meta.actorSettings !== undefined) {
+        const raw = input.meta.actorSettings;
+        if (!isPlainObject(raw)) {
+          pushError("INVALID_ACTOR_SETTINGS", "$.meta.actorSettings", "meta.actorSettings must be an object.");
+        } else {
+          rejectUnknownFields(raw, "$.meta.actorSettings", ["mode", "roles"]);
+          let mode = DEFAULT_ACTOR_SETTINGS.mode;
+          if (raw.mode !== undefined) {
+            if (!ACTOR_MODE_VALUES.includes(raw.mode)) {
+              pushError(
+                "INVALID_ACTOR_MODE",
+                "$.meta.actorSettings.mode",
+                `mode must be one of ${ACTOR_MODE_VALUES.join(", ")}.`
+              );
+            } else {
+              mode = raw.mode;
+            }
+          }
+          let roles = [...DEFAULT_ACTOR_SETTINGS.roles];
+          if (raw.roles !== undefined) {
+            if (!Array.isArray(raw.roles)) {
+              pushError("INVALID_ACTOR_ROLES", "$.meta.actorSettings.roles", "roles must be an array of strings.");
+            } else {
+              const seenRoles = new Set();
+              roles = [];
+              raw.roles.forEach((role, index) => {
+                if (!isNonEmptyString(role)) {
+                  pushError("INVALID_ACTOR_ROLE", `$.meta.actorSettings.roles[${index}]`, "role must be a non-empty string.");
+                } else {
+                  const trimmed = role.trim();
+                  if (seenRoles.has(trimmed)) {
+                    pushError("DUPLICATE_ACTOR_ROLE", `$.meta.actorSettings.roles[${index}]`, `Duplicate role '${trimmed}'.`);
+                  } else {
+                    seenRoles.add(trimmed);
+                    roles.push(trimmed);
+                  }
+                }
+              });
+            }
+          }
+          actorSettings = { mode, roles };
+        }
       }
     }
   }
@@ -360,7 +420,7 @@ export function validatePlanDocument(input) {
     ok: true,
     value: {
       schemaVersion: SUPPORTED_SCHEMA_VERSION,
-      meta: { title: metaTitle },
+      meta: actorSettings ? { title: metaTitle, actorSettings } : { title: metaTitle },
       presentation,
       tracks: normalizedTracks,
       actors: normalizedActors,
