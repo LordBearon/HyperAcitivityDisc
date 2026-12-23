@@ -1,8 +1,13 @@
 name: Verify
 on:
-  push:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      verification_id:
+        description: "Story eller leverans att verifiera (US-/LEV-ID); Task körs på arbets-PR"
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -11,6 +16,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -18,19 +25,107 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install PyYAML==6.0.2
-      - run: python tools/work.py validate
-      - run: npm run build
-      - run: npm test
-      - run: python -m unittest discover -s tests
-      - run: python tools/work.py report >> "$GITHUB_STEP_SUMMARY"
-      - name: Mät kontext för ett reproducerbart urval
+      - name: Välj verifiering utifrån ändringens nivå
+        env:
+          REQUESTED_ID: ${{ inputs.verification_id }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
-          python -m pip install tiktoken
-          python tools/work.py measure T-016 --base HEAD >> "$GITHUB_STEP_SUMMARY"
-      - name: Kontrollera offline via HTTP och lokal fil
-        if: hashFiles('tests/offline.py') != ''
-        run: |
-          python -m pip install playwright
-          python -m playwright install --with-deps chromium
-          python tests/offline.py
-          python tests/offline.py --file
+          python - <<'PY'
+          import os, re, subprocess, sys
+          from pathlib import Path
+          sys.path.insert(0, "tools")
+          import work
+
+          def run(*cmd):
+              subprocess.run(cmd, check=True)
+
+          branch = os.environ.get("HEAD_BRANCH", "")
+          base = os.environ.get("BASE_SHA", "")
+          requested = os.environ.get("REQUESTED_ID", "").strip()
+          task = re.match(r"^task/(T-\d+)(?:-|$)", branch)
+          delivery = re.match(r"^(?:delivery|integration)/lev-(\d+)(?:-|$)", branch)
+          selected = requested or (task.group(1) if task else "")
+          if not selected and delivery and os.environ.get("DRAFT") == "false":
+              selected = "LEV-" + delivery.group(1)
+          graph = work.load_graph(Path.cwd())
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", base, "HEAD"], text=True
+          ).splitlines()) if base else set()
+          method_doc = graph.config.get("method_doc", "docs/delivery-method.md")
+          governance = any(p.startswith(("matrix/", "tools/", "tests/test_"))
+                           or p == method_doc for p in changed)
+          method = any(p.startswith(("tools/", "tests/test_"))
+                       or p == method_doc for p in changed)
+          workflow_changed = ".github/workflows/verify.yml" in changed
+
+          def browser_setup():
+              run(sys.executable, "-m", "pip", "install", "playwright")
+              run(sys.executable, "-m", "playwright", "install", "--with-deps", "chromium")
+
+          def story_selectors():
+              rows = subprocess.check_output(
+                  [sys.executable, "tests/offline.py", "--list-stories"], text=True
+              ).splitlines()
+              selected_cases = dict(line.split() for line in rows if line.strip())
+              for story, case in selected_cases.items():
+                  if graph.nodes.get(story, {}).get("representative_tf") != case:
+                      sys.exit(f"Story-selektion {story}/{case} motsvarar inte matrisen.")
+              return selected_cases
+
+          if selected:
+              if requested.startswith("T-"):
+                  sys.exit("Task verifieras via sin arbets-PR så att scope kan kontrolleras.")
+              if not re.fullmatch(r"(?:T|US|LEV)-\d+", selected):
+                  sys.exit("Ogiltigt verifierings-ID.")
+              node = graph.nodes.get(selected)
+              if not node or node.get("type") != selected.split("-")[0]:
+                  sys.exit(f"Okänt verifierings-ID: {selected}")
+              command = node.get("verify_cmd")
+              if not command:
+                  sys.exit(f"{selected} saknar verifieringskommando.")
+              run(sys.executable, "tools/work.py", "validate")
+              if task and selected == task.group(1):
+                  run(sys.executable, "tools/work.py", "check-scope", selected, "--base", base)
+              print(f"Verifierar {selected}: {command}", flush=True)
+              if node["type"] == "US" and "--story" in command:
+                  if selected not in story_selectors():
+                      sys.exit(f"Story-provet är ännu inte implementerat: {selected}.")
+              if "tests/offline.py" in command and "--list-stories" not in command:
+                  browser_setup()
+              subprocess.run(command, shell=True, check=True)
+          else:
+              # A draft integration is not a request for full product regression.
+              if governance:
+                  run(sys.executable, "tools/work.py", "validate")
+              if method or workflow_changed:
+                  run(sys.executable, "-m", "unittest", "discover", "-s", "tests")
+              # Only exercise changed JS test files, not the entire test suite.
+              js_tests = sorted(p for p in changed if p.startswith("tests/js/")
+                                and p.endswith(".test.js") and Path(p).exists())
+              product_changed = any(p.startswith(("src/", "scripts/")) or p == "package.json" for p in changed)
+              if product_changed:
+                  if not delivery or not js_tests:
+                      sys.exit("Produktändring saknar avgränsad Task-PR eller testad leveranskandidat.")
+                  run("npm", "run", "build")
+              if js_tests:
+                  run("node", "--test", *js_tests)
+              # A changed story selector itself warrants representative selector checks.
+              if "tests/offline.py" in changed:
+                  story_ids = story_selectors()
+                  if not story_ids:
+                      sys.exit("Inga implementerade storyprov.")
+                  browser_setup()
+                  run("npm", "run", "build")
+                  for story in story_ids:
+                      run(sys.executable, "tests/offline.py", "--file", "--story", story)
+          if governance or selected:
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  subprocess.run([sys.executable, "tools/work.py", "report"], stdout=summary, check=True)
+          if method:
+              run(sys.executable, "-m", "pip", "install", "tiktoken")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  subprocess.run([sys.executable, "tools/work.py", "measure", "T-016", "--base", "HEAD"],
+                                 stdout=summary, check=True)
+          PY

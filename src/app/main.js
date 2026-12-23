@@ -1,30 +1,247 @@
-/**
- * Application composition root for HyperActivityDisc (ARK-001).
- */
+import { relationships } from "../vyer/links.js";
+import { editActivity, editName, priorities } from "../vyer/editor.js";
+import { wheel } from "../vyer/wheel.js";
+import { months } from "../vyer/layout.js";
+import { gantt } from "../vyer/gantt.js";
+import { exportGantt, exportWheel, ganttPeriodLabel } from "../export/index.js";
+// Composition root. Only the session owns the current plan and view selection.
+import { createEmptyPlan, serializePlan } from "../plan/schema.js";
+import { getLocalTodayIso } from "../plan/dates.js";
+import { editPlan } from "../plan/editor.js";
+import { el, button, select, appearance, FONT_BANK, palettes } from "../vyer/index.js";
+import { createSessionStorageState, replacement, download } from "../lagring/index.js";
 
-import { createEmptyPlanShell } from "../plan/index.js";
-import { DEFAULT_THEME, renderBootstrapShell } from "../vyer/index.js";
-import { createSessionStorageState } from "../lagring/index.js";
-import { getExportCapabilities } from "../export/index.js";
+export function mountApp(root) {
+  const today = getLocalTodayIso();
+  let plan = createEmptyPlan();
+  let downloadPending = false;
+  const storage = createSessionStorageState();
+  const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
+  root.setAttribute("data-app","hyperactivitydisc");
+  root.setAttribute("data-theme",plan.presentation.themeMode);
+  root.textContent = "HyperActivityDisc · lokal lagring: av";
 
-export function createInitialAppState() {
-  return {
-    plan: createEmptyPlanShell(),
-    theme: DEFAULT_THEME,
-    storage: createSessionStorageState(),
-    exportCapabilities: getExportCapabilities(),
-  };
-}
-
-export function mountApp(rootEl) {
-  const state = createInitialAppState();
-  renderBootstrapShell(rootEl, state);
-  return state;
-}
-
-if (typeof document !== "undefined") {
-  const rootEl = document.getElementById("app");
-  if (rootEl) {
-    mountApp(rootEl);
+  function refreshDay() {
+    const current = getLocalTodayIso();
+    if (current!==view.today && !root.querySelector("dialog, :active")) show({today:current});
   }
+  windowGuard();
+  function windowGuard() {
+    if (typeof window === "undefined") return;
+    window.addEventListener("focus",refreshDay);
+    document.addEventListener("visibilitychange",refreshDay);
+    setInterval(refreshDay,10000);
+    window.addEventListener("beforeunload",event=>{
+      if (storage.hasUnsavedChanges) { event.preventDefault(); event.returnValue = true; }
+    });
+  }
+
+  function openFile() {
+    const input = el("input",{type:"file",accept:".json,application/json"});
+    const original = plan;
+    input.onchange = async () => {
+      if (!input.files.length) return;
+      try {
+        const text = await input.files[0].text();
+        if (plan !== original || root.querySelector("dialog")) return alert("Planen ändrades. Öppna filen igen.");
+        const next = replacement(text,storage.hasUnsavedChanges,()=>confirm("Ersätt planen och förlora osparade ändringar?"));
+        if (!next) return;
+        plan = next;
+        view.collapsed.clear();
+        view.compare = false;
+        view.span = "year";
+        view.byActor = false;
+        view.actorFocus = "";
+        downloadPending = false;
+        storage.hasUnsavedChanges = false;
+        show({year:Number((plan.activities[0]?.startDate || today).slice(0,4)),month:0,quarter:0});
+      } catch (e) { alert(e.message); }
+    };
+    input.click();
+  }
+
+  function commit(change) {
+    const previous = new Map(plan.activities.map(a=>[a.id,a.parentId]));
+    plan = editPlan(plan, change);
+    for (const a of plan.activities) {
+      if (a.parentId && previous.get(a.id)!==a.parentId) view.collapsed.delete(a.parentId);
+    }
+    downloadPending = false;
+    storage.hasUnsavedChanges = true;
+    render();
+  }
+
+  function show(settings) {
+    Object.assign(view,settings);
+    render();
+  }
+
+  function render() {
+    view.today = getLocalTodayIso();
+    const p = plan.presentation;
+    const style = appearance(p);
+    document.documentElement.dataset.theme = p.themeMode;
+    root.dataset.theme = p.themeMode;
+    root.style.fontFamily = style.font;
+    const set = (key,value) => commit(d => { d.presentation[key] = value; });
+    const dark = p.themeMode === "dark";
+    const actions = el("div",{className:"row actions"});
+    actions.append(button("Öppna JSON",openFile),button("Spara JSON",()=>{
+      download(serializePlan(plan),"application/json","plan.json");
+      // Browser downloads have no reliable completion event.
+      downloadPending = storage.hasUnsavedChanges;
+      render();
+    }));
+    const canExportWheel = view.mode==="Årshjul" && !view.byActor && !view.compare;
+    const canExportGantt = view.mode==="Gantt";
+    if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>{
+      const dialog = el("dialog",{});
+      const lines = el("input",{type:"checkbox",checked:view.lines});
+      const heading = canExportGantt
+        ? "Gantt · "+ganttPeriodLabel(view)
+        : "Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year;
+      const filename = canExportGantt ? "gantt.svg" : "årshjul.svg";
+      const buildSvg = canExportGantt ? exportGantt : exportWheel;
+      dialog.append(el("h2",{},heading),
+        el("label",{className:"row"} ,lines,"Visa samband i bilden"),
+        el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
+          download(buildSvg(plan,view,style,lines.checked),"image/svg+xml",filename);
+          dialog.close();
+        },"primary")));
+      dialog.onclose = ()=>dialog.remove();
+      root.append(dialog);
+      dialog.showModal();
+    }));
+    if (downloadPending) actions.append(button("Bekräfta sparad fil",()=>{
+      storage.hasUnsavedChanges = false;
+      downloadPending = false;
+      render();
+    },"primary","Bekräfta först när du har kontrollerat att JSON-filen sparades"));
+    const header = el("header",{},el("strong",{className:"brand"},el("i",{}),"HyperActivityDisc"),
+      actions, button(dark ? "☀ Ljust" : "☾ Mörkt",()=>set("themeMode",dark?"light":"dark")));
+    const side = el("aside",{});
+    const edit = a => editActivity(plan,commit,view,a);
+    const addTrack = () => editName(plan,commit,"tracks");
+    const {colors} = style;
+    side.append(button(plan.meta.title || "Min plan",()=>editName(plan,commit),"title","Ändra plannamn"),
+      button(plan.tracks.length ? "＋ Ny aktivitet" : "＋ Skapa första spåret",
+        ()=>plan.tracks.length ? edit() : addTrack(),"primary wide"));
+    for (const [key,label] of [["tracks","Spår"],["actors","Aktörer"]]) {
+      const list = plan[key];
+      side.append(el("div",{className:"row group"},label+" · "+list.length,
+        button("＋",()=>editName(plan,commit,key),"","Lägg till "+label.toLowerCase())));
+      list.forEach((item,i)=>{
+        const b = button(item.name,()=>editName(plan,commit,key,item),"item");
+        if (key==="tracks") b.style.borderLeftColor = colors[i%colors.length];
+        side.append(b);
+      });
+    }
+    side.append(el("div",{className:"group"},"Aktiviteter · "+plan.activities.length));
+    if (!plan.activities.length) side.append(el("small",{},plan.tracks.length ?
+      "Lägg till en aktivitet för att se den i planen." : "Börja med ett spår, till exempel Kommunikation."));
+    const children = new Map();
+    const numbers = new Map();
+    plan.activities.forEach((a,i)=>{
+      numbers.set(a.id,i+1);
+      if (!a.parentId) return;
+      if (!children.has(a.parentId)) children.set(a.parentId,[]);
+      children.get(a.parentId).push(a);
+    });
+    function appendActivity(a) {
+      const i = numbers.get(a.id)-1;
+      const b = button((i+1)+"  "+a.title,()=>edit(a),"item activity");
+      const names = (list,ids)=>list.filter(x=>ids.includes(x.id)).map(x=>x.name).join(", ");
+      b.append(el("small",{},a.startDate+" – "+a.endDate),
+        el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
+      b.append(el("small",{},"Prioritet · "+priorities.get(a.priority)));
+      for (const text of relationships(plan,a)) b.append(el("small",{},text));
+      if (a.parentId) {
+        b.classList.add("child");
+        b.prepend(el("small",{},"↳ Del av "+numbers.get(a.parentId)));
+      }
+      side.append(b);
+      const parts = children.get(a.id);
+      if (!parts) return;
+      const hidden = view.collapsed.has(a.id);
+      const toggle = button((hidden?"Visa":"Dölj")+" delaktiviteter ("+parts.length+")",()=>{
+        if (hidden) view.collapsed.delete(a.id);
+        else view.collapsed.add(a.id);
+        render();
+      },"part-toggle");
+      toggle.setAttribute("aria-expanded",String(!hidden));
+      side.append(toggle);
+      if (!hidden) parts.forEach(appendActivity);
+    }
+    plan.activities.filter(a=>!a.parentId).forEach(appendActivity);
+    const tabs = el("div",{className:"tabs"}, ...["Årshjul","Gantt"].map(mode =>
+      button(mode,()=>show({mode,month:0}),view.mode===mode?"active":"")));
+    const year = el("input",{type:"number",className:"year",ariaLabel:"År",min:1,max:9999,value:view.year});
+    const go = n => show({year:Math.min(9999,Math.max(1,n)),month:0});
+    year.onchange = () => Number.isInteger(+year.value) && year.value ? go(+year.value) : render();
+    const toolbar = el("nav",{className:"row"},tabs,el("div",{className:"row years"},
+      button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
+    toolbar.append(button(view.lines?"Dölj samband":"Visa samband",()=>show({lines:!view.lines})));
+    const canvas = el("section",{className:"canvas"});
+    if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
+      ()=>show({compare:!view.compare})));
+    if (view.mode==="Årshjul" && view.compare) {
+      canvas.classList.add("comparison");
+      const first = Math.min(view.year,9998);
+      for (const year of [first,first+1]) {
+        const chart = wheel(plan,{...view,year,month:0,quarter:0},style,edit);
+        const marker = chart.querySelector("marker");
+        if (marker) {
+          marker.id = "arrow-"+year;
+          for (const line of chart.querySelectorAll("[marker-end]")) {
+            line.setAttribute("marker-end","url(#"+marker.id+")");
+          }
+        }
+        canvas.append(chart);
+      }
+    } else if (view.mode==="Årshjul") {
+      toolbar.append(select("Period",["Helår","Kvartal 1","Kvartal 2","Kvartal 3","Kvartal 4"]
+        .map((x,i)=>[i,x]),view.quarter,v=>show({quarter:+v,month:0})));
+      if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
+      if (plan.actors.length) toolbar.append(button(view.byActor?"Visa spår":"Visa aktörsspår",
+        ()=>show({byActor:!view.byActor,actorFocus:""})));
+      if (view.byActor) {
+        toolbar.append(select("Aktörsfokus",[["","Alla aktörer"],...plan.actors.map((a,i)=>
+          [a.id,(i+1)+" · "+a.name])],view.actorFocus,actorFocus=>show({actorFocus})));
+        side.prepend(el("small",{},"Aktörsspår utifrån och in · "+plan.actors.map((a,i)=>
+          (i+1)+" "+a.name).join(" · ")+". Byt till spår för att dra eller exportera."));
+      }
+      const chart = wheel(plan,view,style,edit,show,commit);
+      canvas.append(chart);
+      if (chart.dataset.dense) {
+        toolbar.append(button(view.overview?"Lässtorlek":"Överblick",()=>show({overview:!view.overview})));
+        if (!view.overview) requestAnimationFrame(()=>{
+          const label = chart.querySelector("[data-number] text");
+          if (!label || !canvas.isConnected) return;
+          const box = label.getBoundingClientRect();
+          const area = canvas.getBoundingClientRect();
+          canvas.scrollTo(box.x-area.x-area.width/2,box.y-area.y-area.height/2);
+        });
+      }
+    } else {
+      toolbar.append(select("Ganttperiod",[["month","Månad"],["quarter","Kvartal"],
+        ["year","Helår"],["24","24 månader"]],view.span,span=>show({span})));
+      if (view.span==="month") toolbar.append(select("Månad",months.map((name,i)=>[i+1,name]),
+        view.ganttMonth,v=>show({ganttMonth:+v})));
+      if (view.span==="quarter") toolbar.append(select("Kvartal",[1,2,3,4].map(q=>[q,"Kvartal "+q]),
+        view.ganttQuarter,v=>show({ganttQuarter:+v})));
+      canvas.append(gantt(plan,view,style,edit,commit));
+    }
+    const footer = el("footer",{className:"row"},
+      select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
+      select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
+      el("small",{},storage.hasUnsavedChanges?"Osparade ändringar":"Lokal plan"));
+    const scroll = root.querySelector("aside")?.scrollTop || 0;
+    root.replaceChildren(header,el("div",{className:"workspace"},side,
+      el("article",{},toolbar,canvas,footer)));
+    side.scrollTop = scroll;
+  }
+
+  if (root.replaceChildren) render();
 }
+
+if (typeof document !== "undefined") mountApp(document.getElementById("app"));

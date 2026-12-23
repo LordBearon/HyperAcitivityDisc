@@ -1,16 +1,20 @@
 # AGENTS.md — HyperActivityDisc
 
-Detta repository styrs enligt metodspecifikation v0.6.4 ([metod](docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md)).
+Detta repository styrs enligt metodspecifikation v0.6.5 ([metod](docs/delivery-method.md)).
 
 Starta varje ny session med:
 1. `python tools/work.py status` — se aktuellt läge, öppna beslut och körbara uppgifter.
 2. `python tools/work.py slice <ID> --profile <lean|deep|review>` (inkluderar agentkontraktet §7 i Block 1) — kör `python tools/work.py contract` endast om sessionen inte använder `slice`.
 
-All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/work.py`.
+All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/work.py` (kräver `PyYAML` från `tools/requirements.txt`; använd `pip install -r tools/requirements.txt` eller systemets Python om `python` saknar `yaml`).
+
+## Projektprofil
+
+Fristående offline-HTML (JavaScript/CSS), Node för bygge och Python för styrning. Ingen React Native/Expo, backend, databas eller driftsättning ingår. Arkitekturchecklistan används, men icke relevanta punkter markeras som ej tillämpliga med skäl. Läs inte native-referenser för webbuppgifter. Behåll befintliga sökvägar i matrisen och använd engelska namn för nya teknikmoduler. Namnge filer efter funktion och ansvar, inte efter Task-ID, rättelse, pilotomgång eller tillfällig metodversion; undantag gäller stabila leverans-ID:n och verkliga versionsbundna kontrakt.
 
 ## Kompletterande stöd vid kodutveckling (DevToolbox)
 
-Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](references/README.md)) används enbart som tekniskt och visuellt stöd i kodarbetet och **ersätter aldrig** `matrix/`, `tools/work.py` eller metodspecifikation v0.6.4:
+Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](references/README.md)) används enbart som tekniskt och visuellt stöd i kodarbetet och **ersätter aldrig** `matrix/`, `tools/work.py` eller metodspecifikation v0.6.5:
 
 - **Kodstruktur och konsolidering:** [references/code-architecture.md](references/code-architecture.md) — separera rena domänregler (datum, beroenden, validering) från UI, gör klocka/slump explicit för deterministiska tester och undvik duplicerade regler.
 - **Körning och offline-verifiering:** [references/execution-and-verification.md](references/execution-and-verification.md) — felhantering per orsak, samlade kontroller före push samt strikt åtskillnad mellan HTTP-test och faktisk `file://` offline-körning.
@@ -20,4 +24,4 @@ Följande lokalt incheckade stöd från DevToolbox ([ursprung och avgränsning](
 
 ## Styrning
 
-Kör `python tools/work.py report` för gemensam plan, status och evidens. Läs [migreringsbesluten](docs/migrering-064.md). Följ G0–G5. Ny produktkod kräver komplett plan och aktivt mandat. För granskning av staplade grenar används PR:ens verkliga bas. Kontrollera delade moduler, kombinationsfall och öppna avvikelser. Registrera aldrig godkännande åt produktägaren.
+Kör `python tools/work.py report` för gemensam plan, status och evidens. Följ G0–G5. Ny produktkod kräver komplett plan och aktivt mandat. För granskning av staplade grenar används PR:ens verkliga bas. Kör riktat verify_cmd för aktuell Task; större flöde först vid Story och samlad regression vid leverans. Kontrollera delade moduler, relevanta kombinationsfall och öppna avvikelser. Kör check-scope på den exakta Task-revisionen före integrering av EV/status. Granska matrisregistrering som en separat integrationsdiff (validera matrisen; utöka inte Taskens write_scope). Registrera aldrig godkännande åt produktägaren.

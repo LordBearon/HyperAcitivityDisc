@@ -1,3 +1,45 @@
 # Tvärgående ändringsbegäran (CR) och aktiva avvikelser (AVV)
 
-[]
+- id: AVV-001
+  type: AVV
+  title: Nekad nedladdning släpper importskydd
+  summary: PR 8 vid 016c3e4. Nekad nedladdning släpper importskydd. Omprov i T-015.
+  status: closed
+  blocks:
+  - TF-035
+- id: AVV-002
+  type: AVV
+  title: Lång dragning byter år
+  summary: PR 8 vid 016c3e4. Lång dragning byter år. Omprov i T-015.
+  status: closed
+  blocks:
+  - TF-085
+- id: AVV-003
+  type: AVV
+  title: Referenser kolliderar vid periodgräns
+  summary: PR 8 vid 016c3e4. Referenser kolliderar vid periodgräns. Omprov i T-015.
+  status: closed
+  blocks:
+  - TF-028
+- id: AVV-004
+  type: AVV
+  title: Tätt hjul blir oläsligt
+  summary: PR 8 vid 016c3e4. Tätt hjul blir oläsligt. Omprov i T-015.
+  status: closed
+  blocks:
+  - TF-029
+- id: AVV-005
+  type: AVV
+  title: Samtidiga gemensamma aktiviteter tappar sammanbindning
+  summary: Reproducerat på d1f579c. Omprov av SVG-geometri och oberoende visuell kontroll krävs.
+  status: open
+  blocks:
+  - TF-087
+- id: AVV-006
+  type: AVV
+  title: T-017 saknar tests/js/hierarchy.test.js
+  summary: Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknas och att node --test gav tyst PASS på enbart schema.test.js.
+  status: open
+  blocks:
+  - T-017
+

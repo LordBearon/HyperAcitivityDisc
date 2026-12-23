@@ -1,3 +1,109 @@
+import { wheel } from "../vyer/wheel.js";
+import { gantt } from "../vyer/gantt.js";
+import { layout, months, svg } from "../vyer/layout.js";
+
+function measureTextWidth(style) {
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = "16px " + style.font;
+  return text => ctx.measureText(text).width;
+}
+
+function listNames(list, ids) {
+  return (list || []).filter(item => (ids || []).includes(item.id)).map(item => item.name).join(", ");
+}
+
+function viewBoxSize(chart) {
+  const raw = chart.getAttribute?.("viewBox") || chart.attrs?.viewBox;
+  if (typeof raw === "string") {
+    const parts = raw.trim().split(/\s+/).map(Number);
+    if (parts.length === 4 && parts.every(Number.isFinite)) return { width: parts[2], height: parts[3] };
+  }
+  const box = chart.viewBox?.baseVal || {};
+  return { width: Number(box.width) || 0, height: Number(box.height) || Number(box.width) || 0 };
+}
+
+export function ganttPeriodLabel(view, period) {
+  if (view.span === "month") return (months[(view.ganttMonth || 1) - 1] || months[0]) + " " + view.year;
+  if (view.span === "quarter") return "Kvartal " + (view.ganttQuarter || 1) + " " + view.year;
+  if (view.span === "24") {
+    const first = period ? Number(period.startDate.slice(0, 4)) : Math.min(view.year, 9998);
+    return "24 månader " + first + "–" + (first + 1);
+  }
+  return "Helår " + view.year;
+}
+
+// Reuse the plotted geometry and append a printable, numbered key.
+export function exportWheel(plan,view,style,lines) {
+  const snapshot = {...view,lines,month:0,mode:"Årshjul"};
+  const chart = wheel(plan,snapshot,style);
+  const {visible} = layout(plan,snapshot);
+  const size = viewBoxSize(chart).width;
+  const rows = visible.map(({a,number})=>({
+    label:number+"   "+a.title,
+    detail:a.startDate+" – "+a.endDate+" · "+listNames(plan.tracks,a.trackIds)
+  }));
+  const widthOf = measureTextWidth(style);
+  const col = Math.max(330,...rows.flatMap(r=>[r.label,r.detail]).map(s=>widthOf(s)+44));
+  const per = Math.max(20,Math.floor(size/42));
+  const width = Math.max(size+col*Math.ceil(rows.length/per),widthOf(plan.meta.title || "")*2+60);
+  const height = Math.max(size,Math.min(rows.length,per)*42)+64;
+  const page = svg("svg",{width,height,viewBox:"0 0 "+width+" "+height,
+    "font-family":style.font,"font-size":16,fill:style.ink});
+  chart.removeAttribute("style");
+  for (const [key,value] of Object.entries({width:size,height:size,y:50})) chart.setAttribute(key,value);
+  page.append(svg("rect",{width,height,fill:style.bg}),
+    svg("text",{x:24,y:35,"font-size":23,"font-weight":700},plan.meta.title || "Min plan"),chart);
+  rows.forEach(({label,detail},i)=>{
+    const x = size+14+Math.floor(i/per)*col, y = 70+i%per*42;
+    page.append(svg("text",{x,y},label),svg("text",{x,y:y+17,"font-size":13,fill:style.muted},detail));
+  });
+  return new XMLSerializer().serializeToString(page);
+}
+
+// Reuse the Gantt SVG geometry for the locked period and append a numbered key with dates, tracks and actors.
+export function exportGantt(plan, view, style, lines) {
+  const snapshot = { ...view, lines, mode: "Gantt" };
+  const chart = gantt(plan, snapshot, style);
+  const { period, visible } = layout(plan, snapshot);
+  const { width: chartWidth, height: chartHeight } = viewBoxSize(chart);
+  const heading = (plan.meta.title || "Min plan") + " · Gantt · " + ganttPeriodLabel(snapshot, period);
+  const rows = visible.map(({ a, number }) => {
+    const details = [a.startDate + " – " + a.endDate, listNames(plan.tracks, a.trackIds),
+      listNames(plan.actors, a.actorIds)].filter(Boolean).join(" · ");
+    return { label: number + "   " + a.title, detail: details };
+  });
+  const widthOf = measureTextWidth(style);
+  const colWidth = Math.max(360, ...rows.flatMap(r => [r.label, r.detail]).map(s => widthOf(s) + 44));
+  const width = Math.max(chartWidth, widthOf(heading) * 1.45 + 48, colWidth + 48);
+  const cols = Math.max(1, Math.floor((width - 48) / colWidth));
+  const keyRows = rows.length ? Math.ceil(rows.length / cols) : 0;
+  const chartY = 56;
+  const keyStartY = chartY + chartHeight + 34;
+  const height = rows.length ? keyStartY + keyRows * 42 + 16 : chartY + chartHeight + 20;
+  const page = svg("svg", {
+    width, height, viewBox: "0 0 " + width + " " + height,
+    "font-family": style.font, "font-size": 16, fill: style.ink,
+  });
+  chart.removeAttribute("style");
+  for (const [key, value] of Object.entries({ x: 0, y: chartY, width: chartWidth, height: chartHeight })) {
+    chart.setAttribute(key, value);
+  }
+  page.append(
+    svg("rect", { width, height, fill: style.bg }),
+    svg("text", { x: 24, y: 36, "font-size": 22, "font-weight": 700 }, heading),
+    chart,
+  );
+  rows.forEach(({ label, detail }, i) => {
+    const x = 24 + (i % cols) * colWidth;
+    const y = keyStartY + Math.floor(i / cols) * 42;
+    page.append(
+      svg("text", { x, y }, label),
+      svg("text", { x, y: y + 17, "font-size": 13, fill: style.muted }, detail),
+    );
+  });
+  return new XMLSerializer().serializeToString(page);
+}
+
 /**
  * Export module entry point for HyperActivityDisc (ARK-001, ARK-005, BES-024).
  * All export pipelines run 100% locally without network access.
@@ -11,3 +117,4 @@ export function getExportCapabilities() {
     formats: [...EXPORT_FORMATS],
   };
 }
+
