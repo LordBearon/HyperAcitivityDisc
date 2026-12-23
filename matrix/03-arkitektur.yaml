@@ -626,33 +626,29 @@
 - id: DEP-004
   type: DEP
   title: Lagringsmiljö
-  summary: Identifiera avsedd webbläsare, profil och start från lokal fil samt möjlighet att prova nekad lagring.
-    Avgränsa garantin till stödda förhållanden. Kravet gäller den frivilliga lokala kopian, inte JSON-flödet.
-  status: open
+  summary: Beslutat i BES-032 utifrån Statusljus v0.9.10 (localStorage i stödd webbläsare med fel- och konfliktskydd samt JSON-filväg).
+  status: verified
   boundary: external
   hardness: hard
 - id: DEP-005
   type: DEP
   title: Mottagare för PowerPoint
-  summary: Ange målversion eller mottagarmiljö och tillgång till program för kontroll av vektorgrafik, redigerbara
-    celler och flera bilder. SVG får planeras separat.
-  status: open
+  summary: 'Beslutat i BES-030: samma lokala CRC32/store-ZIP OOXML .pptx-format som Statusljus v0.9.10 (16:9 widescreen, skalbara diagram och redigerbar OOXML-tabell över flera bilder).'
+  status: verified
   boundary: external
   hardness: hard
 - id: DEP-006
   type: DEP
   title: Aktörsinställning
-  summary: Bestäm vad det gemensamma menyvalet ändrar och hur återställning fungerar. En aktivitet ska kunna ha
-    flera aktörer utan rolltvång även om inställningen ännu inte är klar.
-  status: open
+  summary: 'Beslutat i BES-031: gemensam aktörsinställning och återställning sparas på projektet/planen och följer med JSON-sparning och export.'
+  status: verified
   boundary: internal
   hardness: hard
 - id: DEP-007
   type: DEP
   title: Sessionsval
-  summary: Sessionsgränsen är beslutad i BES-022. Precisera hur användaren varnas innan en redan sparad annan plan
-    ersätts vid aktivt återval. Återstart och planbyte ingår i AC-043.
-  status: open
+  summary: 'Beslutat i BES-022 och BES-032: neutral återstart, konfliktskydd enligt Statusljus v0.9.10 och uttrycklig varning/bekräftelse innan sparad annan plan ersätts vid aktivt återval.'
+  status: verified
   boundary: internal
   hardness: hard
 - id: RISK-001
@@ -815,3 +811,27 @@
   - US-010
   - US-011
   - US-012
+- id: BES-030
+  type: BES
+  title: V29 A · PowerPoint-export enligt Statusljus v0.9.10
+  summary: Använd samma lokala 100 % offline CRC32/store-ZIP OOXML .pptx-format som Statusljus v0.9.10 (16:9 widescreen, inbäddad skalbar SVG-grafik och redigerbara OOXML-tabeller över flera bilder).
+  status: approved
+  decides:
+  - TK-009
+  - US-021
+- id: BES-031
+  type: BES
+  title: V30 A · Projektsparade aktörsinställningar i JSON/export
+  summary: Gemensam aktörsinställning (arbetssätt, rollista och återställning) lagras som projektinställning i planen och följer med JSON-sparning och export utan att radera befintliga aktörskopplingar.
+  status: approved
+  decides:
+  - FK-014
+  - US-022
+- id: BES-032
+  type: BES
+  title: V31 A · Lokal lagring enligt Statusljus v0.9.10 med neutral återstart
+  summary: Lokal kopia använder localStorage med Statusljus v0.9.10 konfliktdetektering, korrupt-/nyare-skydd och felhantering i kombination med BES-013/BES-014/BES-022 (neutral återstart, aktivt val och överskrivningsvarning).
+  status: approved
+  decides:
+  - TK-005
+  - US-019

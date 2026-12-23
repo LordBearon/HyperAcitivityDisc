@@ -67,7 +67,7 @@
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
     och fortsätta utan att flytta aktiviteter.
-  status: done
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-039
@@ -988,7 +988,7 @@
     förankras före G1.
     Skapa tests/js/actor-settings.test.js och story-selektion US-022 (TF-038).
   delivery: LEV-02
-  status: draft
+  status: ready
   implements:
   - US-022
   test_refs:
@@ -998,6 +998,7 @@
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
+  - src/plan/**
   - src/vyer/editor.js
   - tests/js/**
   - tests/offline.py
@@ -1149,7 +1150,7 @@
     utan att aktiviteter försvinner. Avbruten export kan göras om.
     Skapa tests/js/pptx.test.js och story-selektion US-021 (TF-048).
   delivery: LEV-02
-  status: draft
+  status: ready
   implements:
   - US-021
   test_refs:
@@ -1243,6 +1244,24 @@
   write_scope:
   - tests/js/hierarchy.test.js
   verify_cmd: test -f tests/js/hierarchy.test.js && node --test tests/js/plan/schema.test.js tests/js/hierarchy.test.js
+- id: T-028
+  type: T
+  title: Flytta aktörsvarningens detaljtext till SVG title-element (AVV-007)
+  summary: Undvik att rå aktivitetstitel med URL läcker i SVG aria-label-attribut i src/vyer/links.js så att US-015 (TF-057) och warning-display.test.js båda passerar.
+  delivery: LEV-02
+  status: ready
+  implements:
+  - US-023
+  resolves:
+  - AVV-007
+  test_refs:
+  - TF-039
+  read_refs:
+  - src/vyer/links.js
+  write_scope:
+  - src/vyer/links.js
+  - tests/js/warning-display.test.js
+  verify_cmd: node --test tests/js/warning-display.test.js
 - id: EV-019
   type: EV
   title: G2/G3-verifiering av T-026, T-016, TF-087 och TF-037 (AVV-005)
