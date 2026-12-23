@@ -1174,3 +1174,17 @@
     hardness: hard
   - target: T-024
     hardness: hard
+- id: EV-017
+  type: EV
+  title: Riktad verifiering av T-018 (periodprov och årsjämförelse)
+  summary: Riktat T-018 layoutprov (grep + node --test tests/js/layout.test.js PASS 5/5) samt isolerat jämförelse- och periodprov (npm run build && python tests/offline.py --file --story US-018 PASS, offline=True, TF-041/042/062) på 080342c. T-018 kvarstår i in_review i väntan på oberoende granskning.
+  status: verified
+  delivery: LEV-02
+  revision: 080342c
+  result: pass
+  evidences:
+  - T-018
+  - TF-041
+  - TF-042
+  - TF-062
+
