@@ -37,3 +37,17 @@ Produktägaren meddelade att de egna kontrollerna var godkända. Exakt provomfat
 - AVV-004. Med 50 samtidiga aktiviteter på 5 spår låg första referensen inom arbetsytan med 16 px hög textruta mot tidigare 5 px. Överblick och lässtorlek kan växlas.
 
 Ordinarie webbläsarprov passerade. T-014 kvarstår för separat granskning och återstående validering. Direkt file://-öppning var fortsatt blockerad i denna miljö.
+
+## T-014 · Verifiering inklusive direkt file:// på pilotgren (49afd14)
+
+Körd på kombinerad bas `d5b643a` (`delivery/lev-01` `3c8a6a1` + metodrevision `16a1035`) med kompletterade T-014-tester i `49afd14`.
+
+- `npm run build`: OK (`dist/hyperactivitydisc.html`, 13 moduler, deterministiskt offlinebygge).
+- `npm test`: OK (lint 24 JS/MJS-filer, 32/32 JS-tester PASS inkl. april-varning för TF-032 och namnlika aktiviteter för TF-025/TF-080).
+- `python -m unittest discover -s tests`: OK (27/27 Python-tester PASS inkl. metodmotorn).
+- `python tests/offline.py` (isolerad HTTP, `http://localhost/`, Chromium 1440 × 960): PASS. Omfattar 50 aktiviteter på 5 och 10 spår, båda vyer, 4 SVG-linjekombinationer, ljust/mörkt SVG-tema med Georgia-typsnitt och specialtecken (TF-057/TF-086), obekräftad nedladdning behåller importskydd (AVV-001/TF-035), drag/handtag/spårbyte/Esc i båda vyer (TF-085), paus/överlämning samt kontroll med `offline=False` utan externa nätanrop (TF-050).
+- `python tests/offline.py --file` (direkt `file://`-öppning av `dist/hyperactivitydisc.html`, Chromium 1440 × 960): PASS. Samma svit och nätkontroll utan `ERR_BLOCKED_BY_ADMINISTRATOR`.
+- `work.py check-scope T-014 --base d5b643a`: OK.
+
+**Kvarstår för fullständig LEV-01-acceptans (ej tekniskt automatiserbart):** mänskliga läsprov 50 av 50 utan klick i 5 och 10 spår (TF-028/TF-083/TF-084 enligt DEP-003), användar- och mottagarprov utan appen enligt pilotunderlaget (TF-073/TF-074/TF-076), oberoende slutgranskning samt produktägarens baslinje- och G5-beslut.
+
