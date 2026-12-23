@@ -466,35 +466,40 @@ class TestWorkCLI(unittest.TestCase):
             for n in rows:
                 if n["id"]=="LEV-02": n["status"]="active"
                 if n["id"]=="US-023": n["status"]="in_progress"
-            rows.append(dict(id="T-030",type="T",title="Varning och nummer",summary="Separera markerare",
-                delivery="LEV-02",status="ready",implements=["US-023"],resolves=["AVV-009"],
+            existing = work.load_graph(root).nodes
+            task_id, avv_id = next(
+                (f"T-{n:03d}", f"AVV-{n:03d}") for n in range(999, 0, -1)
+                if f"T-{n:03d}" not in existing and f"AVV-{n:03d}" not in existing
+            )
+            rows.append(dict(id=task_id,type="T",title="Varning och nummer",summary="Separera markerare",
+                delivery="LEV-02",status="ready",implements=["US-023"],resolves=[avv_id],
                 test_refs=["TF-039"],read_refs=["docs/delivery-method.md"],write_scope=["src/vyer/wheel.js"],verify_cmd="npm run build && python tests/offline.py --file --check warning-geometry"))
             write_yaml(lev,rows)
             changes=root/"matrix/changes.yaml"
             avvs=yaml.safe_load(changes.read_text())
-            avvs.append(dict(id="AVV-009",type="AVV",title="Överlapp",summary="Rättningsscope i LEV-02",
-                status="open",blocks=["T-030"],affects=["TF-028","TF-083","TF-084","US-015"]))
+            avvs.append(dict(id=avv_id,type="AVV",title="Överlapp",summary="Rättningsscope i LEV-02",
+                status="open",blocks=[task_id],affects=["TF-028","TF-083","TF-084","US-015"]))
             write_yaml(changes,avvs)
             graph=work.load_graph(root)
-            self.assertEqual(work.task_group_errors(graph,["T-030"]),[])
+            self.assertEqual(work.task_group_errors(graph,[task_id]),[])
             for tid in work.portfolio(graph,"T","LEV-01"):
                 self.assertEqual(graph.nodes[tid]["status"],"done")
-                self.assertNotIn("AVV-009",work.inherited_blockers(graph,tid))
+                self.assertNotIn(avv_id,work.inherited_blockers(graph,tid))
             for profile in ("lean","review"):
-                code,out,err=run_cli("slice","T-030","--profile",profile,root=root)
+                code,out,err=run_cli("slice",task_id,"--profile",profile,root=root)
                 self.assertEqual(code,0,err)
-                for ident in ("AVV-009","TF-028","TF-083","TF-084","TF-039","US-015","BES-026","TK-003","RISK-004"):
+                for ident in (avv_id,"TF-028","TF-083","TF-084","TF-039","US-015","BES-026","TK-003","RISK-004"):
                     self.assertIn(ident,out)
                 self.assertIn("inte nytt Task-scope",out)
             self.assertEqual(run_cli("validate",root=root)[0],0)
             graph.nodes["LEV-01"]["status"]="awaiting_acceptance"
-            self.assertTrue(any("G4: berörd avvikelse AVV-009" in error for error in work.gates(graph)))
-            impact=run_cli("impact","AVV-009",root=root)[1]
+            self.assertTrue(any(f"G4: berörd avvikelse {avv_id}" in error for error in work.gates(graph)))
+            impact=run_cli("impact",avv_id,root=root)[1]
             self.assertIn("AVV-påverkan (ej Task-scope)",impact)
             self.assertIn("TF-028",impact)
             avvs[-1]["summary"]="Reproducerat i PR"
             write_yaml(changes,avvs)
-            self.assertIn("AVV-009: avklippt summary",run_cli("validate",root=root)[1])
+            self.assertIn(f"{avv_id}: avklippt summary",run_cli("validate",root=root)[1])
             avvs[-1]["summary"]="Reproducerat i PR #28"
             write_yaml(changes,avvs)
             self.assertEqual(run_cli("validate",root=root)[0],0)
