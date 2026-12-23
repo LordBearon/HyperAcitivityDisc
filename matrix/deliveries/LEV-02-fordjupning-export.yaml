@@ -183,7 +183,7 @@
   type: US
   title: Dela tidsplanen som SVG
   summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-045
@@ -1065,7 +1065,7 @@
   summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
     Skapa tests/js/gantt-svg.test.js och story-selektion US-020 (TF-045).
   delivery: LEV-02
-  status: draft
+  status: done
   implements:
   - US-020
   test_refs:
@@ -1185,4 +1185,16 @@
   review_ref: Alex G2-granskning 2026-12-23 (5/5 riktade JS-prov, provåterinföring PR #9, 224 noder OK)
   evidences:
   - T-018
+- id: EV-018
+  type: EV
+  title: G2-verifiering och granskning av T-022
+  summary: Riktade JS-prov (gantt-svg.test.js 3/3 + render.test.js 3/3 = 6/6 PASS), korrekt scope (4 filer), bygge och grön CI på PR #14 (run 51217287697) oberoende verifierade av Alex. US-020 file://-prov PASS av agent men ej oberoende omprovat av Alex p.g.a. saknad Chromium; US-020/TF-045 kvarstår för G3.
+  status: verified
+  delivery: LEV-02
+  revision: e0899d8
+  result: pass
+  review_ref: Alex G2-granskning 2026-12-23 (6/6 riktade JS-prov, scope, bygge, CI run 51217287697)
+  evidences:
+  - T-022
+
 
