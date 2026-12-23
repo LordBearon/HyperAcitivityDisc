@@ -2,14 +2,14 @@
   type: LEV
   title: Veckonummer
   summary: Läs veckor i planens diagram och diagramuttag.
-  status: active
+  status: in_review
   order: 4
   verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
 - id: US-027
   type: US
   title: Planera och presentera per vecka
   summary: Planeraren växlar veckonummer och kan följa samma veckor i diagram och presentation.
-  status: in_progress
+  status: done
   delivery: LEV-04
   ui: true
   belongs_to: [EP-005]
@@ -22,7 +22,7 @@
   type: TF
   title: Veckovisning över årsskifte offline
   summary: Slå på veckor i årshjul, jämför två år och växla Ganttperiod till 24 månader. Jämför vecka 53 och 1, klippning och läsbarhet. Kontrollera diagramuttag i båda lägen samt oförändrad JSON.
-  status: ready
+  status: done
   delivery: LEV-04
   level: integration
   verifies: [FK-001, FK-002, FK-027, IFK-003]
@@ -31,10 +31,20 @@
   type: T
   title: Härled och visa ISO-veckor i båda diagrammen
   summary: Gemensamma kalenderintervall med klippta ändar, veckoring, Ganttrad och sessionsval för vy och diagramuttag.
-  status: ready
+  status: done
   delivery: LEV-04
   implements: [US-027]
   test_refs: [TF-089]
   read_refs: [src/vyer/drag.js, src/export/index.js, src/export/pptx.js]
   write_scope: [src/plan/dates.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/app/main.js, src/app/styles.css, tests/js/weeks.test.js, tests/offline.py]
   verify_cmd: node --test tests/js/weeks.test.js
+- id: EV-037
+  type: EV
+  title: Veckovisning och diagramuttag över årsskifte
+  summary: T-033 ISO-kalenderprov 2/2 godkänt. US-027/TF-089 godkänt via lokal HTML offline i Chromium med ett och två årshjul, fyra Ganttperioder, årsskifte, synlighet och läsbara etiketter. SVG och inbäddade PPTX-diagram följer visningen; JSON och tabell byteidentiska.
+  status: verified
+  delivery: LEV-04
+  revision: 06a8b4a1e94df9b17a9da9f24cf6a11ee52af98a
+  result: pass
+  review_ref: 'Alex oberoende diff- och scopegranskning, PR #30, CI run 51309202141. Identiskt verifierat produktträd ef2ffc9b. Mergad 26a9f196.'
+  evidences: [T-033, TF-089]
