@@ -367,3 +367,10 @@
   status: approved
   domain: vyer
   derives: [BEH-002, BEH-005, BEH-008]
+- id: FK-027
+  type: FK
+  title: Veckonummer i diagram
+  summary: Visa eller dölj ISO-veckor i årshjul och Gantt. Visa även delveckor vid periodgränser. Gemensamt visningsval utan lagring, av från början och vid planbyte.
+  status: approved
+  domain: vyer
+  derives: [BEH-001]

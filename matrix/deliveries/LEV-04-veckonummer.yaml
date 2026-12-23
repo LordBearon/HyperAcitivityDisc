@@ -1,0 +1,40 @@
+- id: LEV-04
+  type: LEV
+  title: Veckonummer
+  summary: Läs veckor i planens diagram och diagramuttag.
+  status: active
+  order: 4
+  verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
+- id: US-027
+  type: US
+  title: Planera och presentera per vecka
+  summary: Planeraren växlar veckonummer och kan följa samma veckor i diagram och presentation.
+  status: in_progress
+  delivery: LEV-04
+  ui: true
+  belongs_to: [EP-005]
+  derives: [FK-001, FK-002, FK-027, IFK-003]
+  representative_tf: TF-089
+  verify_cmd: npm run build && python tests/offline.py --file --story US-027
+  ac:
+  - 'AC-074 (Veckor): Visa varje berörd ISO-vecka en gång per diagram, även kring årsskiftet. Växla vy och period med bibehållet val. SVG och PowerPoint följer visningen. Plan och tabell förblir oförändrade.'
+- id: TF-089
+  type: TF
+  title: Veckovisning över årsskifte offline
+  summary: Slå på veckor i årshjul, jämför två år och växla Ganttperiod till 24 månader. Jämför vecka 53 och 1, klippning och läsbarhet. Kontrollera diagramuttag i båda lägen samt oförändrad JSON.
+  status: ready
+  delivery: LEV-04
+  level: integration
+  verifies: [FK-001, FK-002, FK-027, IFK-003]
+  validates: [US-027]
+- id: T-033
+  type: T
+  title: Härled och visa ISO-veckor i båda diagrammen
+  summary: Gemensamma kalenderintervall med klippta ändar, veckoring, Ganttrad och sessionsval för vy och diagramuttag.
+  status: ready
+  delivery: LEV-04
+  implements: [US-027]
+  test_refs: [TF-089]
+  read_refs: [src/vyer/drag.js, src/export/index.js, src/export/pptx.js]
+  write_scope: [src/plan/dates.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/app/main.js, src/app/styles.css, tests/js/weeks.test.js, tests/offline.py]
+  verify_cmd: node --test tests/js/weeks.test.js

@@ -2,14 +2,14 @@
   type: LEV
   title: Fokus och urval
   summary: Hitta aktiviteter i en tät plan utan att förlora överblicken.
-  status: active
+  status: in_review
   order: 3
   verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
 - id: US-026
   type: US
   title: Följa ett urval mellan vyer
   summary: Planeraren söker en delaktivitet, kombinerar filter och följer träffar i diagrammen före återgång till helheten.
-  status: in_progress
+  status: done
   delivery: LEV-03
   ui: true
   belongs_to: [EP-005]
@@ -23,7 +23,7 @@
   type: TF
   title: Sök en del i en tät plan offline
   summary: Kombinera söktext, aktör, spår och prioritet för 50 aktiviteter. Kontrollera tomt urval, delträff, vybyte, period, återställning och planbyte. Jämför JSON, SVG, tabell och PowerPoint med och utan urval.
-  status: ready
+  status: done
   delivery: LEV-03
   level: integration
   verifies: [FK-026, FK-016, IFK-003, IFK-004, IFK-005]
@@ -32,7 +32,7 @@
   type: T
   title: Söka och filtrera i aktivitetslistan
   summary: Kombinerbara villkor i sessionen, träffantal och återställning med stabil numrering och bibehållet inmatningsfokus.
-  status: ready
+  status: done
   delivery: LEV-03
   implements: [US-026]
   test_refs: [TF-088]
@@ -43,7 +43,7 @@
   type: T
   title: Visa urval i diagram utan exportpåverkan
   summary: Återanvänd urvalet i hjul och Gantt. Visa träffande delar tillfälligt och verifiera helheten offline.
-  status: ready
+  status: done
   delivery: LEV-03
   implements: [US-026]
   test_refs: [TF-088]
@@ -53,3 +53,13 @@
   read_refs: [src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/export/index.js]
   write_scope: [src/app/main.js, src/app/styles.css, src/vyer/focus.js, tests/offline.py]
   verify_cmd: npm run build && python tests/offline.py --file --story US-026
+- id: EV-036
+  type: EV
+  title: Kombinerade filter och diagramfokus
+  summary: T-031 JS 1/1 godkänt. T-032 och US-026/TF-088 godkända via lokal HTML offline med 50 aktiviteter, tillfällig delträff och återställning. JSON, SVG, tabell och PowerPoint byteidentiska med och utan urval.
+  status: verified
+  delivery: LEV-03
+  revision: 922ce056fe7edbc76624ae260febf0feaae51b63
+  result: pass
+  review_ref: 'Alex oberoende diff- och scopegranskning, PR #29, CI run 51307247402. Identiskt produktträd 4a84a2ce på 0eb58ebe.'
+  evidences: [T-031, T-032, TF-088]

@@ -842,3 +842,10 @@
   summary: PO 2026-12-23 11:08 Europe/Stockholm. Visa träffarna i sidolistan och tona ned övriga i diagrammen med bibehållen geometri, samband och varningar. Visa matchande delar tillfälligt utan att ändra användarens hopfällning eller period.
   status: approved
   decides: [FK-026, US-026]
+- id: BES-034
+  type: BES
+  category: design
+  title: Gemensamt veckoval följer med diagrammen
+  summary: PO 2026-12-23 11:19–11:20 Europe/Stockholm. Visa eller dölj veckonummer i båda vyerna. SVG och PowerPoint följer visningen utan separat exportval. Återanvänd verktygsrad, ytterring och tidsaxel enligt ARK-003 och ARK-005.
+  status: approved
+  decides: [FK-027, US-027]
