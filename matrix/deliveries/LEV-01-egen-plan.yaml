@@ -1145,7 +1145,7 @@
   title: Offlineprov och regression
   summary: Genomför avstämning C mot alla 33 TF, inklusive syntetiska 5 och 10 spår,
     50 aktiviteter och direkt file-öppning.
-  status: in_progress
+  status: in_review
   delivery: LEV-01
   implements:
   - US-010
@@ -1240,5 +1240,51 @@
   - AVV-002
   - AVV-003
   - AVV-004
+  refs:
+  - docs/lev-01-verifiering.md
+- id: EV-016
+  type: EV
+  title: Offline- och file://-verifiering av T-014 på pilotkandidat
+  summary: npm run build, npm test (lint + 32/32 JS-tester), 27/27 Python-tester samt
+    Playwright Chromium (1440x960) PASS i både isolerat HTTP-läge och direkt file://-läge
+    (inkl. SVG-tema, obekräftat nedladdningsskydd och noll externa anrop med offline=False).
+    Partial eftersom mänskliga 50/50-läsprov (DEP-003), användar-/mottagarprov (TF-073/074/076)
+    och oberoende slutgranskning återstår.
+  status: verified
+  delivery: LEV-01
+  revision: 49afd14
+  result: partial
+  evidences:
+  - T-014
+  - TF-024
+  - TF-025
+  - TF-026
+  - TF-027
+  - TF-028
+  - TF-029
+  - TF-030
+  - TF-031
+  - TF-032
+  - TF-033
+  - TF-034
+  - TF-035
+  - TF-036
+  - TF-050
+  - TF-054
+  - TF-056
+  - TF-057
+  - TF-063
+  - TF-064
+  - TF-065
+  - TF-069
+  - TF-070
+  - TF-071
+  - TF-080
+  - TF-081
+  - TF-082
+  - TF-083
+  - TF-084
+  - TF-085
+  - TF-086
   refs:
   - docs/lev-01-verifiering.md
