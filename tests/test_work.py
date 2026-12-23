@@ -20,6 +20,16 @@ CONTRACT_DOC = """# Metodspecifikation v0.6.4
 
 Inledning.
 
+<!-- ARCH-CHECKLIST:START -->
+### Obligatorisk Backend- och Driftchecklista
+1. Fixture: arkitekturunderlag.
+2. Integritet
+3. Behörighet
+4. Drift
+5. Backup
+6. **Legacy-migrering**
+<!-- ARCH-CHECKLIST:END -->
+
 <!-- AGENT-CONTRACT:START -->
 ### AGENTKONTRAKT v0.6.4
 1. Läs alltid via `work.py`.
