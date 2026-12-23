@@ -1,12 +1,12 @@
 import { bases } from "../plan/styles.js";
 import { openStudio } from "../vyer/studio.js";
-import { activityMatches, focusControls } from "../vyer/focus.js";
+import { activityMatches, focusControls, presentation } from "../vyer/focus.js";
 import { actorWarningDetails, relationships } from "../vyer/links.js";
 import { actorModes, editActivity, editActorSettings, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
-import { exportGantt, exportTable, exportWheel, ganttPeriodLabel } from "../export/index.js";
+import { exportGantt, exportTable, exportWheel, wheelPeriodLabel, ganttPeriodLabel } from "../export/index.js";
 import { exportPptx } from "../export/pptx.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, getActorSettings, serializePlan } from "../plan/schema.js";
@@ -25,10 +25,43 @@ import {
   writeLocalCopy,
 } from "../lagring/index.js";
 
+function staticImage(svg,alt) {
+  return el("img",{alt,src:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+}
+
+// Preview uses the exact SVG, native table chunks and EMU bounds being written.
+function slidePreview(slide,style) {
+  const {heading,subtitle,width,height,margin,rect,svgText} = slide;
+  const page = el("div",{className:"slide"});
+  Object.assign(page.style,{aspectRatio:width+"/"+height,background:style.bg,color:style.ink,fontFamily:style.font});
+  const title = el("div",{className:"slide-title"},el("strong",{},heading),el("div",{},subtitle));
+  title.style.left = margin/width*100+"%";
+  let content;
+  if (svgText) content = staticImage(svgText,heading);
+  else {
+    content = el("table",{});
+    for (const [i,cells] of [slide.headings,...slide.rows].entries()) {
+      const row = el("tr",{});
+      if (i%2===0) Object.assign(row.style,{background:style.band,color:style.bandInk || style.ink});
+      cells.forEach((value,j)=>{
+        const cell = el(i?"td":"th",{},value);
+        cell.style.width = slide.colWidths[j]/rect.cx*100+"%";
+        row.append(cell);
+      });
+      content.append(row);
+    }
+  }
+  Object.assign(content.style,{position:"absolute",left:rect.x/width*100+"%",top:rect.y/height*100+"%",
+    width:rect.cx/width*100+"%",height:rect.cy/height*100+"%"});
+  page.append(title,content);
+  return page;
+}
+
 export function mountApp(root) {
   const today = getLocalTodayIso();
   let plan = createEmptyPlan();
   let filters = {};
+  let stage = {mode:"single"};
   let downloadPending = false;
   const storage = createSessionStorageState();
   let localOffer = hasLocalCopy().exists;
@@ -65,6 +98,7 @@ export function mountApp(root) {
         if (!next) return;
         plan = next;
         filters = {};
+        stage = {mode:"single"};
         view.collapsed.clear();
         view.showWeeks = false;
         view.compare = false;
@@ -87,6 +121,9 @@ export function mountApp(root) {
   function commit(change) {
     const previous = new Map(plan.activities.map(a=>[a.id,a.parentId]));
     plan = editPlan(plan, change);
+    if (stage.selected?.link && !plan.dependencies.some(d=>d.id===stage.selected.link)) {
+      stage.selected = null;
+    }
     for (const a of plan.activities) {
       if (a.parentId && previous.get(a.id)!==a.parentId) view.collapsed.delete(a.parentId);
     }
@@ -128,30 +165,37 @@ export function mountApp(root) {
     }));
     const canExportWheel = view.mode==="Årshjul" && !view.compare;
     const canExportGantt = view.mode==="Gantt";
+    const heading = canExportGantt ? "Gantt · "+ganttPeriodLabel(view) : "Årshjul · "+wheelPeriodLabel(view);
+    const filename = canExportGantt ? "gantt.svg" : "årshjul.svg";
+    const diagram = (lines,warnings)=>(canExportGantt ? exportGantt : exportWheel)(
+      plan,{...view,actorWarnings:warnings},style,lines);
     function svgDialog(heading, filename, buildSvg, showDiagramOptions) {
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
       const actorWarnings = el("input",{type:"checkbox",checked:view.actorWarnings});
-      dialog.append(el("h2",{},heading));
+      const preview = el("div",{className:"svg-preview"});
+      let image;
+      dialog.className = "export-dialog";
+      function update() {
+        image = buildSvg(lines.checked,actorWarnings.checked);
+        preview.replaceChildren(staticImage(image,heading));
+      }
+      dialog.onchange = update;
+      update();
+      dialog.append(el("h2",{},heading),preview);
       if (showDiagramOptions) dialog.append(
         el("label",{className:"row"},lines,"Visa samband i bilden"),
         el("label",{className:"row"},actorWarnings,"Visa aktörsvarningar i bilden"));
       dialog.append(el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
-        download(buildSvg(lines.checked,actorWarnings.checked),"image/svg+xml",filename);
+        download(image,"image/svg+xml",filename);
         dialog.close();
       },"primary")));
       dialog.onclose = ()=>dialog.remove();
       root.append(dialog);
       dialog.showModal();
     }
-    if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>{
-      const heading = canExportGantt
-        ? "Gantt · "+ganttPeriodLabel(view)
-        : "Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year;
-      const filename = canExportGantt ? "gantt.svg" : "årshjul.svg";
-      const buildSvg = canExportGantt ? exportGantt : exportWheel;
-      svgDialog(heading, filename, (lines,actorWarnings)=>buildSvg(plan,{...view,actorWarnings},style,lines), true);
-    }));
+    if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>
+      svgDialog(heading,filename,diagram,true)));
     actions.append(button("Exportera tabell (SVG)",()=>{
       const snapshot = plan;
       svgDialog("Aktivitetstabell · Hela planen", "aktivitetstabell.svg",
@@ -160,34 +204,43 @@ export function mountApp(root) {
     actions.append(button("Exportera PowerPoint",()=>{
       const snapshot = plan;
       const dialog = el("dialog",{});
-      const incWheel = el("input",{type:"checkbox",checked:true});
+      const incWheel = el("input",{type:"checkbox",checked:!view.compare,disabled:view.compare});
       const incGantt = el("input",{type:"checkbox",checked:true});
       const incTable = el("input",{type:"checkbox",checked:true});
       const lines = el("input",{type:"checkbox",checked:view.lines});
       const actorWarnings = el("input",{type:"checkbox",checked:view.actorWarnings});
       const err = el("output",{role:"alert"});
+      const deck = el("div",{className:"deck"});
+      let bytes;
+      dialog.className = "export-dialog";
+      function update() {
+        deck.replaceChildren();
+        bytes = null;
+        err.textContent = "";
+        try {
+          bytes = exportPptx(snapshot,view,style,{
+            includeWheel:incWheel.checked,includeGantt:incGantt.checked,includeTable:incTable.checked,
+            lines:lines.checked,actorWarnings:actorWarnings.checked,
+            preview:slide=>deck.append(slidePreview(slide,style))
+          });
+        } catch (e) { err.textContent = e.message; }
+      }
+      dialog.onchange = update;
+      update();
       dialog.append(
         el("h2",{},"Exportera PowerPoint (.pptx)"),
-        el("label",{className:"row"},incWheel,"Inkludera årshjul"),
+        el("label",{className:"row"},incWheel,view.compare?"Årshjul kräver ett år. Avsluta jämförelsen först.":"Inkludera årshjul"),
         el("label",{className:"row"},incGantt,"Inkludera Gantt"),
         el("label",{className:"row"},incTable,"Inkludera redigerbar aktivitetstabell (hela planen)"),
         el("label",{className:"row"},lines,"Visa samband i bilderna"),
         el("label",{className:"row"},actorWarnings,"Visa aktörsvarningar i bilderna"),
-        err,
+        err,deck,
         el("div",{className:"row"},
           button("Avbryt",()=>dialog.close()),
           button("Hämta PowerPoint",()=>{
-            try {
-              const bytes = exportPptx(snapshot, view, style, {
-                includeWheel: incWheel.checked,
-                includeGantt: incGantt.checked,
-                includeTable: incTable.checked,
-                lines: lines.checked,
-                actorWarnings: actorWarnings.checked,
-              });
-              download(bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation", "plan.pptx");
-              dialog.close();
-            } catch (e) { err.textContent = e.message; }
+            if (!bytes) return;
+            download(bytes,"application/vnd.openxmlformats-officedocument.presentationml.presentation","plan.pptx");
+            dialog.close();
           },"primary")),
       );
       dialog.onclose = ()=>dialog.remove();
@@ -264,7 +317,9 @@ export function mountApp(root) {
     if (plan.activities.length) side.append(controls.node,results);
     function appendActivity(a,filtered = false) {
       const i = numbers.get(a.id)-1;
-      const b = button((i+1)+"  "+a.title,()=>edit(a),"item activity");
+      const b = button((i+1)+"  "+a.title,()=>focus.activity(a),"item activity");
+      b.dataset.id = a.id;
+      b.disabled = Boolean(stage.exporting);
       const names = (list,ids)=>list.filter(x=>ids.includes(x.id)).map(x=>x.name).join(", ");
       b.append(el("small",{},a.startDate+" – "+a.endDate),
         el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
@@ -280,7 +335,9 @@ export function mountApp(root) {
         b.prepend(el("small",{},"↳ Del av "+numbers.get(a.parentId)));
       }
       if (style.custom) b.style.borderLeftColor = colors[plan.tracks.findIndex(t=>a.trackIds.includes(t.id))%colors.length];
-      results.append(b);
+      const pencil = button("✎",()=>edit(a),"edit-activity","Redigera aktivitet "+(i+1));
+      pencil.setAttribute("aria-label",pencil.title);
+      results.append(el("div",{className:"activity-row"},b,pencil));
       if (filtered) return;
       const parts = children.get(a.id);
       if (!parts) return;
@@ -308,6 +365,28 @@ export function mountApp(root) {
     weeks.setAttribute("aria-pressed",String(view.showWeeks));
     toolbar.append(warningToggle,weeks);
     const canvas = el("section",{className:"canvas"});
+    const focus = presentation(plan,canvas,results,stage);
+    const modes = el("div",{className:"tabs"});
+    for (const [label,exporting] of [["Presentation",false],["Exportläge",true]]) {
+      const active = Boolean(stage.exporting)===exporting;
+      const toggle = button(label,()=>{
+        stage.exporting = exporting;
+        render();
+        root.querySelector(".view-modes .active").focus();
+      },active?"active":"");
+      toggle.setAttribute("aria-pressed",String(active));
+      modes.append(toggle);
+    }
+    modes.classList.add("view-modes");
+    toolbar.prepend(modes);
+    if (!stage.exporting) toolbar.append(focus.mode,focus.clear);
+    root.onkeydown = e=>{
+      if (e.key==="Escape" && !stage.exporting && !cancelDrag && !document.querySelector("dialog")) {
+        if (stage.selected) e.preventDefault(); // Keep a focused search field intact.
+        focus.reset();
+      }
+    };
+    canvas.style.setProperty("--highlight",style.accent);
     if (style.custom) {
       canvas.style.backgroundColor = style.bg;
       side.classList.add("styled-list");
@@ -325,7 +404,7 @@ export function mountApp(root) {
       if (view.month) toolbar.append(button("Tillbaka",()=>show({month:0})));
       if (plan.actors.length) toolbar.append(button(view.byActor?"Visa spår":"Visa aktörsspår",
         ()=>show({byActor:!view.byActor,actorFocus:""})));
-      if (view.byActor) {
+      if (view.byActor && !stage.exporting) {
         toolbar.append(select("Aktörsfokus",[["","Alla aktörer"],...plan.actors.map((a,i)=>
           [a.id,(i+1)+" · "+a.name])],view.actorFocus,actorFocus=>show({actorFocus})));
         side.prepend(el("small",{},"Aktörsspår utifrån och in · "+plan.actors.map((a,i)=>
@@ -361,11 +440,22 @@ export function mountApp(root) {
     function draw(chartView,turning=false) {
       canvas.replaceChildren();
       overview.remove();
+      if (stage.exporting) {
+        if (!canExportWheel && !canExportGantt) {
+          canvas.append(el("p",{className:"preview-note"},"Jämförelsen kan inte exporteras. Välj Tillbaka till ett år."));
+        } else {
+          const image = diagram(view.lines,view.actorWarnings);
+          canvas.append(el("div",{className:"preview-note row"},heading,
+            button("Hämta visad SVG",()=>download(image,"image/svg+xml",filename),"primary")),
+            staticImage(image,heading));
+        }
+        return;
+      }
       if (view.mode==="Årshjul" && view.compare) {
         canvas.classList.add("comparison");
         const first = Math.min(view.year,9998);
         for (const year of [first,first+1]) {
-          const chart = wheel(plan,{...chartView,year,month:0,quarter:0},style,edit);
+          const chart = wheel(plan,{...chartView,year,month:0,quarter:0},style,focus.activity);
           const marker = chart.querySelector("marker");
           if (marker) {
             marker.id = "arrow-"+year;
@@ -376,7 +466,7 @@ export function mountApp(root) {
           canvas.append(chart);
         }
       } else if (view.mode==="Årshjul") {
-        const chart = wheel(plan,chartView,style,edit,show,commit,dragView);
+        const chart = wheel(plan,chartView,style,focus.activity,show,commit,dragView);
         canvas.append(chart);
         if (chart.dataset.dense) {
           toolbar.append(overview);
@@ -389,8 +479,9 @@ export function mountApp(root) {
           });
         }
       } else {
-        canvas.append(gantt(plan,chartView,style,edit,commit));
+        canvas.append(gantt(plan,chartView,style,focus.activity,commit));
       }
+      focus.bind();
     }
     let previousCollapsed;
     function refresh() {
@@ -415,6 +506,8 @@ export function mountApp(root) {
         draw({...view,collapsed});
         previousCollapsed = collapsed;
       }
+      if (stage.exporting) return;
+      focus.paint();
       const ids = matches && new Set(matches.map(a=>a.id));
       for (const node of canvas.querySelectorAll("[data-number],[data-shared-id]")) {
         const id = node.dataset.sharedId ?? plan.activities[Number(node.dataset.number)-1].id;
@@ -443,6 +536,7 @@ export function mountApp(root) {
             if (storage.hasUnsavedChanges && !confirm("Ersätt planen och förlora osparade ändringar?")) return;
             plan = res.plan;
             filters = {};
+            stage = {mode:"single"};
             view.collapsed.clear();
             view.showWeeks = false;
             view.compare = false;

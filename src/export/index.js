@@ -32,9 +32,15 @@ export function ganttPeriodLabel(view, period) {
   return "Helår " + view.year;
 }
 
+export function wheelPeriodLabel(view) {
+  const label = view.month ? months[view.month-1] : view.quarter ? "Kvartal "+view.quarter : "Helår";
+  return label+" "+view.year;
+}
+
 // Reuse the plotted geometry and append a printable, numbered key.
 export function exportWheel(plan,view,style,lines) {
-  const snapshot = {...view,lines,month:0,mode:"Årshjul"};
+  if (view.compare) throw new Error("Välj ett år för export av årshjulet.");
+  const snapshot = {...view,lines,actorFocus:"",mode:"Årshjul"};
   const chart = wheel(plan,snapshot,style);
   const {visible,tracks} = layout(plan,snapshot);
   const size = viewBoxSize(chart).width;

@@ -4,7 +4,7 @@
  * and native editable DrawingML tables paginated across multiple slides.
  */
 
-import { exportGantt, exportWheel, ganttPeriodLabel } from "./index.js";
+import { exportGantt, exportWheel, wheelPeriodLabel, ganttPeriodLabel } from "./index.js";
 import { layout } from "../vyer/layout.js";
 
 const SLIDE_W = 12192000; // 13.333 in (16:9 widescreen, matching Statusljus v0.9.10)
@@ -221,7 +221,7 @@ function buildSvgPicture(id, name, rect, pngRelId, svgRelId) {
   );
 }
 
-function buildTableFrame(id, headings, rows, style, font) {
+function buildTableFrame(id, headings, rows, style, font, preview) {
   const ink = hexColor(style.ink, "EEF1FA");
   const bg = hexColor(style.bg, "12161F");
   const band = hexColor(style.band, "1A2130");
@@ -230,6 +230,8 @@ function buildTableFrame(id, headings, rows, style, font) {
   const colWidths = colWeights.map(w => Math.round(CONTENT_W * w));
   const rowH = 360000;
   const totalH = Math.min(CONTENT_H, (rows.length + 1) * rowH);
+
+  preview?.({headings,rows,colWidths,rect:{x:MARGIN_X,y:HEADER_H,cx:CONTENT_W,cy:totalH}});
 
   function cellXml(text, fillHex, bold) {
     const textInk = fillHex === band ? hexColor(style.bandInk, ink) : ink;
@@ -310,9 +312,14 @@ export function buildPptxEntries(plan, view, style, options = {}) {
   const slides = [];
   const media = [];
 
+  function preview(heading, subtitle, content) {
+    options.preview?.({heading,subtitle,width:SLIDE_W,height:SLIDE_H,margin:MARGIN_X,...content});
+  }
+
   function addDiagramSlide(heading, subtitle, svgText, baseName) {
     const dims = parseSvgDimensions(svgText);
     const rect = fitRect(dims.width, dims.height, MARGIN_X, HEADER_H, CONTENT_W, CONTENT_H);
+    preview(heading,subtitle,{svgText,rect});
     const svgFile = `${baseName}.svg`;
     const pngFile = `${baseName}.png`;
     media.push({ name: `ppt/media/${svgFile}`, content: svgText });
@@ -330,9 +337,9 @@ export function buildPptxEntries(plan, view, style, options = {}) {
   }
 
   if (includeWheel) {
-    const wheelView = { ...view, actorWarnings, mode: "Årshjul", month: 0 };
+    const wheelView = { ...view, actorWarnings, mode: "Årshjul" };
     const wheelSvg = exportWheel(plan, wheelView, style, lines);
-    const periodText = (wheelView.quarter ? "Kvartal " + wheelView.quarter : "Helår") + " " + wheelView.year;
+    const periodText = wheelPeriodLabel(wheelView);
     addDiagramSlide(
       `${planTitle} · Årshjul`,
       `${periodText}${wheelView.byActor ? " · Aktörsspår" : ""}`,
@@ -376,7 +383,8 @@ export function buildPptxEntries(plan, view, style, options = {}) {
         : `Hela planen · ${allRows.length} aktiviteter`;
       const shapes =
         buildTitleShape(2, `${planTitle} · Aktivitetstabell`, sub, style, font) +
-        buildTableFrame(3, headings, chunk, style, font);
+        buildTableFrame(3, headings, chunk, style, font,
+          table=>preview(planTitle+" · Aktivitetstabell",sub,table));
       slides.push({ xml: wrapSlideXml(shapes, style), rels: [] });
     });
   }
