@@ -961,7 +961,7 @@
   title: Jämför två år och växla Ganttperiod
   summary: Visa två årshjul och en obruten tidsaxel över månad, kvartal, helår eller 24 månader med bevarade originaldatum.
     Återanvänd kandidatens periodgränsprov i layout.test.js; lägg till story-selektion US-018 (TF-042).
-  status: in_review
+  status: done
   delivery: LEV-02
   implements: [US-018]
   test_refs: [TF-041, TF-042, TF-062]
@@ -1176,15 +1176,13 @@
     hardness: hard
 - id: EV-017
   type: EV
-  title: Riktad verifiering av T-018 (periodprov och årsjämförelse)
-  summary: Riktat T-018 layoutprov (grep + node --test tests/js/layout.test.js PASS 5/5) samt isolerat jämförelse- och periodprov (npm run build && python tests/offline.py --file --story US-018 PASS, offline=True, TF-041/042/062) på 080342c. T-018 kvarstår i in_review i väntan på oberoende granskning.
+  title: G2-verifiering och granskning av T-018
+  summary: Riktat T-018 layoutprov (grep + node --test tests/js/layout.test.js PASS 5/5) oberoende verifierat av Alex samt isolerat jämförelse-/periodprov (US-018 PASS offline=True av agent; ej oberoende file://-omprovat av Alex p.g.a. saknad Chromium). Gäller G2 för T-018; US-018/TF-042 kvarstår för G3.
   status: verified
   delivery: LEV-02
   revision: 080342c
   result: pass
+  review_ref: Alex G2-granskning 2026-12-23 (5/5 riktade JS-prov, provåterinföring PR #9, 224 noder OK)
   evidences:
   - T-018
-  - TF-041
-  - TF-042
-  - TF-062
 
