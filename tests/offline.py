@@ -16,7 +16,7 @@ STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
-    "US-020": "TF-045", "US-023": "TF-039",
+    "US-020": "TF-045", "US-023": "TF-039", "US-024": "TF-046",
 }
 
 
@@ -390,6 +390,15 @@ def exercise_story(p, story, allowed_navigation):
     if story == "US-013":
         data["activities"][0]["actorIds"] = ["X"]
         data["activities"][1]["actorIds"] = ["Y"]
+    if story == "US-024":
+        data["activities"][0].update(title=raw_name, startDate="2028-01-01", endDate="2028-01-30")
+        data["activities"][1].update(startDate="2028-01-05", endDate="2028-01-10", parentId="0")
+        data["activities"].extend([
+            dict(id="shared", title="Gemensam", startDate="2028-10-01", endDate="2028-10-10",
+                 priority="high", trackIds=["0", "1"], actorIds=["X", "Y"]),
+            dict(id="cross-year", title="Årsskifte", startDate="2028-12-29", endDate="2029-01-05",
+                 priority="normal", trackIds=["1"], actorIds=[]),
+        ])
     p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
     p.goto(URL)
     load(data)
@@ -607,6 +616,52 @@ def exercise_story(p, story, allowed_navigation):
                 expect(tab.locator("img, image, script, iframe, foreignObject")).to_have_count(0)
             finally:
                 tab.close()
+        assert save() == original
+    elif story == "US-024":
+        period = p.get_by_label("Period", exact=True)
+        period.select_option("1")
+        expect(p.locator('[data-number="3"], [data-number="4"]')).to_have_count(0)
+        click("Dölj delaktiviteter (1)")
+        click("Exportera tabell (SVG)")
+        expect(p.locator("dialog")).to_contain_text("Hela planen")
+        click("Avbryt")
+        expect(p.locator("dialog")).to_have_count(0)
+        expect(period).to_have_value("1")
+        assert save() == original
+        click("Exportera tabell (SVG)")
+        with p.expect_download() as dl:
+            click("Hämta SVG")
+        raw = dl.value.path().read_text(encoding="utf-8")
+        svg = ET.fromstring(raw)
+        rows = svg.findall(f"{NS}g[@data-activity-id]")
+        assert [row.attrib["data-activity-id"] for row in rows] == [a["id"] for a in original["activities"]]
+        expected = [
+            ["1", raw_name, "2028-01-01", "2028-01-30", "Spår 0", "X, Z", ""],
+            ["2", "Möte", "2028-01-05", "2028-01-10", "Spår 0", "X, Y", "1"],
+            ["3", "Gemensam", "2028-10-01", "2028-10-10", "Spår 0, Spår 1", "X, Y", ""],
+            ["4", "Årsskifte", "2028-12-29", "2029-01-05", "Spår 1", "", ""],
+        ]
+        for row, values in zip(rows, expected, strict=True):
+            assert [node.text or "" for node in row.findall(f"{NS}text")] == values
+        for node in svg.iter():
+            assert node.tag.split("}")[-1].lower() not in ("img", "image", "script", "iframe", "foreignobject")
+            assert not any(key.lower().startswith("on") or "http://" in val or "https://" in val
+                           for key, val in node.attrib.items())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "aktivitetstabell.svg"
+            path.write_bytes(dl.value.path().read_bytes())
+            allowed_navigation.add(path.as_uri())
+            tab = p.context.new_page()
+            try:
+                tab.goto(path.as_uri())
+                expect(tab.locator("svg [data-activity-id]")).to_have_count(len(expected))
+                for activity in original["activities"]:
+                    expect(tab.locator(f'[data-activity-id="{activity["id"]}"]')).to_have_count(1)
+                expect(tab.locator("svg text").filter(has_text=raw_name)).to_have_count(1)
+                expect(tab.locator("img, image, script, iframe, foreignObject")).to_have_count(0)
+            finally:
+                tab.close()
+        expect(period).to_have_value("1")
         assert save() == original
     print(story, STORY_CASES[story], "representative technical flow OK")
 
