@@ -31,14 +31,14 @@
 - id: AVV-005
   type: AVV
   title: Samtidiga gemensamma aktiviteter tappar sammanbindning
-  summary: Reproducerat på d1f579c. Rättat i PR #17 (59c11ae) och omprovat med EV-019 (SVG-geometri, TF-087 och file:// US-016).
+  summary: "Reproducerat på d1f579c. Rättat i PR #17 (59c11ae) och omprovat med EV-019 (SVG-geometri, TF-087 och file:// US-016)."
   status: closed
   blocks:
   - TF-087
 - id: AVV-006
   type: AVV
   title: T-017 saknar tests/js/hierarchy.test.js
-  summary: Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknades. Rättat i PR #18 (1392ede) och omprovat med EV-020.
+  summary: "Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknades. Rättat i PR #18 (1392ede) och omprovat med EV-020."
   status: closed
   blocks:
   - T-017

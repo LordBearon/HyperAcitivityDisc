@@ -32,6 +32,8 @@ def _validate_structure(graph: MatrixGraph, errors: list[str]) -> None:
         if summary is None or not isinstance(summary, str) or not summary.strip():
             errors.append(f"{nid}: saknar giltig 'summary'.")
         else:
+            if ntype != "EV" and summary.split()[-1] == "PR":
+                errors.append(f"{nid}: avklippt summary. Citera hela värdet med PR-nummer.")
             if "```" in summary:
                 errors.append(f"{nid}: 'summary' innehåller kodblock (```), vilket är förbjudet i matrisen.")
             if len(summary) > max_chars:
@@ -53,7 +55,9 @@ def _validate_structure(graph: MatrixGraph, errors: list[str]) -> None:
                     errors.append(f"{nid}: bruten referens '{rel_name}' -> '{target_id}' (noden saknas).")
                     continue
                 ttype = graph.nodes[target_id].get("type")
-                if ttype not in allowed_tgt:
+                if (ttype not in allowed_tgt or (rel_name == "affects" and
+                        ((ntype == "AVV" and ttype not in {"TF","US"}) or
+                         (ntype == "RISK" and ttype == "TF")))):
                     errors.append(
                         f"{nid} ({ntype}): ogiltig länkriktning '{rel_name}' -> {target_id} ({ttype})."
                     )
