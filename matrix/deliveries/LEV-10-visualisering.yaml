@@ -1,0 +1,6 @@
+- id: LEV-10
+  type: LEV
+  title: Fördjupad visualisering
+  summary: Tidsscrubber, beroendekedjor och aktörers samtidighet.
+  status: draft
+  order: 10

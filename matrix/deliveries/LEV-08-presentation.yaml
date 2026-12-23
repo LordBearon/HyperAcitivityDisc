@@ -1,0 +1,42 @@
+- id: LEV-08
+  type: LEV
+  title: Interaktiv presentation
+  summary: Förklara planen i mötet och växla till en statisk förhandsvisning av exporten.
+  status: active
+  order: 8
+  verify_cmd: npm run build && npm test && python tests/offline.py --file
+- id: US-031
+  type: US
+  title: Visa ett sammanhang och kontrollera exporten
+  summary: Som mötesledare vill jag lyfta aktiviteter och samband i hjul och Gantt och se vad mottagaren får utan att ändra planen.
+  status: ready
+  delivery: LEV-08
+  ui: true
+  belongs_to: [EP-005]
+  derives: [FK-031, FK-019, FK-020, FK-011, FK-012]
+  representative_tf: TF-093
+  verify_cmd: npm run build && python tests/offline.py --file --story US-031
+  ac:
+  - 'AC-085: Presentation som standard med enskilt fokus, transitiva föregångare och efterföljare även vid cykler eller delade aktörer. Utan aktör lyfts bara vald. Samband lyfter ändpunkter.'
+  - 'AC-086: Klick och tangentbord inklusive pilar, Esc, nytt klick och bakgrund styr fokus oberoende av sökning. Mjuk nedtoning med minskad rörelse, explicit redigering och bibehållet drag.'
+  - 'AC-087: Statisk förhandsvisning använder exporterad SVG och PowerPoints bildgeometri, aktuell period och stil, veckor och sambandsval utan presentationsfokus eller planändring. Visa ej stödda val tydligt.'
+- id: TF-093
+  type: TF
+  title: Presentera och jämför uttag offline
+  summary: Prova fokuslägen, samband, pilar och återställning med filter. Kontrollera diagram och explicit redigering. Jämför förhandsvisning mot SVG och PowerPoint, kontrollera period och oförändrad JSON.
+  status: ready
+  delivery: LEV-08
+  level: integration
+  verifies: [FK-031, FK-019, FK-020, FK-011, FK-012]
+  validates: [US-031]
+- id: T-038
+  type: T
+  title: Koppla presentationsfokus och statisk förhandsvisning till befintliga diagram
+  summary: Separera fokus från urval, redigering och drag. Använd stabila identiteter och samma exporterade bild för förhandsvisning och nedladdning.
+  status: ready
+  delivery: LEV-08
+  implements: [US-031]
+  test_refs: [TF-093]
+  read_refs: [src/vyer/drag.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js]
+  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/focus.js, src/vyer/links.js, src/export/index.js, src/export/pptx.js, tests/js/presentation.test.js, tests/offline.py]
+  verify_cmd: node --test tests/js/presentation.test.js

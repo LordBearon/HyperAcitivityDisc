@@ -1,0 +1,6 @@
+- id: LEV-09
+  type: LEV
+  title: Visuell rörelse
+  summary: Mjuka vy- och periodbyten, förfinad dragfeedback och små animationer.
+  status: draft
+  order: 9

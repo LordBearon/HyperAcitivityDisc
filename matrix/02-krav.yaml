@@ -395,3 +395,10 @@
   status: approved
   domain: vyer
   derives: [BEH-007, FK-024]
+- id: FK-031
+  type: FK
+  title: Presentera aktiviteter och förhandsvisa uttag
+  summary: Välj en aktivitet, dess riktade sammanhang eller gemensamma aktörer med pekare och tangentbord. Lyft sambandens ändpunkter. Visa statiskt uttag i samma geometri och stil som sparad export utan presentationsfokus.
+  status: approved
+  domain: vyer
+  derives: [BEH-003, BEH-005, BEH-006, BEH-008]

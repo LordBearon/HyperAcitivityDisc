@@ -2,14 +2,14 @@
   type: LEV
   title: Dra över årslinjen
   summary: Håll kvar aktiviteten i visat år vid snabb passage och byt år avsiktligt.
-  status: active
+  status: in_review
   order: 7
   verify_cmd: npm run build && npm test && python tests/offline.py --file
 - id: US-030
   type: US
   title: Dra till rätt dag och år i spårhjulet
   summary: Som planerare vill jag se föreslaget intervall och målspår och själv välja när årsvyn växlar.
-  status: ready
+  status: done
   delivery: LEV-07
   ui: true
   belongs_to: [EP-005]
@@ -24,7 +24,7 @@
   type: TF
   title: Flytta, håll och sträck över årslinjen
   summary: Prova båda snabba passager 2028, målspår och förhandsdatum, kvarvarande år efter 1,9 s, årsväxling efter 2 s, fortsatt drag, ändpunkt och Esc mot sparad plan.
-  status: ready
+  status: done
   delivery: LEV-07
   level: integration
   verifies: [FK-030, FK-024]
@@ -33,7 +33,7 @@
   type: T
   title: Förankra drag i helårets spårhjul och växla år vid hållning
   summary: Rätta AVV-010 och behåll en dragsession med magnetisk förhandsvisning över årsväxling. Behåll övriga projektioner.
-  status: ready
+  status: done
   delivery: LEV-07
   implements: [US-030]
   resolves: [AVV-010]
@@ -41,3 +41,14 @@
   read_refs: [src/vyer/layout.js, src/plan/dates.js]
   write_scope: [src/app/main.js, src/vyer/wheel.js, src/vyer/drag.js, tests/js/year-drag.test.js, tests/offline.py]
   verify_cmd: node --test tests/js/year-drag.test.js
+- id: EV-040
+  type: EV
+  title: Omprov av årspassage och avsiktlig växling
+  summary: T-037 och AVV-010. Riktat datumprov i CI. US-030/TF-092 PASS i lokal offline-HTML på samma träd ad399ac29bf90428f90fa3c90f56dfe5668bc4f6. Alex granskade diff och provade hållning i två sekunder och släpp åt båda håll med synliga kort 9–14 jan 2029 och 21–26 dec 2027.
+  status: verified
+  delivery: LEV-07
+  revision: cf8073a316e4893a596034fbe2f3dd82fbd12739
+  result: pass
+  review_ref: 'Alex oberoende granskning, PR #34, CI run 51354244088, merge da29ce14c4a2317d7d1d1c0b9c15c875cbbe0bfe.'
+  evidences: [T-037, TF-092]
+  retests: [AVV-010]

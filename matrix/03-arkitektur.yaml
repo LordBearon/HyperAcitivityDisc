@@ -870,3 +870,10 @@
   summary: PO 2026-12-23 15:09 Europe/Stockholm. Visa dag, spår och intervall samt växande accentljus i cirka två sekunder. Från december framåt, från januari bakåt. Respektera minskad rörelse.
   status: approved
   decides: [FK-030, US-030]
+- id: BES-038
+  type: BES
+  category: design
+  title: Interaktiv presentation som standard och statisk exportvy
+  summary: PO 2026-12-23 15:44 Europe/Stockholm. Klick fokuserar, redigering väljs uttryckligen. Diskret kontur och nedtoning utan ändrade datumpositioner. Separera sökning, fokus och export. Respektera minskad rörelse.
+  status: approved
+  decides: [FK-031, US-031]
