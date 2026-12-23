@@ -1012,7 +1012,7 @@
     och fortsätta utan att flytta aktiviteter.
     Tillför warning-display.test.js för visningsregeln; lägg till story-selektion US-023 (TF-039).
   delivery: LEV-02
-  status: draft
+  status: ready
   implements:
   - US-023
   test_refs:
@@ -1092,7 +1092,7 @@
     exporteras på nytt med samma period vald.
     Skapa tests/js/table-svg.test.js och story-selektion US-024 (TF-046).
   delivery: LEV-02
-  status: draft
+  status: ready
   implements:
   - US-024
   test_refs:
@@ -1118,7 +1118,7 @@
     appen. Växla mellan intilliggande och åtskilda spår och exportera på nytt.
     Skapa tests/js/shared-svg.test.js och story-selektion US-025 (TF-051).
   delivery: LEV-02
-  status: draft
+  status: ready
   implements:
   - US-025
   test_refs:
