@@ -50,9 +50,14 @@ export function actorWarningDetails(plan, enabled, period = null) {
 }
 
 export function actorWarningMarker(x,y,details,style) {
-  return svg("text",{x,y,"font-size":15,"font-weight":700,fill:style.ink,
-    stroke:style.bg,"stroke-width":3,"paint-order":"stroke",
-    "data-actor-warning":"true","aria-label":details.join("; "),"pointer-events":"none"},"◆");
+  const label = details.map(d=>d.split(" · ")[0]).join("; ");
+  const marker = svg("g",{"data-actor-warning":"true","aria-label":label,"pointer-events":"none"});
+  marker.append(
+    svg("desc",{},details.join("; ")),
+    svg("text",{x,y,"font-size":15,"font-weight":700,fill:style.ink,
+      stroke:style.bg,"stroke-width":3,"paint-order":"stroke"},"◆")
+  );
+  return marker;
 }
 
 export function actorWarningLegend(x,y,style) {
