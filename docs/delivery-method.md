@@ -73,17 +73,17 @@ UI har ingen egen kolumn i kedjan; visuella behov och regler fångas i `BEH`, `F
 För att förhindra att en ny kodbas ärver gamla strukturer eller växer fram genom kortsiktiga påbyggnader använder metoden tre mekanismer innan och under bygget.
 
 <!-- ARCH-CHECKLIST:START -->
-### 2.1 Obligatorisk Backend- och Driftchecklista (Steg 6–9)
-LLM:er tenderar att fokusera på "happy path"-funktionalitet om de inte styrs. När Pythonmotorn plockar ut underlag för arkitekturarbete (`work.py context --phase arch`) måste arkitekturförslaget (`ARK`, `TK`, `RISK`, `BES`) uttryckligen besvara sex punkter utifrån projektets `BEH`, `FK` och `IFK`:
+### 2.1 Obligatorisk Arkitektur- och Driftchecklista (Steg 6–9)
+När Pythonmotorn plockar ut underlag för arkitekturarbete (`work.py context --phase arch`) ska arkitekturförslaget (`ARK`, `TK`, `RISK`, `BES`) besvara sex punkter utifrån projektets `BEH`, `FK` och `IFK` (icke tillämpliga punkter för projektprofilen, t.ex. serverdrift i en ren offline-klient, markeras uttryckligen som ej tillämpliga med skäl):
 
-1. **Datamodell & sanning:** Vilka entiteter är beständiga snapshots (t.ex. lagda ordrar/kvitton) och vilka är föränderlig masterdata (t.ex. produktkatalog)? Hur hanteras databasmigreringar över tid?
-2. **Integritet & felhantering:** Hur skyddas kritiska flöden mot dubbelklick, nätverksavbrott, samtidiga köp och dubbla webhooks (transaktioner, låsning, idempotens)?
-3. **Säkerhet & behörighet:** Hur separeras publik kund, administratör och bakgrundsjobb/webhooks? Hur hanteras hemligheter och API-nycklar?
-4. **Drift, miljöer & observerbarhet:** Hur ser lokal utvecklingsmiljö, test/staging och produktion ut? Hur driftsätts koden och var syns fel och loggar när något går sönder?
-5. **Backup & återställning:** Hur säkerhetskopieras databas och uppladdad media, och hur verifieras att återställning faktiskt fungerar?
-6. **Legacy-migrering (vid ombyggnad):** Vilken data och vilka URL:er/integrationer måste migreras från det gamla systemet, och vad slängs enligt `BEH`-triagen?
+1. **Datamodell & sanning:** Beständiga snapshots vs föränderlig data samt schemaversionering/migrering över tid.
+2. **Integritet & felhantering:** Skydd mot dubbelkörning, avbrott, samtidiga ändringar och ogiltig indata (validering, transaktioner/idempotens).
+3. **Säkerhet & behörighet:** Roller, exponering, hemligheter och skydd mot oavsiktligt aktivt innehåll (t.ex. XSS/CSP/externa anrop).
+4. **Drift, miljöer & observerbarhet:** Lokal körning, test/CI, eventuell produktionsmiljö och var fel syns.
+5. **Backup & återställning:** Export/import, säkerhetskopiering och verifierbar återställning.
+6. **Legacy-migrering (vid ombyggnad):** Vilken data och vilka gränsytor som migreras resp. slängs enligt `BEH`-triagen.
 
-För varje väsentligt vägval presenterar LLM:en **2–3 alternativ i begriplig klartext** (med avvägning mellan *komplexitet, driftbörda, kostnad och risk*) så att produktägaren kan fatta ett välgrundat `BES`.
+För varje väsentligt vägval presenteras **2–3 alternativ i klartext** (*komplexitet, driftbörda, kostnad och risk*) inför produktägarens `BES`.
 
 <!-- ARCH-CHECKLIST:END -->
 
@@ -234,7 +234,7 @@ När två eller flera alternativ (`TK` eller `ARK`) har `satisfies` mot samma m�
 | G4 · Acceptans | Alla berörda Stories, Tasks och testfall klara, inga blockerande avvikelser. `awaiting_acceptance` väntar på ägarens beslut. `accepted` kräver godkänd ACC med `decision_ref` för leveransen. | Produktägare |
 | G5 · Leverans | Godkänd produktleverans med `release_ref` till reproducerbar version. | Leveransansvarig |
 
-`draft` avser planering. Använd `in_review` för en kandidat som väntar på granskning och `blocked` vid stopp. En äldre leverans behåller sin verkliga fas när nästa påbörjas. Vid underkänt resultat öppnas AVV, berörda bevis omprövas och endast rättningsuppgiften får undantas från den angivna spärren. Stäng AVV först efter länkat lyckat omprov. `result: partial` kan styrka en avgränsad rättning utan att avsluta hela testfallet.
+`draft` avser planering. Använd `in_review` för en kandidat som väntar på granskning och `blocked` vid stopp. En äldre leverans behåller sin verkliga fas när nästa påbörjas. Vid underkänt resultat öppnas AVV, berörda bevis omprövas och endast rättningsuppgiften får undantas från den angivna spärren. När en blockerande AVV öppnas i en aktiv leverans skapas samtidigt en `ready` rättnings-Task (`resolves: [AVV-xxx]`) så att kön inte fastnar. Stäng AVV först efter länkat lyckat omprov. `result: partial` kan styrka en avgränsad rättning utan att avsluta hela testfallet.
 
 **Maskinell och mänsklig kontroll.** Motorn kontrollerar matrisens aktuella tillstånd, relationer och obligatoriska fält. Granskaren jämför med föregående revision, bedömer bevisens innehåll, granskar kodens faktiska avgränsning och verifierar att referenserna avser rätt beslut. En giltig matris ger inget automatiskt godkännande.
 
@@ -284,7 +284,7 @@ python tools/work.py validate
 ### 4.1.1 Samlad rapport och mätning
 
 - `python tools/work.py report` genererar Markdown direkt ur aktuella YAML-filer. Läs omfattningen per Story, Task och testfall; direkt Task-EV skiljs från relaterat TF-EV. Kombinera med `plan` för topologisk ordning. Redovisa antalet klara objekt mot hela planerade antalet per typ.
-- `python tools/work.py measure T-016 --base origin/main` mäter samtliga tre profiler i byte och tokens med valfri installation av `tiktoken` och kodningen `o200k_base`. Ange korrekt jämförelsegren. Första anropet kan behöva hämta kodningens ordlista. Räkna även omtag, granskningstid och manuella rättelser vid jämförelse mellan två revisioner. Utdragets tokenantal är ett separat mått från fakturerad förbrukning.
+- `python tools/work.py measure T-016 --base origin/main` mäter samtliga tre profiler i byte och tokens med valfri installation av `tiktoken` och kodningen `o200k_base` (utan `tiktoken` redovisas exakta byte/rader och tydligt märkta tokenuppskattningar). Ange korrekt jämförelsegren. Räkna även omtag, granskningstid och manuella rättelser vid jämförelse mellan två revisioner. Utdragets tokenantal är ett separat mått från fakturerad förbrukning.
 - P0 omfattar uppgift, berörda krav, testreferenser, beslut och spärrar. P1 tillkommer vid delade moduler, ändrade beroenden eller regressionsrisk. P2 omfattar historik och alternativa lösningar vid behov. Om P0 blir för stort delas uppgiften. Bevara blockerare även i lean.
 - `slice` och `impact` för en Task identifierar importerande moduler utifrån filmandat och relativa JavaScript-importer. Granska även dynamisk användning, händelser och gemensamma data. Kör endast integrationsprov som påverkas av ändringen vid Task-avslut; större sammanhängande flöden körs på Story/leveransnivå.
 
@@ -315,7 +315,7 @@ Metoden skiljer skarpt mellan fyra tillstånd så att en agent aldrig tjuvstarta
   4. samtliga direkta hårda `depends_on` är klara, och
   5. inga direkta eller **ärvda** hårda blockerare finns längs `EP ← US ← T` eller `TK ← T` — inklusive samtliga ofärdiga hårda `depends_on` (`EP`, `US`, `TK`, `T`, `DEP`, `ARK`), öppna `AVV`, ej godkända `ARK` samt öppna `BES` på berörda `FK`, `US`, `TK` eller `ARK`.
 
-`work.py plan` använder samma beroendearv för både `US` och `T`, redovisar även externa mjuka beroenden (`soft`) och markerar tydligt när en `T` blockeras av en inaktiv (`draft`) leveransskiva.
+När `work.py next` ger noll körbara Tasks visar det sektionen **Närmast att låsa upp** (Tasks i `in_review`, öppna `AVV` utan rättnings-Task och oblockerade `draft`-Tasks). `work.py plan` använder samma beroendearv för både `US` och `T`, skiljer pågående/`in_review`-Tasks från körbara spår, redovisar externa mjuka beroenden (`soft`) och markerar tydligt när en `T` blockeras av en inaktiv (`draft`) leveransskiva.
 
 För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en rekommenderad modellnivå (`tier`) ur grafen (med respekt för ev. manuell `min_tier` på noden):
 - **`low`** när `write_scope` är isolerat till en modul, inga delade kontrakt eller databasscheman ändras, inga externa `DEP`, globala `IFK` eller höga/kritiska `RISK` berörs och automatiserade `TF` finns på plats.
