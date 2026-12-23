@@ -17,7 +17,7 @@
   title: Följa en gemensam aktivitet mellan aktörer
   summary: Planeraren granskar en aktivitet med två aktörer och växlar perspektiv. Vid återgång ska en gemensam
     aktivitet fortfarande kunna skiljas från två samtidiga arbeten.
-  status: in_progress
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-037
@@ -96,7 +96,7 @@
   title: Bryta ut arbetet under en huvudaktivitet
   summary: Planeraren visar och döljer delaktiviteter och öppnar samma struktur efter ett avbrott. Delar ska gå
     att skilja från förutsättningar.
-  status: in_progress
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-040
@@ -311,7 +311,7 @@
   summary: Gemensamt arbete för X och Y samt annan samtidig aktivitet. Lägg spåren intill varandra, separera dem
     och växla fokus fram och tillbaka. En sammanhängande båge intill, samma ID i båda lägena vid avstånd. Ingen
     självlänk, mellanaktör eller ändrad ordning. Den andra aktiviteten går att urskilja.
-  status: ready
+  status: done
   delivery: LEV-02
   level: functional
   verifies:
@@ -362,7 +362,7 @@
   title: En nivå med bibehållna samband
   summary: A med två delar och ett separat beroende till B. Försök lägga del under del, fäll ihop och öppna, återläs
     via JSON. Inget tredje djup. Delarna hör till A utan påhittad ordning. Datum och beroenderiktning till B består.
-  status: ready
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -798,7 +798,7 @@
   title: Otillåtet djup i sparfil
   summary: Öppen giltig plan och JSON med del under del. Försök läsa in filen och öppna därefter giltig plan med
     en nivå. Fel för djupet utan delbyte. Giltigt hierarkidjup kan återläsas.
-  status: ready
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -935,7 +935,7 @@
   title: Gemensam båge och aktörsfokus
   summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n.
     Återanvänd kandidatens aktörsprojektion/TF-087 i layout.test.js; lägg till story-selektion US-016 (TF-037).
-  status: in_review
+  status: done
   delivery: LEV-02
   implements: [US-016, FK-018]
   test_refs: [TF-037, TF-087]
@@ -948,7 +948,7 @@
   title: Redigera och fälla ihop delaktiviteter
   summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte.
     Skapa tests/js/hierarchy.test.js för editor och kollaps; återanvänd befintligt schemadjupstest; lägg till story-selektion US-017 (TF-040).
-  status: in_review
+  status: done
   delivery: LEV-02
   implements: [US-017, FK-005]
   test_refs: [TF-040, TF-075, TF-078]
@@ -975,7 +975,7 @@
     förbindelse. Separera med Z. Ingen förbindelse över Z. Behåll ID, ordning, datum och fokus även med en enskild
     aktivitet.
   delivery: LEV-02
-  status: ready
+  status: done
   level: functional
   validates:
   - US-016
@@ -1201,7 +1201,7 @@
   title: Åtgärda och omprova samtidiga gemensamma bågar (AVV-005)
   summary: Rätta och omprova SVG-geometri för 1, 2 och 3 samtidiga gemensamma aktiviteter (TF-087) så att AVV-005 kan stängas efter oberoende kontroll.
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-016
   - FK-018
@@ -1223,7 +1223,7 @@
   title: Lägg till saknat hierarkiprov tests/js/hierarchy.test.js (AVV-006)
   summary: Skapa tests/js/hierarchy.test.js för editor och kollaps av delaktiviteter (en nivå, bevarade beroenden) och verifiera utan tyst PASS för att stänga AVV-006 och slutföra T-017.
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-017
   - FK-005
@@ -1240,5 +1240,38 @@
   write_scope:
   - tests/js/hierarchy.test.js
   verify_cmd: test -f tests/js/hierarchy.test.js && node --test tests/js/plan/schema.test.js tests/js/hierarchy.test.js
+- id: EV-019
+  type: EV
+  title: G2/G3-verifiering av T-026, T-016, TF-087 och TF-037 (AVV-005)
+  summary: Oberoende granskning på PR #17 (59c11ae, CI run 51227908164) verifierade layout.test.js 5/5, check-scope, file:// US-016 samt live SVG bounding-box-kontroll (n=1..3, 0 överlapp, 0 över Z). Mänsklig visuell UAT kvarstår till G4.
+  status: verified
+  delivery: LEV-02
+  revision: 59c11ae
+  result: pass
+  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR #17, CI run 51227908164, file:// US-016 + live SVG bbox PASS)
+  evidences:
+  - T-026
+  - T-016
+  - TF-087
+  - TF-037
+  retests:
+  - AVV-005
+- id: EV-020
+  type: EV
+  title: G2/G3-verifiering av T-027, T-017, TF-040 och TF-078 (AVV-006)
+  summary: Oberoende granskning på PR #18 (1392ede, CI run 51227914465) verifierade hierarchy.test.js + schema.test.js 15/15, check-scope, file:// US-017 samt 3/3 dödade in-memory-mutationer (inget tyst PASS). TF-075 (acceptance) kvarstår till G4.
+  status: verified
+  delivery: LEV-02
+  revision: 1392ede
+  result: pass
+  review_ref: Oberoende G2-granskning i ren subagent-kontext 2026-12-23 (PR #18, CI run 51227914465, 3/3 mutationer dödade, file:// US-017 PASS)
+  evidences:
+  - T-027
+  - T-017
+  - TF-040
+  - TF-078
+  retests:
+  - AVV-006
+
 
 

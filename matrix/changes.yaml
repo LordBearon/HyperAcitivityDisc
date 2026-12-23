@@ -31,15 +31,15 @@
 - id: AVV-005
   type: AVV
   title: Samtidiga gemensamma aktiviteter tappar sammanbindning
-  summary: Reproducerat på d1f579c. Omprov av SVG-geometri och oberoende visuell kontroll krävs.
-  status: open
+  summary: Reproducerat på d1f579c. Rättat i PR #17 (59c11ae) och omprovat med EV-019 (SVG-geometri, TF-087 och file:// US-016).
+  status: closed
   blocks:
   - TF-087
 - id: AVV-006
   type: AVV
   title: T-017 saknar tests/js/hierarchy.test.js
-  summary: Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknas och att node --test gav tyst PASS på enbart schema.test.js.
-  status: open
+  summary: Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknades. Rättat i PR #18 (1392ede) och omprovat med EV-020.
+  status: closed
   blocks:
   - T-017
 
