@@ -36,13 +36,22 @@ def exercise(p):
         picker.value.set_files(dict(name="plan.json", mimeType="application/json",
                                     buffer=json.dumps(data).encode()))
 
-    def save():
+    def save(confirm=True):
         with p.expect_download() as download:
             click("Spara JSON")
         saved = json.loads(download.value.path().read_text())
-        if p.get_by_text("Bekräfta sparad fil", exact=True).count():
+        if confirm and p.get_by_text("Bekräfta sparad fil", exact=True).count():
             click("Bekräfta sparad fil")
         return saved
+
+    def export_svg(lines=None):
+        click("Exportera SVG")
+        if lines is not None:
+            p.locator("dialog input").set_checked(lines)
+        with p.expect_download() as dl:
+            click("Hämta SVG")
+        raw = dl.value.path().read_text(encoding="utf-8")
+        return raw, ET.fromstring(raw)
 
     def drag(selector, dx, dy, cancel=False):
         box = p.locator(selector).first.bounding_box()
@@ -68,15 +77,15 @@ def exercise(p):
     click("☀ Ljust")
     p.get_by_label("Palett").select_option("coast")
     p.get_by_label("Typsnitt").select_option("georgia")
-    original = save()
+    light_raw, light_svg = export_svg()
+    assert "Georgia" in light_svg.attrib.get("font-family", "")
+    stripped_raw = light_raw.replace("http://www.w3.org/2000/svg", "")
+    assert "http://" not in stripped_raw and "https://" not in stripped_raw
+    assert not light_svg.findall(".//img") and not light_svg.findall(f".//{NS}img")
+    light_bg = light_svg.find(f"{NS}rect").attrib.get("fill")
+    assert '1   A <img> & "B"' in {node.text for node in light_svg.findall(f"{NS}text")}
+    original = save(confirm=False)
     assert original["presentation"] == dict(themeMode="light", fontId="georgia", paletteId="coast")
-    p.reload()
-    load(original)
-    p.locator(".activity").first.click()
-    p.locator("dialog input").first.fill("Fel")
-    click("Avbryt")
-    assert save() == original
-    click("☾ Mörkt")
     messages = []
 
     def dismiss(d):
@@ -84,6 +93,21 @@ def exercise(p):
         d.dismiss()
 
     p.on("dialog", dismiss)
+    # AVV-001 / TF-035: unconfirmed download must still protect unsaved work.
+    load(sample(5))
+    p.wait_for_timeout(100)
+    assert p.locator(".activity").count() == 1 and messages and "Ersätt" in messages[-1]
+    click("Bekräfta sparad fil")
+    p.reload()
+    load(original)
+    p.locator(".activity").first.click()
+    p.locator("dialog input").first.fill("Fel")
+    click("Avbryt")
+    assert save() == original
+    click("☾ Mörkt")
+    _, dark_svg = export_svg()
+    assert dark_svg.find(f"{NS}rect").attrib.get("fill") != light_bg
+    messages.clear()
     bad = [sample(5) for _ in range(3)]
     bad[0]["activities"][1]["id"] = "0"
     bad[1]["activities"][1]["startDate"] = "2028-04-31"
@@ -198,5 +222,18 @@ if __name__ == "__main__":
             page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
         exercise(page)
         assert not errors, errors
+        # TF-050: verify zero external requests even with network enabled.
+        online_page = browser.new_page(offline=False, viewport={"width": 1440, "height": 960})
+        online_page.set_default_timeout(4000)
+        online_errors = []
+        online_page.on("pageerror", lambda e: online_errors.append(str(e)))
+        online_page.on("request", lambda r: online_errors.append(r.url) if r.url != URL and not r.url.startswith("blob:") else None)
+        if not FILE:
+            online_page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
+        online_page.goto(URL)
+        online_page.get_by_text("Exportera SVG", exact=True).first.click()
+        with online_page.expect_download():
+            online_page.get_by_text("Hämta SVG", exact=True).first.click()
+        assert not online_errors, online_errors
         print("PASS", URL)
         browser.close()

@@ -47,4 +47,19 @@ test("TF-027/031/032/033/080/082: actor identity survives reorder, priority and 
   for (const day of ["09","10","11"]) {
     assert.equal(hasDependencyDateWarning(a,{...b,startDate:"2028-05-"+day}),day==="09");
   }
+  assert.equal(hasDependencyDateWarning(a,{...b,startDate:"2028-04-01",endDate:"2028-04-20"}),true);
+});
+
+test("TF-025/080: same-title activities keep unique IDs and isolated actor edits across JSON roundtrip",()=>{
+  const first = {...activity("A","2028-05-01","2028-05-05"),title:"Möte",actorIds:["X"]};
+  const second = {...activity("B","2028-05-01","2028-05-05"),title:"Möte",actorIds:["Y"]};
+  const plan = {...createEmptyPlan(),tracks:[track],actors:["X","Y","Z"].map(id=>({id,name:id})),
+    activities:[first,second],dependencies:[{id:"d",fromId:"A",toId:"B"}]};
+  const roundtripped = replacement(serializePlan(plan),false);
+  const edited = editPlan(roundtripped,p=>{ p.activities[0].actorIds = ["Z"]; });
+  const reloaded = replacement(serializePlan(edited),false);
+  assert.deepEqual(reloaded.activities.map(x=>x.id),["A","B"]);
+  assert.deepEqual(reloaded.activities.map(x=>x.title),["Möte","Möte"]);
+  assert.deepEqual(reloaded.activities.map(x=>x.actorIds),[["Z"],["Y"]]);
+  assert.deepEqual(reloaded.dependencies,plan.dependencies);
 });
