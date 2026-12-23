@@ -211,7 +211,7 @@
   title: Lämna ut en komplett aktivitetslista
   summary: Planeraren granskar en period men behöver ge mottagaren hela listan. Efter avbrutet uttag kan tabellen
     exporteras på nytt med samma period vald.
-  status: draft
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-046
@@ -467,7 +467,7 @@
   title: Tabell i SVG
   summary: Q1 valt med arbete i Q4, delaktivitet, gemensamt arbete och årsskifte. Öppna tabellens SVG externt och
     jämför hela ID-listan. Exakt en rad per aktivitet i planen även utanför Q1, utan bortfall eller dubletter.
-  status: draft
+  status: done
   delivery: LEV-02
   level: system
   verifies:
@@ -633,7 +633,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna tabellen i
     SVG och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar
     från namn.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -1093,7 +1093,8 @@
     exporteras på nytt med samma period vald.
     Skapa tests/js/table-svg.test.js och story-selektion US-024 (TF-046).
   delivery: LEV-02
-  status: ready
+  status: done
+  pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/20
   implements:
   - US-024
   test_refs:
@@ -1308,3 +1309,16 @@
   evidences:
   - T-020
   - TF-039
+- id: EV-024
+  type: EV
+  title: G2/G3-verifiering av T-023, TF-046 och TF-059 (US-024)
+  summary: Oberoende granskning på PR #20 (7704ff0, CI run 51273328959) verifierade table-svg.test.js 3/3, gantt-svg/warning-display 5/5, check-scope, file:// US-024 (plus US-020/US-023) samt 2/2 dödade mutationer (Q1-filter och externt SVG-element).
+  status: verified
+  delivery: LEV-02
+  revision: 7704ff0d766ef2235bd3db7b64b62d48846478e7
+  result: pass
+  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #20, CI run 51273328959, 2/2 mutationer dödade, file:// US-024 PASS)
+  evidences:
+  - T-023
+  - TF-046
+  - TF-059
