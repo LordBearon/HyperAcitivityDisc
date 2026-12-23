@@ -16,7 +16,7 @@ STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
-    "US-020": "TF-045", "US-023": "TF-039", "US-024": "TF-046",
+    "US-020": "TF-045", "US-023": "TF-039", "US-024": "TF-046", "US-025": "TF-051",
 }
 
 
@@ -43,7 +43,7 @@ def sample(n):
                 dependencies=[dict(id="link", fromId="0", toId="1")])
 
 
-def exercise(p):
+def exercise(p, allowed_navigation):
     def click(text):
         p.get_by_text(text, exact=True).first.click()
 
@@ -231,6 +231,7 @@ def exercise(p):
         click("Visa samband")
         assert save()["dependencies"] == pause["dependencies"]
     check_actor_tracks(p, click, load, save)
+    check_shared_svg(p, click, load, save, allowed_navigation)
     check_hierarchy(p, click, load, save, messages)
     check_period_comparison(p, click, load, save)
     assert p.evaluate("localStorage.length") == 0
@@ -282,6 +283,61 @@ def check_actor_tracks(p, click, load, save):
             click("Visa spår")
             assert save() == before
     print("TF-037/087 actor focus, parallel shared arcs and JSON OK")
+
+
+def check_shared_svg(p, click, load, save, allowed_navigation):
+    click("Årshjul")
+    raw_name = 'Gemensam <img src="https://example.invalid/probe"> & "B"'
+    for order in ["XYZ", "XZY"]:
+        data = sample(5)
+        data["actors"] = [dict(id=actor, name=actor, order=i) for i, actor in enumerate(order)]
+        data["activities"] = data["activities"][:1]
+        data["activities"][0].update(title=raw_name, actorIds=["X", "Y"])
+        data["dependencies"] = []
+        load(data)
+        before = save()
+        click("Visa aktörsspår")
+        expect(p.locator("[data-number]")).to_have_count(2)
+        assert p.locator(".shared-arc").count() == int(order == "XYZ")
+        click("Exportera SVG")
+        click("Avbryt")
+        assert save() == before
+        click("Exportera SVG")
+        with p.expect_download() as downloaded:
+            click("Hämta SVG")
+        raw = downloaded.value.path().read_bytes()
+        page = ET.fromstring(raw)
+        legend = [node.text for node in page.findall(f"{NS}text")]
+        assert legend.count("1   " + raw_name) == 1
+        assert legend.count("2028-01-01 – 2028-01-20 · Spår 0 · X, Y") == 1
+        assert "Aktörsspår utifrån och in · " + " · ".join(order) in legend
+        groups = page.findall(f".//{NS}g[@data-number]")
+        assert [(g.get("data-number"), g.get("data-actor")) for g in groups] == [("1", "X"), ("1", "Y")]
+        bridges = page.findall(f".//*[@data-shared-id]")
+        assert len(bridges) == int(order == "XYZ")
+        if bridges:
+            assert bridges[0].tag == f"{NS}path" and bridges[0].get("data-shared-id") == "0"
+        assert any(node.text == "1 aktiviteter" for node in page.iter(f"{NS}text"))
+        for node in page.iter():
+            assert node.tag.split("}")[-1].lower() not in ("img", "image", "script", "iframe", "foreignobject")
+            assert not any(key.lower().startswith("on") or "http://" in val or "https://" in val
+                           for key, val in node.attrib.items())
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "shared-wheel.svg"
+            path.write_bytes(raw)
+            allowed_navigation.add(path.as_uri())
+            tab = p.context.new_page()
+            try:
+                tab.goto(path.as_uri())
+                expect(tab.locator("svg text").filter(has_text=raw_name)).to_have_count(1)
+                expect(tab.locator("svg text").filter(has_text="Spår 0 · X, Y")).to_have_count(1)
+                expect(tab.locator("[data-number]")).to_have_count(2)
+                expect(tab.locator(".shared-arc")).to_have_count(int(order == "XYZ"))
+                expect(tab.locator("img, image, script, iframe, foreignObject")).to_have_count(0)
+            finally:
+                tab.close()
+        assert save() == before
+    print("TF-051/061 shared SVG geometry, identity and text OK")
 
 
 def check_hierarchy(p, click, load, save, messages):
@@ -663,6 +719,8 @@ def exercise_story(p, story, allowed_navigation):
                 tab.close()
         expect(period).to_have_value("1")
         assert save() == original
+    elif story == "US-025":
+        check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
 
 
@@ -684,7 +742,7 @@ def run_exercise(browser, offline):
         if args.story:
             exercise_story(page, args.story, allowed_navigation)
         else:
-            exercise(page)
+            exercise(page, allowed_navigation)
         assert not errors, errors
         print("PASS", URL, f"offline={offline}")
     finally:
