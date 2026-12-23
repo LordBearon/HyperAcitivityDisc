@@ -6,7 +6,7 @@ import argparse
 import sys
 from .dependencies import inherited_blockers
 from .graph import MatrixGraph, incoming, is_done, is_rejected, linked, portfolio
-from .planning import runnable_tasks
+from .planning import runnable_tasks, _unlock_hints
 from .schema import OPEN_AVV_STATUSES
 from .scope import module_users
 
@@ -48,7 +48,7 @@ def cmd_status(graph: MatrixGraph, _args: argparse.Namespace) -> int:
         eid = ep["id"]
         us_in_ep = [graph.nodes[e.source] for e in graph.in_edges.get(eid, []) if e.relation == "belongs_to" and e.source in graph.nodes]
         done_us = sum(1 for u in us_in_ep if is_done(u))
-        lines.append(f"- **{eid}** [{ep.get('status', 'draft')}] {ep.get('title', '')} — US: {done_us}/{len(us_in_ep)}")
+        lines.append(f"- **{eid}** {ep.get('title', '')} — US: {done_us}/{len(us_in_ep)}")
 
     open_bes = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "BES" and not is_done(n))
     open_avv = sorted(n["id"] for n in graph.nodes.values() if n.get("type") == "AVV" and str(n.get("status", "open")).lower() in OPEN_AVV_STATUSES)
@@ -70,6 +70,7 @@ def cmd_status(graph: MatrixGraph, _args: argparse.Namespace) -> int:
     nxt = runnable_tasks(graph)
     if not nxt:
         lines.append("- Inga körbara Tasks ännu.")
+        lines.extend(f"- {hint}" for hint in _unlock_hints(graph))
     else:
         for tid, tier, reasons in nxt[:5]:
             t = graph.nodes[tid]
@@ -208,6 +209,10 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
     else:
         lines.append("_Inga direkt påverkade noder._")
 
+    avv_impact = linked(graph,start_id,"affects") if snode["type"]=="AVV" else {
+        a for a in incoming(graph,start_id,"affects") if graph.nodes[a]["type"]=="AVV"}
+    if avv_impact:
+        lines.extend(["## AVV-påverkan (ej Task-scope)", "- "+", ".join(sorted(avv_impact)), ""])
     if potential_us:
         lines.extend([
             "",
@@ -230,6 +235,15 @@ def cmd_report(g, args):
         for kind in ('US','T','TF'):
             ids = portfolio(g,kind,lid)
             print('-',kind, sum(is_done(g.nodes[i]) for i in ids),'av',len(ids),'klara')
+        for aid in portfolio(g,'AVV'):
+            affected = [t for t in linked(g,aid,'affects') if g.nodes[t].get('delivery')==lid]
+            if affected:
+                print('-',aid,g.nodes[aid]['status'],'· berör (ej Task-scope):',', '.join(sorted(affected)))
+        pending = [g.nodes[t] for t in portfolio(g,'TF',lid) if not is_done(g.nodes[t])]
+        for levels, label in [(('acceptance','VAL'),'Acceptans/VAL'),(('system','quality','integration'),'Övriga system-/kvalitets-/integrationsprov')]:
+            cases = [t['id'] for t in pending if t.get('level') in levels]
+            if cases:
+                print('- '+label+' (kontrollera mottagare/läsare):',', '.join(cases))
         print('\n| Epic | Story | Task | Status | Testfall | Direkt EV (status/utfall) | Övriga EV via TF (status/utfall) | Blockerare |')
         print('|---|---|---|---|---|---|---|---|')
         for tid in portfolio(g,'T',lid):

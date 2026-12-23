@@ -22,23 +22,13 @@ Read the error message before the next attempt. Distinguish authentication error
 
 Record the working path and known limitations in the existing PR RESUME when the task needs to be resumed. Validity applies to the observed environment; check again when the environment or capabilities change.
 
-## Consolidate checks before push
+## Execution-specific checks
 
-Let the user task and acceptance criteria drive the selection of checks and completion marking according to [method specification v0.6.5](../docs/delivery-method.md) and `matrix/`. This profile owns execution paths and consolidation of checks; `matrix/` and `tools/work.py` own what the checks need to demonstrate. For documentation changes, test the effect of the instruction with representative cases; do not run product user journeys solely for a text change.
-
-1. Complete a coherent change. Run the project's formatter on all affected files, including tests and instructions covered by the formatter.
-2. Run the project's mandatory checks after formatting and before push. Do not run independent checks in parallel when they modify or read the same generated files.
-3. Push one consolidated candidate within the mandate after available checks. State which checks remain in CI. Avoid a series of file-specific formatting commits that start CI before the other files are complete.
-4. If local execution is unavailable, report the gap and use available CI for a consolidated candidate within the mandate. Do not claim checks have passed before results are available. Do not create a temporary workflow that writes formatting changes back without a concrete need.
-5. When CI fails, read the first failed step and its log. Correct the cause; do not change the requirement or check to obtain a passing result. Tie the final result to the exact SHA. A skipped step is not run.
-
-## Report the scope of checks
-
-State the candidate, environment, check method, and actual result in the existing delivery record. Distinguish code review, automated tests, actual browser interaction, and the user's device checks.
-
-An iframe with mobile width is a viewport check. Enlarged root text is a text enlargement check. Neither proves physical touch or browser page zoom. A self-contained HTML build proves packaging; local offline functionality requires execution without a server and network.
-
-Record the user's supplementary checks as user-reported. Record explicit acceptance for the delivered candidate without claiming that the agent performed the checks. Acceptance does not automatically authorize merge or release.
+Follow the normative [§7](../docs/delivery-method.md) for mandate, scope, grouping, verification and evidence. The following distinctions are technical:
+- Run a formatter only where the project requires one. Avoid concurrent checks that read or alter the same generated files.
+- An iframe with mobile width tests viewport layout; enlarging root text tests text enlargement, not physical touch or browser zoom.
+- A self-contained HTML build proves packaging; local offline functionality requires actual file:// execution without network.
+- User-reported device observations and actual automated results are different evidence.
 
 ## Checks for skills
 

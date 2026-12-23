@@ -5,7 +5,7 @@
   status: in_review
   order: 1
   legacy_ref: LEV-004
-  verify_cmd: npm run build && npm test && python tests/offline.py --file
+  verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
   ac:
   - 'AC-050 (Arbeta lokalt utan nät): Förslag enligt IFK-003. Upprepa varje tillämpligt flöde i aktuell del utan
     nätanslutning. Samma planinnehåll och exporter ska kunna tas fram. Ingen planinformation överförs till externa

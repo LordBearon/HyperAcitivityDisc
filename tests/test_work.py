@@ -346,14 +346,201 @@ class TestWorkCLI(unittest.TestCase):
             self.assertIn("Tokenuppskattning:", out1)
             self.assertIn("Full spårbarhetsgren uppåt", out2)
             self.assertIn("Kravunderlag för oberoende granskning", out3)
-            self.assertIn("Aktuell git diff", out3)
+            self.assertIn("Ändrade filer", out3)
 
             # Lean budget warning when lean_slice_max is tiny
             cfg = yaml.safe_load((root / "matrix/config.yaml").read_text(encoding="utf-8"))
             cfg["token_budgets"]["lean_slice_max"] = 50
+            cfg["token_budgets"]["review_slice_max"] = 50
             write_yaml(root / "matrix/config.yaml", cfg)
             _, out_warn, _ = run_cli("slice", "T-001", "--profile", "lean", root=root)
             self.assertIn("VARNING:", out_warn)
+
+            _, review, _ = run_cli("slice", "T-001", "--profile", "review", root=root)
+            self.assertIn("**VARNING:** `--profile review`", review)
+
+    def test_evidence_pr_number_survives_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            ev = next(r for r in rows if r["id"] == "EV-001")
+            ev.update(summary="Granskning på PR #17", review_ref="CI (PR #17)")
+            write_yaml(path, rows)
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 0, out)
+            ev.update(summary="Granskning på PR", review_ref="CI (PR")
+            write_yaml(path, rows)
+            code, out, _ = run_cli("validate", root=root)
+            self.assertEqual(code, 1)
+            for field in ("summary", "review_ref"):
+                self.assertIn("EV-001 G2: avklippt " + field, out)
+
+    def test_baseline_and_evidence_are_not_placeholder_status(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            cfg = root / "matrix/config.yaml"
+            config = yaml.safe_load(cfg.read_text())
+            config["baseline_ref"] = ""
+            write_yaml(cfg, config)
+            self.assertIn("baslinje saknar beslutsreferens", run_cli("validate",root=root)[1])
+            config["baseline_ref"] = "PO fixture"
+            write_yaml(cfg, config)
+            f = root / "matrix/01-behov.yaml"
+            rows = yaml.safe_load(f.read_text())
+            rows[0]["status"] = "draft"
+            write_yaml(f, rows)
+            self.assertIn("kravstatus motsäger", run_cli("validate",root=root)[1])
+            rows[0]["status"] = "approved"
+            write_yaml(f, rows)
+            f = root / "matrix/deliveries/LEV-00-bootstrap.yaml"
+            rows = yaml.safe_load(f.read_text())
+            ev = next(n for n in rows if n["id"]=="EV-000")
+            ev.update(revision="fake-sha", review_ref="not-a-review")
+            write_yaml(f, rows)
+            out = run_cli("validate",root=root)[1]
+            self.assertIn("ogiltig Git-revision", out)
+            self.assertIn("granskningsreferens", out)
+
+    def test_multi_task_group_order_scope_and_claims(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            g = work.load_graph(root)
+            self.assertEqual(work.task_group_errors(g,["T-001","T-002"]),[])
+            self.assertTrue(work.task_group_errors(g,["T-002","T-001"]))
+            self.assertTrue(work.task_group_errors(g,["T-002"]))
+            self.assertEqual(work.task_branch_ids("origin/task/T-001+T-002-funktion"),["T-001","T-002"])
+            self.assertFalse(work.task_branch_ids("task/T-001+T-001-funktion"))
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001+T-002-funktion")
+            (root/"src/mod_a/app.py").write_text("VALUE = 2\n")
+            (root/"src/payments").mkdir()
+            (root/"src/payments/app.py").write_text("VALUE = 3\n")
+            git("add", ".")
+            git("commit", "-m", "both")
+            self.assertEqual(work.active_task_branches(root), {"T-001","T-002"})
+            self.assertEqual(run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)[0],0)
+            self.assertEqual(run_cli("check-scope", "T-001", "--base", "main", root=root)[0],1)
+            (root/"matrix/config.yaml").write_text((root/"matrix/config.yaml").read_text()+"\n# outside\n")
+            self.assertEqual(run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)[0],1)
+
+    def test_group_slice_deduplicates_context_and_preserves_task_scope(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            for profile in ("lean","review"):
+                code,out,err = run_cli("slice","T-001+T-002","--profile",profile,root=root)
+                self.assertEqual(code,0,err)
+                self.assertEqual(out.count("# BLOCK 1"),1)
+                self.assertEqual(out.count("## Fokusnod:"),2)
+                self.assertEqual(out.count("## Samlad verifiering"),1)
+                self.assertEqual(out.count("AC-001"),1)
+                self.assertIn("write_scope",out)
+                self.assertIn("test_refs:",out)
+            for group in ("T-001+US-001","T-001+T-001","T-001+T-999"):
+                self.assertEqual(run_cli("slice",group,"--profile","lean",root=root)[0],1)
+
+    def test_explicit_tf_and_binding_requirements_keep_unique_criteria(self):
+        graph=work.load_graph(REPO_ROOT)
+        for profile in ("lean","review"):
+            for tid,tf,req in [("T-018","TF-062","FK-022"),("T-025","TF-047","IFK-005")]:
+                code,out,err=run_cli("slice",tid,"--profile",profile,root=REPO_ROOT)
+                self.assertEqual(code,0,err)
+                self.assertIn(graph.nodes[tf]["summary"],out)
+                self.assertIn(graph.nodes[req]["summary"],out)
+            # TK-003 is binding, not merely an indirect neighboring title.
+            out=run_cli("slice","T-018","--profile",profile,root=REPO_ROOT)[1]
+            self.assertIn(graph.nodes["TK-003"]["summary"],out)
+    def test_real_cross_delivery_correction_slice_and_gates(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            shutil.copytree(REPO_ROOT/"matrix",root/"matrix")
+            shutil.copytree(REPO_ROOT/"docs",root/"docs")
+            lev=root/"matrix/deliveries/LEV-02-fordjupning-export.yaml"
+            rows=yaml.safe_load(lev.read_text())
+            for n in rows:
+                if n["id"]=="LEV-02": n["status"]="active"
+                if n["id"]=="US-023": n["status"]="in_progress"
+            rows.append(dict(id="T-030",type="T",title="Varning och nummer",summary="Separera markerare",
+                delivery="LEV-02",status="ready",implements=["US-023"],resolves=["AVV-009"],
+                test_refs=["TF-039"],read_refs=["docs/delivery-method.md"],write_scope=["src/vyer/wheel.js"],verify_cmd="npm run build && python tests/offline.py --file --check warning-geometry"))
+            write_yaml(lev,rows)
+            changes=root/"matrix/changes.yaml"
+            avvs=yaml.safe_load(changes.read_text())
+            avvs.append(dict(id="AVV-009",type="AVV",title="Överlapp",summary="Rättningsscope i LEV-02",
+                status="open",blocks=["T-030"],affects=["TF-028","TF-083","TF-084","US-015"]))
+            write_yaml(changes,avvs)
+            graph=work.load_graph(root)
+            self.assertEqual(work.task_group_errors(graph,["T-030"]),[])
+            for tid in work.portfolio(graph,"T","LEV-01"):
+                self.assertEqual(graph.nodes[tid]["status"],"done")
+                self.assertNotIn("AVV-009",work.inherited_blockers(graph,tid))
+            for profile in ("lean","review"):
+                code,out,err=run_cli("slice","T-030","--profile",profile,root=root)
+                self.assertEqual(code,0,err)
+                for ident in ("AVV-009","TF-028","TF-083","TF-084","TF-039","US-015","BES-026","TK-003","RISK-004"):
+                    self.assertIn(ident,out)
+                self.assertIn("inte nytt Task-scope",out)
+            self.assertEqual(run_cli("validate",root=root)[0],0)
+            graph.nodes["LEV-01"]["status"]="awaiting_acceptance"
+            self.assertTrue(any("G4: berörd avvikelse AVV-009" in error for error in work.gates(graph)))
+            impact=run_cli("impact","AVV-009",root=root)[1]
+            self.assertIn("AVV-påverkan (ej Task-scope)",impact)
+            self.assertIn("TF-028",impact)
+            avvs[-1]["summary"]="Reproducerat i PR"
+            write_yaml(changes,avvs)
+            self.assertIn("AVV-009: avklippt summary",run_cli("validate",root=root)[1])
+            avvs[-1]["summary"]="Reproducerat i PR #28"
+            write_yaml(changes,avvs)
+            self.assertEqual(run_cli("validate",root=root)[0],0)
+            avvs[-1]["affects"].append("FK-001")
+            write_yaml(changes,avvs)
+            self.assertIn("ogiltig länkriktning",run_cli("validate",root=root)[1])
+
+    def test_scope_rename_cannot_delete_outside_group(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            (root/"src/other").mkdir()
+            (root/"src/other/x.py").write_text("X = 1\n")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001+T-002-funktion")
+            git("mv", "src/other/x.py", "src/mod_a/x.py")
+            code, out, _ = run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)
+            self.assertEqual(code,1)
+            self.assertIn("Utanför write_scope: src/other/x.py",out)
+
+    def test_completion_hints_and_light_profile(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            graph = work.load_graph(root)
+            graph.config["project_profile"] = "light"
+            # Light does not require unused optional node types; full does.
+            for k in ["RISK-001","TK-001","ARK-001"]:
+                graph.nodes.pop(k)
+            self.assertFalse(any(x.startswith("saknar ") for x in work.baseline_gaps(graph)))
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            for n in rows:
+                if n["type"]=="T": n["status"]="done"
+                if n["id"]=="LEV-01": n["status"]="in_review"
+            write_yaml(path, rows)
+            self.assertIn("LEV-01 G3", run_cli("next",root=root)[1])
+            self.assertIn("LEV-01 G4", run_cli("status",root=root)[1])
+            for n in rows:
+                if n["id"]=="LEV-01": n["status"]="blocked"
+                if n["id"]=="T-001": n["status"]="ready"
+            write_yaml(path,rows)
+            self.assertIn("återaktivering av byggmandat", run_cli("next",root=root)[1])
 
     def test_validate_broken_yaml(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -449,6 +636,12 @@ class TestWorkCLI(unittest.TestCase):
             code, out, _ = run_cli("check-scope", "T-001", "--base", "main", root=root)
             self.assertEqual(code, 0, out)
             self.assertIn("OK:", out)
+
+            code, review, _ = run_cli("slice", "T-001", "--profile", "review", "--base", "main", root=root)
+            self.assertEqual(code, 0, review)
+            self.assertIn("M\tsrc/mod_a/app.py", review)
+            self.assertNotIn("VALUE = 2", review)
+            self.assertNotIn("diff --git", review)
 
             # 2. Forbidden import from spikes/ in production code
             (root / "src/mod_a/app.py").write_text("from spikes.proto import x\n", encoding="utf-8")

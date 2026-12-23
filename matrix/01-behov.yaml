@@ -5,7 +5,7 @@
   title: Orientera sig i tid
   summary: Se vad som händer under en vald period och var dagens datum ligger i förhållande till den. Perspektiven
     omfattar både årshjul och Gantt.
-  status: draft
+  status: approved
   domain: vyer
   triage: NYTT
   legacy_ref: SRC-001, SRC-003
@@ -17,7 +17,7 @@
   title: Förstå samtidighet och ansvar
   summary: Skilja samtidiga aktiviteter i fritt namngivna spår och se aktörerna på respektive aktivitet. Ett spår
     är inte liktydigt med en aktör.
-  status: draft
+  status: approved
   domain: plan
   triage: NYTT
   legacy_ref: SRC-001, SRC-003, SRC-005
@@ -29,7 +29,7 @@
   title: Förklara en aktivitets sammanhang
   summary: Ur översikten kunna urskilja vad som ingår i en aktivitet och vad den är beroende av. Del av och beroende
     av är olika frågor.
-  status: draft
+  status: approved
   domain: plan
   triage: NYTT
   legacy_ref: SRC-001
@@ -41,7 +41,7 @@
   title: Behålla kontroll över planen
   summary: Öppna verktyget utan installation, återuppta arbete från en egen fil och själv avgöra om webbläsaren
     får lagra planen beständigt.
-  status: draft
+  status: approved
   domain: lagring
   triage: NYTT
   legacy_ref: SRC-002, SRC-003
@@ -53,7 +53,7 @@
   title: Prioritera tillsammans
   summary: Arbetsgruppen behöver kunna motivera vad som bör ske först utifrån en gemensam bild av tid, samtidighet
     och samband. Själva beslutet ligger hos gruppen.
-  status: draft
+  status: approved
   domain: vyer
   triage: NYTT
   legacy_ref: SRC-001, SRC-004
@@ -65,7 +65,7 @@
   title: Ta med planen till mötet
   summary: Ta ut årshjul, en tabell över samtliga aktiviteter och Gantt i såväl SVG som PowerPoint för användning
     utanför appen.
-  status: draft
+  status: approved
   domain: export
   triage: NYTT
   legacy_ref: SRC-004
@@ -76,7 +76,7 @@
   type: BEH
   title: Underhålla arbetsgruppens plan
   summary: Skapa en plan från tomt läge, ändra aktiviteter och fortsätta i en återläst plan utan extern redigering.
-  status: draft
+  status: approved
   domain: plan
   triage: NYTT
   legacy_ref: SRC-005
@@ -88,7 +88,7 @@
   title: Förbereda och kommunicera planen
   summary: Den som arbetar själv behöver kunna reda ut detaljer och sedan visa helheten för andra utan att bygga
     en separat mötesplan.
-  status: draft
+  status: approved
   domain: vyer
   triage: NYTT
   legacy_ref: SRC-010, SRC-011

@@ -4,11 +4,47 @@ from __future__ import annotations
 from pathlib import Path
 import re
 import subprocess
-from .graph import MatrixGraph, is_done, is_rejected, linked
+from .graph import MatrixGraph, is_done, is_rejected, linked, _collect_ancestors
 from .schema import ACTIVE_DELIVERY_STATUSES, OPEN_AVV_STATUSES
 
 
 SENSITIVE_SCOPE_KEYWORDS = ("auth", "payment", "pay", "db", "schema", "migration", "contract", "security", "crypto")
+
+
+def task_branch_ids(ref: str) -> list[str]:
+    """One coherent PR may explicitly claim several Tasks, in dependency order."""
+    match = re.fullmatch(r"(?:origin/)?task/(T-\d+(?:\+T-\d+)*)(?:-[^+]+)?", ref)
+    if not match:
+        return []
+    ids = match.group(1).split("+")
+    return ids if len(ids) == len(set(ids)) else []
+
+
+def task_group_errors(graph: MatrixGraph, ids: list[str]) -> list[str]:
+    """Check build mandate and hard dependencies; earlier members can satisfy later ones."""
+    if not ids or len(ids) != len(set(ids)):
+        return ["Ogiltig eller duplicerad Task-lista"]
+    errors = []
+    known = [graph.nodes.get(tid, {}) for tid in ids]
+    deliveries = {node.get("delivery") for node in known}
+    if len(deliveries) != 1 or None in deliveries:
+        errors.append("Tasks måste tillhöra samma leverans")
+    earlier = set()
+    for tid, node in zip(ids, known):
+        if node.get("type") != "T":
+            errors.append(f"{tid}: okänd Task")
+            continue
+        if node.get("delivery") not in active_deliveries(graph):
+            errors.append(f"{tid}: saknar aktivt byggmandat")
+        if node.get("status") not in {"ready", "in_progress", "implemented", "in_review"}:
+            errors.append(f"{tid}: ej körbar status {node.get('status')}")
+        if not node.get("verify_cmd") or not node.get("write_scope"):
+            errors.append(f"{tid}: saknar verifieringskommando eller scope")
+        unresolved = set(inherited_blockers(graph, tid)) - earlier
+        if unresolved:
+            errors.append(f"{tid}: blockerad av {', '.join(sorted(unresolved))}")
+        earlier.add(tid)
+    return errors
 
 
 def active_task_branches(root: Path) -> set[str]:
@@ -40,9 +76,7 @@ def active_task_branches(root: Path) -> set[str]:
             continue
         for line in proc.stdout.splitlines():
             ref = line.strip()
-            m = re.search(r"(?:^|/)task/(T-[A-Za-z0-9]+)(?:-|$)", ref)
-            if m:
-                claimed.add(m.group(1))
+            claimed.update(task_branch_ids(ref))
     return claimed
 
 
@@ -121,6 +155,12 @@ def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
         for fid in linked(graph,nid,'test_refs'):
             blockers.update(active_blockers(graph,fid))
         if node['status'] != 'done':
+            # Unresolved changes to the task's requirement chain need a new decision.
+            targets = {nid, *_collect_ancestors(graph,nid), *linked(graph,nid,'test_refs')}
+            targets.update(k for k,n in graph.nodes.items() if n.get('type')=='IFK' and n.get('scope')=='global')
+            targets.update(e.source for k in tuple(targets) for e in graph.in_edges.get(k, []) if e.relation=='decides')
+            blockers.update(e.source for k in targets for e in graph.in_edges.get(k, [])
+                            if e.relation=='amends' and graph.nodes.get(e.source,{}).get('status')=='open')
             blockers.difference_update(linked(graph,nid,'resolves'))
     blockers.discard(nid)
     return sorted(blockers)

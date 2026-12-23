@@ -1,6 +1,8 @@
 """Delivery and evidence gates G0–G5."""
 from __future__ import annotations
 
+import re
+
 
 from .dependencies import active_deliveries, inherited_blockers
 from .graph import incoming, is_bootstrap_delivery, is_done, is_rejected, linked, portfolio
@@ -20,9 +22,22 @@ def representative_tf(g, oid):
 
 def baseline_gaps(g):
     gaps = []
-    for kind in ('BEH', 'FK', 'IFK', 'ARK', 'TK', 'EP', 'RISK', 'TF', 'US', 'T'):
+    required = ('BEH', 'FK', 'IFK', 'EP', 'TF', 'US', 'T')
+    if g.config.get('project_profile', 'full') != 'light':
+        required += ('ARK', 'TK', 'RISK')
+    for kind in required:
         if not portfolio(g, kind):
             gaps.append('saknar ' + kind)
+    # Approved snapshot fixes requirements once, not separately for each Task.
+    if g.config.get('baseline') == 'approved':
+        if not str(g.config.get('baseline_ref') or '').strip():
+            gaps.append('godkänd baslinje saknar beslutsreferens')
+        unapproved = [nid for kind in ('BEH','FK','IFK','TK') for nid in portfolio(g, kind)
+                      if g.nodes[nid].get('status') != 'approved']
+        if unapproved:
+            gaps.append('baslinje och kravstatus motsäger varandra: ' + ', '.join(unapproved))
+    if g.config.get('project_profile', 'full') not in ('light', 'full'):
+        gaps.append('okänd project_profile (light eller full)')
     # Filter already-linked nodes by delivery instead of rescanning the entire
     # portfolio for every story. No persistent cache of mutable node status.
     for uid in portfolio(g, 'US'):
@@ -46,10 +61,25 @@ def baseline_gaps(g):
     return gaps
 
 
+def review_reference_valid(g, ev):
+    """Check a concrete reference's shape, not the truth of an external result."""
+    ref = str(ev.get('review_ref') or '')
+    if re.search(r"(?:\bPR\s*[#-]?\s*\d+\b|/pull/\d+\b|\bCI(?:\s+run)?\s+\d+\b)", ref, re.I):
+        return True
+    if ref.startswith('review:'):
+        path = (g.root / ref.removeprefix('review:').strip().split('#',1)[0]).resolve()
+        return path.is_relative_to(g.root.resolve()) and path.is_file()
+    return False
+
+
+def valid_revision(ev):
+    return bool(re.fullmatch(r"[0-9a-f]{7,40}", str(ev.get('revision') or ''), re.I))
+
+
 def has_reviewed_pass(g, oid):
     delivery = g.nodes[oid].get('delivery')
-    return any(g.nodes[e]['status']=='verified' and g.nodes[e].get('revision')
-               and g.nodes[e].get('result')=='pass' and g.nodes[e].get('review_ref')
+    return any(g.nodes[e]['status']=='verified' and valid_revision(g.nodes[e])
+               and g.nodes[e].get('result')=='pass' and review_reference_valid(g, g.nodes[e])
                and g.nodes[e].get('delivery')==delivery for e in incoming(g,oid,'evidences'))
 
 
@@ -76,6 +106,11 @@ def gates(g):
             pending = [i for i in tasks+stories+cases if not is_done(g.nodes[i]) or inherited_blockers(g,i)]
             if pending:
                 errors.append(k + ' G4: kvarstår ' + ', '.join(pending))
+            if phase != 'done':
+                affected = {a for target in stories+cases for a in incoming(g,target,'affects')
+                            if g.nodes[a]['type']=='AVV' and g.nodes[a]['status']=='open'}
+                if affected:
+                    errors.append(k+' G4: berörd avvikelse '+', '.join(sorted(affected)))
         if not boot and phase in ('accepted','done'):
             if not any(g.nodes[i]['status']=='approved' and g.nodes[i].get('decision_ref')
                        for i in incoming(g,k,'accepts')):
@@ -109,13 +144,19 @@ def gates(g):
             errors.append(oid+' G2: saknar godkänd EV med revision och granskning')
     for eid in portfolio(g,'EV'):
         ev = g.nodes[eid]
-        if ev['status']=='verified' and not (linked(g,eid,'evidences') and ev.get('revision')
+        # YAML treats an unquoted space followed by # as a comment.
+        for field in ("summary", "review_ref"):
+            if re.search(r"\bPR\s*$", str(ev.get(field, ""))):
+                errors.append(f"{eid} G2: avklippt {field}. Citera hela värdet med PR-nummer.")
+        if ev['status']=='verified' and not (linked(g,eid,'evidences') and valid_revision(ev)
                                               and ev.get('result') in ('partial','pass','fail')):
-            errors.append(eid+' G2: ofullständig evidens')
+            errors.append(eid+' G2: ofullständig evidens eller ogiltig Git-revision')
+        if ev['status']=='verified' and ev.get('result')=='pass' and not review_reference_valid(g, ev):
+            errors.append(eid+' G2: saknar konkret PR-, CI- eller granskningsreferens')
     for aid in portfolio(g,'AVV'):
         if g.nodes[aid]['status']=='closed':
             fixes = incoming(g,aid,'resolves')
-            if not any(g.nodes[e]['status']=='verified' and g.nodes[e].get('revision')
+            if not any(g.nodes[e]['status']=='verified' and valid_revision(g.nodes[e])
                        and g.nodes[e].get('result') in ('partial','pass')
                        and linked(g,e,'evidences') & fixes
                        and {f for f in linked(g,aid,'blocks') if g.nodes.get(f,{}).get('type')=='TF' and not is_rejected(g.nodes.get(f))} <= linked(g,e,'evidences')

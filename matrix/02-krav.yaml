@@ -4,7 +4,7 @@
   type: FK
   title: Årshjul
   summary: Visa helår, valfritt enskilt kalenderkvartal Q1–Q4 och två jämförbara årshjul samtidigt.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-001
@@ -13,7 +13,7 @@
   type: FK
   title: Gantt
   summary: Visa månad, kvartal, helår och 24 månader på en sammanhängande tidsaxel.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-001
@@ -22,7 +22,7 @@
   type: FK
   title: Dagens datum
   summary: Visa aktuellt datum i hjul och Gantt. Markera dagens position när den omfattas av perioden.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-001
@@ -32,7 +32,7 @@
   title: Aktiviteter och spår
   summary: Skapa och redigera aktiviteter med tid, fritt namngivet spår och möjlighet till flera aktörer utan obligatoriskt
     rollval. Tillåt samtidiga aktiviteter inom samma spår.
-  status: draft
+  status: approved
   domain: plan
   derives:
   - BEH-002
@@ -43,7 +43,7 @@
   title: Delaktiviteter
   summary: Visa en huvudaktivitets direkta delaktiviteter separat med kopplingen till huvudaktiviteten bevarad.
     Tillåt endast en nivå under huvudaktiviteten.
-  status: draft
+  status: approved
   domain: plan
   derives:
   - BEH-003
@@ -54,7 +54,7 @@
   summary: Visa föregångare och efterföljare. Markera när aktiviteter med ett uttryckligt beroende ligger i fel
     ordning eller efterföljaren börjar före föregångarens slutdag, även om de har olika aktörer. Markeringen är
     oberoende av aktörsvarningens inställning. Byte på slutdagen ger ingen datumvarning.
-  status: draft
+  status: approved
   domain: plan
   derives:
   - BEH-003
@@ -64,7 +64,7 @@
   title: Prioritet
   summary: Ange, ändra och visa Hög, Normal, Låg eller Ej angiven per aktivitet. Det ska gå att återgå till Ej angiven
     utan att värdet ersätts med Normal.
-  status: draft
+  status: approved
   domain: plan
   derives:
   - BEH-005
@@ -74,7 +74,7 @@
   title: Sparfil
   summary: Ladda ned och återläs hela planen som JSON med datum, spår, aktörer, prioritet, delaktiviteter och beroenden.
     Filvägen kräver ingen lokal lagring.
-  status: draft
+  status: approved
   domain: lagring
   derives:
   - BEH-002
@@ -92,7 +92,7 @@
   summary: Användaren kan slå på lokalt sparande för aktuell session. Vid ny session, omladdning eller planbyte
     är automatisk lagring avstängd och endast en neutral fråga visas före öppning eller radering. Kopian kan raderas
     och filvägen fungerar oberoende.
-  status: draft
+  status: approved
   domain: lagring
   derives:
   - BEH-004
@@ -102,7 +102,7 @@
   type: FK
   title: Komplett aktivitetstabell
   summary: Sammanställ samtliga aktiviteter i planen som tabell för export.
-  status: draft
+  status: approved
   domain: export
   derives:
   - BEH-006
@@ -110,7 +110,7 @@
   type: FK
   title: SVG
   summary: Exportera årshjul, Gantt och komplett aktivitetstabell som skalbar grafik i SVG-format.
-  status: draft
+  status: approved
   domain: export
   derives:
   - BEH-001
@@ -130,7 +130,7 @@
   title: PowerPoint
   summary: Exportera till PowerPoint med årshjul och Gantt som skalbara bilder och samtliga aktiviteter i redigerbara
     tabellceller.
-  status: draft
+  status: approved
   domain: export
   derives:
   - BEH-001
@@ -150,7 +150,7 @@
   title: Samtidighet för en aktör
   summary: När aktörsvarning är påslagen, markera gemensam aktör vid varje gemensam kalenderdag (inkl. överlämningsdag)
     oberoende av beroenden. Visningen kan slås av/på separat i både UI och export.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-002
@@ -162,7 +162,7 @@
   title: Gemensamt aktörsval
   summary: En inställning för aktörshantering ska slå igenom för planens aktiviteter utan att användaren behöver
     göra om valet på varje aktivitet. Roller är förstahandsval. Personnamn är frivilliga. Återställning preciseras i DEP-006.
-  status: draft
+  status: approved
   domain: plan
   derives:
   - BEH-002
@@ -173,7 +173,7 @@
   summary: I årshjulet ska olika aktiviteter som överlappar i ett aktörsspår visas som separata parallella bågar
     inom samma spår. Behåll respektive start- och slutdatum utan att användaren behöver skapa fler spår. Visningen
     gäller även när aktörsvarningar är avstängda.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-001
@@ -186,7 +186,7 @@
   title: Namn och numrerad lista
   summary: I årshjulet ska namn som inte ryms ersättas med unika nummer kopplade till fullständiga namn i en matchande
     lista. Kopplingen ska gå att läsa även i SVG och PowerPoint utan klick.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-008
@@ -195,7 +195,7 @@
   title: Fokusera en månad
   summary: Vid månadsklick eller inzoomning ska täta aktiviteter kunna säras visuellt med synlig koppling till respektive
     ursprungsbåge. Återgång återställer tidigare översikt utan ändring av planens data.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-001
@@ -209,7 +209,7 @@
   summary: För två intilliggande aktörsspår ska användaren kunna se samma aktivitet som en sammanhängande båge över
     båda. Om spåren ligger isär ska det gå att växla mellan berörda aktörers visning utan att tilldela mellanliggande
     aktörer aktiviteten. Samma aktivitet behåller identitet och datum.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-002
@@ -220,7 +220,7 @@
   summary: Visa och dölj en riktad förbindelse i årshjul och Gantt för två uttryckligen kopplade aktiviteter. Förbindelsen
     löper från den första aktivitetens slut till den andras start. Ett glapp förblir en paus utan tillagd arbetstid
     eller extra aktivitet. Enbart gemensam aktör eller närhet i tid skapar ingen linje.
-  status: draft
+  status: approved
   domain: vyer
   derives:
   - BEH-003
@@ -230,7 +230,7 @@
   title: Välja linjer vid export
   summary: Välj separat för diagramuttag om sambandslinjer och aktörsvarningar ska ingå i exporten oberoende av
     aktuell vy. Planinnehåll, vyval och tabellrader påverkas inte.
-  status: draft
+  status: approved
   domain: export
   derives:
   - BEH-003
@@ -242,7 +242,7 @@
   title: 'Affärsregel: Aktivt val för lagring'
   summary: Utan uttryckligt val får appen inte beständigt lagra planen i webbläsaren. Nedladdning ska kunna användas
     oberoende av detta val.
-  status: draft
+  status: approved
   domain: lagring
   legacy_ref: BR-001
   derives:
@@ -268,7 +268,7 @@
   title: 'Affärsregel: Varningar är rådgivande'
   summary: Varken en datumvarning eller en aktörsvarning får flytta datum eller hindra användaren från att spara.
     Ett gemensamt spår räcker inte för att utlösa någon av varningarna.
-  status: draft
+  status: approved
   domain: plan
   legacy_ref: BR-003
   derives:
@@ -282,7 +282,7 @@
   type: IFK
   title: Installationsfri användning
   summary: En enda applikationsfil ska kunna öppnas i webbläsare utan installation.
-  status: draft
+  status: approved
   scope: global
   domain: lagring
   derives:
@@ -318,7 +318,7 @@
   title: Identifiera samtidiga aktiviteter
   summary: I både årshjul och Gantt ska varje överlappande aktivitet kunna identifieras med rätt namn, tidsintervall,
     spår och aktörskopplingar. Ingen aktivitet får försvinna eller förväxlas med en annan.
-  status: draft
+  status: approved
   scope: domain
   domain: vyer
   derives:
@@ -332,7 +332,7 @@
   title: Läsbar plan i normal omfattning
   summary: Pröva översikt, fördjupning och statiskt årshjul med 5 respektive 10 spår och 50 aktiviteter. Varje aktivitet
     ska kunna identifieras via namn eller entydig hänvisning. Ingen gräns för inmatning härleds ur provet.
-  status: draft
+  status: approved
   scope: domain
   domain: vyer
   derives:

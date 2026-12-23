@@ -26,9 +26,9 @@ Kedjan består av 14 sammanhängande steg från ursprungligt behov till faktisk 
 **Användarbehov → Funktionella krav → Icke-funktionella krav → Användarstory → Epic → Tekniska krav → Arkitektur → Beroenden → Risker → Testfall → Implementation/kod (Tasks & PR:er) → Verifiering/Validering → Acceptans → Leverans.**
 
 ### 1.1 Helhet före kod – agilitet i utförandet
-**Horisont A · Planera hela den kända produkten.** En gemensam baslinje innehåller behov med mål och källreferens, krav, Epics, Stories med acceptansvillkor, tekniska krav, arkitektur, designbeslut, beroenden, risker, testfall, planerade Tasks och leveransordning. Varje planerad Story har minst en Task och ett relevant representativt testfall, utpekat med `representative_tf` bland dess befintliga valideringslänkar. Kända osäkerheter får egna blockerande beroenden. Produktägaren fastställer baslinjen innan ny produktkod skrivs. Dokumentera mandatets källa i `matrix/config.yaml` med `baseline: approved` och `baseline_ref`.
+**Horisont A · Planera hela den kända produkten.** En gemensam baslinje innehåller behov, krav, Stories/AC, testfall, Tasks och leveransordning. `project_profile: light` tillåter att TK, ARK och RISK utelämnas när de saknar verkligt ansvar; befintliga noder och riskkrav kontrolleras oförändrat. EP grupperar Stories; BES/DEP används när beslut eller beroenden kräver det. Varje planerad Story har minst en Task och ett relevant representativt testfall, utpekat med `representative_tf` bland dess befintliga valideringslänkar. Kända osäkerheter får egna blockerande beroenden. Produktägaren fastställer baslinjen innan ny produktkod skrivs. Dokumentera produktägarens enda baslinjebeslut i `matrix/config.yaml` med `baseline: approved` och `baseline_ref`. BEH/FK/IFK/TK som ingår i denna baslinje får samma `approved`-status mekaniskt, inte nya separata godkännanden; `rejected` bevaras. En ny ej fastställd kravändring kräver öppet CR och förnyat baslinjebeslut.
 
-**Horisont B · Genomför och ompröva.** Förfina filurval, testautomation och arbetsfördelning per Task. Behåll ID vid förfining. Ny omfattning kräver konsekvensanalys och ny baslinje för det ändrade innehållet. En leverans får byggas medan en annan granskas om inga hårda beroenden hindrar arbetet. Bara en leverans har aktivt byggmandat åt gången.
+**Horisont B · Genomför och ompröva.** Planera gärna flera sammanhängande kodändringar i en Task när de bidrar till samma resultat, med tydlig risk- och scopegräns. Flera närliggande Tasks kan levereras i en PR. Behåll befintliga ID och historik. Ny omfattning kräver konsekvensanalys och ny baslinje för det ändrade innehållet. En leverans får byggas medan en annan granskas om inga hårda beroenden hindrar arbetet. Bara en leverans har aktivt byggmandat åt gången.
 
 | V-modellens vänstra sida | Testfall planeras mot | Utfallet dokumenteras i |
 |---|---|---|
@@ -53,7 +53,7 @@ Kör endast prov som styrker ändringen och nödvändiga beroenden vid Task. Vid
 | 8 | **Beroenden** | `DEP` | Horisont A/B | **Externa** eller skivövergripande villkor och gränsytor (t.ex. betalleverantör, datakontrakt, hosting, legacy-export). Intern byggordning mellan `EP`, `US`, `TK` och `T` uttrycks direkt med `depends_on`-länkar (`hard` / `soft`). |
 | 9 | **Risker** | `RISK` | Horisont A/B | Kända tekniska eller affärsmässiga risker (`severity: low \| medium \| high \| critical`), felscenarier och motåtgärder – bundna till det de drabbar via `affects` samt kopplade till `ARK`, `TK` och verifierande/mitigerande `TF`. |
 | 10 | **Testfall** | `TF` | Horisont A/B | Konkreta, observerbara prov (både positiva och negativa) som specificeras före första produktkod och kopplas till krav, stories och risker. |
-| 11 | **Implementation / Kod** | `T` / `PR` | Horisont B | Avgränsade **Tasks och Pull Requests** (`M:N`). Varje `T` har låst `write_scope`, `read_refs` och `verify_cmd` för att hålla fokus och förhindra scope creep. |
+| 11 | **Implementation / Kod** | `T` / `PR` | Horisont B | Avgränsade **Tasks**, medan en Pull Request kan omfatta en eller flera närliggande Tasks (`M:N`). Varje `T` har låst `write_scope`, `read_refs` och `verify_cmd` för att hålla fokus och förhindra scope creep. |
 | 12 | **Verifiering / Validering** | `EV` | Horisont B | Kort evidensreferens (testutfall + oberoende PR-granskning i ren review-kontext). Blir komplett när kopplade `TF` och `T` är styrkta. |
 | 13 | **Acceptans** | `ACC` | Horisont B | Produktägarens godkännande mot ursprungligt behov (steg 1) och samlad evidens (steg 12). |
 | 14 | **Leverans** | `LEV` | Horisont B | Ordnad leveransskiva (`LEV-00`, `LEV-01` …), styr byggmandat (se §3.5), merge till `main` och taggad release. |
@@ -138,7 +138,7 @@ Relationer deklareras direkt på källnoden (ingen separat, svårläst `edges`-l
 | `satisfies` | `TK`, `ARK` | `FK`, `IFK`, `US` | Teknisk lösning eller arkitektur uppfyller kravet (`mode: AND \| OR`). |
 | `decides` | `BES` | `ARK`, `TK`, `EP`, `US`, `FK` | Låser vägval (t.ex. backend/drift, UI-design med `category: design` eller vinnande gren i ett `OR`-val). |
 | `depends_on` | `EP`, `US`, `TK`, `T` | `EP`, `US`, `TK`, `T`, `DEP`, `ARK` | Intern byggordning, arkitekturförutsättning eller externt beroende (`hardness: hard \| soft`). |
-| `affects` | `RISK` | `BEH`, `FK`, `IFK`, `US`, `TK`, `ARK`, `DEP` | Binder en risk (även innan den fått motåtgärd/testfall) till de delar den drabbar. |
+| `affects` | `RISK`; `AVV` | RISK: `BEH`, `FK`, `IFK`, `US`, `TK`, `ARK`, `DEP`; AVV: `TF`, `US` | Påverkan. AVV påverkar äldre prov/Stories utan att återöppna historiska Tasks; `blocks` anger faktisk spärr. |
 | `mitigates` | `TK`, `ARK`, `TF` | `RISK` | Teknisk åtgärd, arkitektur eller testfall hanterar risken. |
 | `verifies` | `TF` | `FK`, `IFK`, `TK`, `RISK` | Testfallet verifierar kravet, kontraktet eller risken. |
 | `validates` | `TF` | `BEH`, `US` | Testfallet validerar användarutfallet mot behovet/storyn. |
@@ -229,16 +229,20 @@ När två eller flera alternativ (`TK` eller `ARK`) har `satisfies` mot samma m�
 |---|---|---|
 | G0 · Baslinje | Hela omfattningen planerad enligt §1.1. Grundplatta får bara innehålla `kind: scaffold`. Pythonstöd och ren projektstruktur får förberedas. Domänlogik, validerare och användargränssnitt är produktkod. | Orkestrator sammanställer, produktägare godkänner |
 | G1 · Byggstart | Aktiv leverans, godkänd baslinje, ledig och körbar Task, förankrat UI, prov och inga ärvda hårda hinder. | Orkestrator kontrollerar före tilldelning |
-| G2 · Task och testfall | `implemented` efter riktade lokala prov, `in_review` vid överlämning. `done` kräver egen direkt EV med `verified`, `result: pass`, `revision`, `review_ref` och rätt `evidences` i samma leverans. Taskens `test_refs` är spårbarhet, inte ett krav att varje länkat TF ska vara avslutat. TF markeras `done` endast med eget godkänt belägg. | Utförare redovisar, oberoende granskare omprovar |
+| G2 · Task och testfall | `implemented` efter riktade lokala prov, `in_review` vid överlämning. `done` kräver egen direkt EV med `verified`, `result: pass`, `revision`, `review_ref` och rätt `evidences` i samma leverans. Taskens `test_refs` är spårbarhet, inte ett krav att varje länkat TF ska vara avslutat. TF markeras `done` endast med eget godkänt belägg. | Utförare redovisar, oberoende granskare bedömer kod och belägg |
 | G3 · Story | Alla kopplade Tasks klara. Storyns utsedda `representative_tf` (en referens till ett redan befintligt TF med `validates` till samma Story och leverans) är avslutat med godkänd EV. Ett orelaterat eller övergripande delprov som inte är representativt får inte ersätta det. Granskaren bedömer flödet och noterar kvarvarande varianter till leveransgrinden. | Granskare |
 | G4 · Acceptans | Alla berörda Stories, Tasks och testfall klara, inga blockerande avvikelser. `awaiting_acceptance` väntar på ägarens beslut. `accepted` kräver godkänd ACC med `decision_ref` för leveransen. | Produktägare |
 | G5 · Leverans | Godkänd produktleverans med `release_ref` till reproducerbar version. | Leveransansvarig |
 
-`draft` avser planering. Använd `in_review` för en kandidat som väntar på granskning och `blocked` vid stopp. En äldre leverans behåller sin verkliga fas när nästa påbörjas. Vid underkänt resultat öppnas AVV, berörda bevis omprövas och endast rättningsuppgiften får undantas från den angivna spärren. När en blockerande AVV öppnas i en aktiv leverans skapas samtidigt en `ready` rättnings-Task (`resolves: [AVV-xxx]`) så att kön inte fastnar. Stäng AVV först efter länkat lyckat omprov. `result: partial` kan styrka en avgränsad rättning utan att avsluta hela testfallet.
+`draft` avser planering. Använd `in_review` för en kandidat som väntar på granskning och `blocked` vid stopp. En äldre leverans behåller sin verkliga fas när nästa påbörjas. Vid underkänt resultat öppnas AVV, berörda bevis omprövas och endast rättningsuppgiften får undantas från den angivna spärren. När en blockerande AVV öppnas i en aktiv leverans skapas samtidigt en `ready` rättnings-Task (`resolves: [AVV-xxx]`) så att kön inte fastnar. Stäng AVV först efter länkat lyckat omprov. Vid rättelse över leveransgränser: AVV.blocks spärrar aktuell rättnings-Task, AVV.affects anger äldre TF/US. De senare visas separat vid leveransavstämning och spärrar G4 för pågående berörd leverans tills rättelsen är belagd; de ändrar inte historiska Task-statusar eller ersätter egna TF/ACC. Om redan godkänt TF påverkas, ompröva dess belägg uttryckligen före ny acceptans. `result: partial` kan styrka en avgränsad rättning utan att avsluta hela testfallet.
 
 **Maskinell och mänsklig kontroll.** Motorn kontrollerar matrisens aktuella tillstånd, relationer och obligatoriska fält. Granskaren jämför med föregående revision, bedömer bevisens innehåll, granskar kodens faktiska avgränsning och verifierar att referenserna avser rätt beslut. En giltig matris ger inget automatiskt godkännande.
 
-**Körning.** Återanvänd `verify_cmd` på T, US respektive LEV. Task-PR kör endast Taskens kommando och scopekontroll. Story-provet kan startas genom CI med Storyns ID. Leveransens samlade verifiering körs när kandidaten är redo för leveransgrinden (eller explicit med LEV-ID). En arbets-PR startar inte automatiskt hela produktens testsvit. Matrisändring valideras och metodändring omprovar berörd metod. Produktägaren beslutar fortfarande acceptans.
+**Oberoende kontroll.** Läs relevanta ändringar en gång och kontrollera CI-loggens PR-revision, bas, kommando och utfall. Återanvänd gröna resultat för samma kandidat och omfattning. Vid ändrad bas eller kod, saknat belägg eller konkret risk, kör bara berörda prov. Välj extra negativa prov eller mutationer när en specifik risk motiverar det. Omprov av AVV kvarstår. Citera YAML-värden med PR-nummer. Ange Git-revision (full SHA för nya belägg, äldre kort SHA tillåts) och konkret PR-/CI-referens eller `review:` följt av befintligt granskningsunderlag. Formatvalidering bevisar inte att provet körts.
+
+**Körning.** Återanvänd `verify_cmd` på T, US respektive LEV. En arbets-PR kör en samlad scope- och mandatkontroll för valda Tasks samt deras riktade kommandon (identiska kommandon körs en gång; närliggande rena Node-testkommandon kan samlas utan att bredda scope). Story-provet kan startas genom CI med Storyns ID. Leveransens samlade verifiering körs när kandidaten är redo för leveransgrinden (eller explicit med LEV-ID). En arbets-PR startar inte automatiskt hela produktens testsvit. Nya produktändringar kräver Task-ID:n i arbets-PR. En integrations-PR med produktdiff får köra G4 först när samtliga Tasks i dess LEV är klara och deras belägg kan granskas; G4 kan också köras på integrerad main. Matrisändring valideras och metodändring omprovar berörd metod. Produktägaren beslutar fortfarande acceptans.
+
+Vid G4: gruppera utestående mänskliga TF efter samma användarscenario, testdata och mottagare. Använd ett sammanhållet möte/protokoll i befintlig leveransgranskning med revision, deltagare, miljö/storlek, faktisk observation och PASS/FAIL/NOT RUN per TF-ID. Återanvänd verifierade delbelägg och fixtures; maskinbelägg ersätter inte läsare, mottagare eller produktägarens ACC.
 
 ### 3.7 Kombinationsprov
 
@@ -269,7 +273,7 @@ python tools/work.py plan [--delivery LEV-02]
 python tools/work.py next
 
 # 6. Kirurgiskt kontextutsnitt för en specifik Task, Story eller granskning
-python tools/work.py slice T-014 --profile lean
+python tools/work.py slice T-014+T-015 --profile lean
 python tools/work.py slice T-014 --profile deep
 python tools/work.py slice T-014 --profile review
 
@@ -283,7 +287,7 @@ python tools/work.py validate
 
 ### 4.1.1 Samlad rapport och mätning
 
-- `python tools/work.py report` genererar Markdown direkt ur aktuella YAML-filer. Läs omfattningen per Story, Task och testfall; direkt Task-EV skiljs från relaterat TF-EV. Kombinera med `plan` för topologisk ordning. Redovisa antalet klara objekt mot hela planerade antalet per typ.
+- `python tools/work.py report` genererar en samlad läsvy vid leveransavstämning eller på begäran. Läs omfattningen per Story, Task och testfall; direkt Task-EV skiljs från relaterat TF-EV. Använd `plan` endast när verkliga gruppberoenden behöver ordnas. Redovisa antalet klara objekt mot hela planerade antalet per typ.
 - `python tools/work.py measure T-016 --base origin/main` mäter samtliga tre profiler i byte och tokens med valfri installation av `tiktoken` och kodningen `o200k_base` (utan `tiktoken` redovisas exakta byte/rader och tydligt märkta tokenuppskattningar). Ange korrekt jämförelsegren. Räkna även omtag, granskningstid och manuella rättelser vid jämförelse mellan två revisioner. Utdragets tokenantal är ett separat mått från fakturerad förbrukning.
 - P0 omfattar uppgift, berörda krav, testreferenser, beslut och spärrar. P1 tillkommer vid delade moduler, ändrade beroenden eller regressionsrisk. P2 omfattar historik och alternativa lösningar vid behov. Om P0 blir för stort delas uppgiften. Bevara blockerare även i lean.
 - `slice` och `impact` för en Task identifierar importerande moduler utifrån filmandat och relativa JavaScript-importer. Granska även dynamisk användning, händelser och gemensamma data. Kör endast integrationsprov som påverkas av ändringen vid Task-avslut; större sammanhängande flöden körs på Story/leveransnivå.
@@ -298,11 +302,11 @@ För att hålla modellens uppmärksamhet skarp och prioritera obligatorisk konte
      - Ärvda olösta hårda blockerare (`DEP`, `AVV`, olåst `ARK`, öppet `BES`, ofärdiga `US`/`EP`/`TK` i `depends_on`) och kopplade `RISK` (via `mitigates` och `RISK.affects`) synliggörs.
      - Indirekt relevanta icke-`rejected` `TK` (och deras `BES`/`RISK`) hämtas i första hand via **TF-snittet** (de `TK` som verifieras av samma leveransskopade `TF` som validerar Taskens `US`) samt via direkt `TK --satisfies--> US`. För uppdelade E2E-/enhetstester där dessa ger noll `TK` används `TK --satisfies--> FK <--derives-- US` som **fallback**, och `TK` vars samtliga `TF` tillhör *andra* leveranser exkluderas alltid i `lean`.
      - **Leveransskärning av `TF`:** När fokusnoden tillhör en leverans (`delivery`) filtreras kopplade `TF` i **samtliga** profiler (`lean`, `deep`, `review`) till aktuell leverans (eller leveransoberoende `TF`) så att senare leveransers testfall inte läcker in.
-   - `--profile lean` *(för välavgränsad kodning och snabba `low`-modeller)*: Direkt kopplade krav, `US` med `ac`, relevanta `TK`, ärvda blockerare/risker, berörda `BES`, exakt `write_scope`, verifierade `read_refs`, leveransskopade Taskens `test_refs` och `verify_cmd`; övriga relaterade TF visas som ID och fördjupas vid behov. Risk- och blockerarurval bevaras. All övrig grafhistorik strippas.
+   - `--profile lean` *(för välavgränsad kodning och snabba `low`-modeller)*: Direkt kopplade krav, `US` med `ac`, relevanta `TK`, ärvda blockerare/risker, berörda `BES`, exakt `write_scope`, selektiva `read_refs`, leveransskopade Taskens `test_refs` och `verify_cmd`; övriga relaterade TF visas som ID och fördjupas vid behov. Story-utdraget fokuserar på sitt representativa prov; direkt Story-AC bevaras. Explicita TF och deras verifierade FK/IFK/TK visas med hela kriteriet; mänskligt utfall kräver fortfarande G4. Risk- och blockerarurval bevaras. Indirekta krav/TK visas som ID/titel; fördjupa endast vid påverkan. All övrig grafhistorik strippas. Direkt resolves-AVV visas även om eget blockerarundantag gäller; explicita äldre påverkanstest visas separat, inte som Task-prov. Grupputdrag visar ett prefix och deduplicerar gemensamma fakta.
    - `--profile deep` *(för komplexa flöden, arkitekturkänslig kod och `strong`-modeller)*: Full spårbarhetsgren (`BEH` → `T` inkl. `US.ac` och relevanta `TK`), 1–2 hopp till angränsande beroenden, aktiva `DEP`/`RISK`, `BES`-historik och eventuella `AVV`/`CR`.
-   - `--profile review` *(för oberoende granskning i steg 12)*: Ursprungligt `BEH`, `FK`/`IFK`, `US` (`ac`), leveransskopade `TF` + aktuell `git diff` och testutfall. Utförarens egna chattresonemang utelämnas medvetet för att förhindra konfirmeringsbias.
+   - `--profile review` *(för oberoende granskning i steg 12)*: Samma bindande krav, risker, beslut, AVV och scope som lean; indirekt kravbakgrund som ID/rubrik, ändrade filer mot `--base <bas>`. Läs berörda diffar filvis och hämta utfall från CI. Utförarens egna chattresonemang utelämnas medvetet för att förhindra konfirmeringsbias.
 
-Om **Block 2** i ett `--profile lean`-utsnitt överskrider `lean_slice_max` i `config.yaml` varnar `work.py` direkt – en konkret signal om att Tasken är för grovt skuren och bör delas upp eller köras i `--profile deep` (budgeten mäts mot det uppgiftsspecifika Block 2 så att storleken på det fasta Block 1 inte skapar falsklarm).
+`slice` varnar när uppskattningen för Block 2 överskrider profilens budget. Mät exakt vid behov med `python tools/work.py measure <ID> --base <bas>` och tiktoken. Det fasta Block 1 räknas separat.
 
 ### 4.3 Körbarhet, byggmandat och komplexitetsmärkning (`low` vs `strong`)
 Metoden skiljer skarpt mellan fyra tillstånd så att en agent aldrig tjuvstartar kodning utanför mandat:
@@ -311,11 +315,11 @@ Metoden skiljer skarpt mellan fyra tillstånd så att en agent aldrig tjuvstarta
 - **Körbar & godkänd för genomförande (`work.py next`):** En Task erbjuds av `work.py next` **endast** när samtliga villkor är uppfyllda:
   1. `status` är uttryckligen `ready` (aldrig `draft` eller `rejected`),
   2. Taskens `delivery` (`LEV`) har aktivt byggmandat (`status: active`),
-  3. ingen **ej mergad** Git-gren (`task/<T-ID>-*`, kontrollerad med `--no-merged` mot `main`/`origin/main`) visar att uppgiften redan är påbörjad av en annan session/agent,
+  3. ingen **ej mergad** Git-gren (`task/<T-ID>[-namn]` eller `task/<T-ID>+<T-ID>-namn`, kontrollerad med `--no-merged` mot `main`/`origin/main`) visar att uppgiften redan är påbörjad av en annan session/agent,
   4. samtliga direkta hårda `depends_on` är klara, och
   5. inga direkta eller **ärvda** hårda blockerare finns längs `EP ← US ← T` eller `TK ← T` — inklusive samtliga ofärdiga hårda `depends_on` (`EP`, `US`, `TK`, `T`, `DEP`, `ARK`), öppna `AVV`, ej godkända `ARK` samt öppna `BES` på berörda `FK`, `US`, `TK` eller `ARK`.
 
-När `work.py next` ger noll körbara Tasks visar det sektionen **Närmast att låsa upp** (Tasks i `in_review`, öppna `AVV` utan rättnings-Task och oblockerade `draft`-Tasks). `work.py plan` använder samma beroendearv för både `US` och `T`, skiljer pågående/`in_review`-Tasks från körbara spår, redovisar externa mjuka beroenden (`soft`) och markerar tydligt när en `T` blockeras av en inaktiv (`draft`) leveransskiva.
+För en gemensam arbets-PR kan `ready`-Tasks med gruppinterna beroenden väljas utöver `next` enligt §7. När kodkön är tom visar `status`/`next` även kvarvarande G3/G4-prov och ägaracceptans, samt blockerare och rättningsbehov. `work.py plan` använder samma beroendearv för både `US` och `T`, skiljer pågående/`in_review`-Tasks från körbara spår, redovisar externa mjuka beroenden (`soft`) och markerar tydligt när en `T` blockeras av en inaktiv (`draft`) leveransskiva.
 
 För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en rekommenderad modellnivå (`tier`) ur grafen (med respekt för ev. manuell `min_tier` på noden):
 - **`low`** när `write_scope` är isolerat till en modul, inga delade kontrakt eller databasscheman ändras, inga externa `DEP`, globala `IFK` eller höga/kritiska `RISK` berörs och automatiserade `TF` finns på plats.
@@ -327,7 +331,7 @@ För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en re
 | **Arkitektur, drift & testdesign (Steg 6–10)** | Stark modell (`context --phase arch`) + korsgranskning | Datamodell, backend/drift-checklista, alternativ för `BES`, risker och negativa `TF`. |
 | **Avgränsad implementation (Steg 11, `tier: low`)** | Snabb `low`-modell (`slice --profile lean`) | Fokuserad kodning inom `write_scope` mot färdigt `verify_cmd`. |
 | **Komplex/kritisk implementation (Steg 11, `tier: strong`)** | Stark modell (`slice --profile deep`) | Betalning, auth, migrering, delade kontrakt och hög risk. |
-| **Verifiering & PR-review (Steg 12)** | Motsatt modellfamilj / ny session (`slice --profile review`) | Oberoende granskning mot krav + minst ett eget negativt prov. |
+| **Verifiering & PR-review (Steg 12)** | Motsatt modellfamilj / ny session (`slice --profile review`) | Oberoende granskning mot krav och verifierade utfall enligt §3.6. |
 
 ### 4.4 Graf- och kvalitetshygien i `work.py validate` och `check-scope`
 `validate` håller modellen frisk över tid utan manuell detaljgranskning av råfiler:
@@ -339,7 +343,7 @@ För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en re
   - Alla tillämpliga krav (`US`, `FK`, `IFK`) i aktiv leverans samt de höga/kritiska `RISK` som berör leveransen (via `RISK.affects` eller leveransens `TK`/`ARK`/`TF`) har minst ett kopplat `TF` (`verifies` / `validates` / `mitigates`).
 - Alla `read_refs` på `ready`-markerade Tasks existerar på disk, och inga `summary`-fält överskrider `max_summary_chars` eller innehåller kodblock (` ``` `).
 
-`check-scope <T-ID>` kontrollerar unionen av **committade** ändringar (`<base>...HEAD`), **ocommittade** ändringar i arbetskopian (`HEAD`) samt **untracked** ej ignorerade filer mot Taskens `write_scope`, och säkerställer att ingen produktionskod importerar från `spikes/`.
+`check-scope <T-ID> [<T-ID> ...]` kontrollerar valda Tasks samlade `write_scope` och unionen av **committade** ändringar (`<base>...HEAD`), **ocommittade** ändringar i arbetskopian (`HEAD`) samt **untracked** ej ignorerade filer samt säkerställer att ingen produktionskod importerar från `spikes/`.
 
 ---
 
@@ -349,14 +353,14 @@ För varje godkänd, körbar Task beräknar `work.py next` deterministiskt en re
 Ingen kunskap får låsas in i ett enskilt AI-verktygs chattminne. Varje ny session – oavsett om man byter verktyg, modellfamilj eller återupptar arbetet dagen efter – startar med samma tre deterministiska steg:
 1. `python tools/work.py status` för att se aktiv leveransskiva, öppna beslut/avvikelser och godkända, lediga Tasks. *(Kör `python tools/work.py contract` endast om sessionen inte därefter kör `slice`, eftersom `slice` redan levererar hela §7-kontraktet i Block 1.)*
 2. `python tools/work.py slice <ID> --profile <lean|deep|review>` för att ladda exakt de krav, acceptansvillkor, arkitekturregler, ärvda blockerare, referenser och det korta agentkontrakt (§7) som gäller uppgiften.
-3. Vid fortsatt arbete på en befintlig gren (`task/T-xxx-...`): kontrollera faktisk kodstatus med `git status`, `git log --oneline <bas>..HEAD`, `git diff <bas>...HEAD` och kör `verify_cmd`.
+3. Vid fortsatt arbete, kontrollera grenens status och ändrade filer enligt §7. Återanvänd giltiga resultat enligt §3.6.
 
-Använd målgrenen för aktuell PR som `<bas>`. Vid staplade PR:er ska beroendet på föregående gren framgå. Efter ändring av basen körs berörda kontroller igen. CI kör matrisvalidering, Python-tester, bygge, lint, applikationstester och rapport. Kör webbläsarprov för leveranser med UI både via isolerad HTTP och lokal fil. Dokumentera uteblivna prov som ej körda.
+Använd målgrenen för aktuell PR som `<bas>`. Ange föregående gren vid staplade PR:er. CI väntar tills PR:en är redo för granskning. Vid G4 körs samlad JS-, metod- och webbläsarregression. För denna fristående offline-HTML körs lokal fil med nät av/på en gång vid leverans. HTTP provas och redovisas separat endast vid konkret HTTP-relaterat krav eller risk. Dokumentera uteblivna prov som ej körda.
 
 ### 5.2 Disciplinerad exekvering och ren kodgren mot scope creep
-- **Ren kodgren per Task (ingen krock med `matrix/`):** En gren `task/T-014-payment-webhook` (gärna öppen Draft PR) rör **enbart** kod och tester inom Taskens `write_scope` — aldrig `matrix/`. Därmed undviks både `check-scope`-krockar och merge-konflikter i `matrix/` vid parallella Tasks. `work.py next` känner igen **ej mergade** `task/<T-ID>-*`-grenar mot `main`/`origin/main` (`--no-merged`) och undviker dubbelbokning. `EV`, ev. `AVV` och `status: done` bokförs i `matrix/` på `main` (eller i en separat styrningscommit efter godkänd `check-scope` på kod-PR:en); `T.status: in_progress` är valfritt på `main` och sätts aldrig på task-grenen.
+- **Ren arbetsgren per sammanhängande funktion:** `task/T-014+T-015-funktion` listar en eller flera Tasks i samma aktiva LEV, i beroendeordning. En Task är en arbetsenhet, inte en PR. CI nekar okända/avslutade Tasks, andra leveranser och olösta blockerare utanför gruppen. Scope är unionen av valda Tasks; aldrig `matrix/` på arbetsgrenen. `next` känner igen varje ID i ej mergade grenar. Efter merge registreras berörda EV/AVV/status i en samlad integrationscommit; varje avslutad Task har eget direkt EV-belägg, men samma EV kan länka flera Tasks med styrkta utfall.
 - **Hård `write_scope`-disciplin:** `work.py check-scope` fångar committade, ocommittade och ospårade (`untracked`) filer utanför `write_scope`. Om en fil utanför `write_scope` behöver ändras stannar modellen och rapporterar `BLOCKERAD: SCOPE`.
-- **Oberoende granskning och nödstopp mot dyra loopar:** Granskning i steg 12 sker med `--profile review` (i ny kontext och gärna annan modellfamilj) inklusive minst ett eget negativt prov. Om samma testfall eller `AVV` misslyckas **2 gånger i rad** avbryts gissningsloopen, läget dokumenteras på PR:en och uppgiften eskaleras till starkare modell eller produktägaren.
+- **Oberoende granskning och nödstopp mot dyra loopar:** Granskning i steg 12 sker med `--profile review` (i ny kontext och gärna annan modellfamilj) med riskstyrda kompletteringar enligt §3.6. Om samma testfall eller `AVV` misslyckas **2 gånger i rad** avbryts gissningsloopen, läget dokumenteras på PR:en och uppgiften eskaleras till starkare modell eller produktägaren.
 
 ### 5.3 Agil ändringshantering utan nya årsringar (`CR` + tvåskiktad `impact`)
 Krav, beslut och insikter får och ska kunna ändras under resans gång – men aldrig genom tysta specialfall direkt i koden:
@@ -373,13 +377,13 @@ Krav, beslut och insikter får och ska kunna ändras under resans gång – men 
 | Risk | Motåtgärd i v0.6.5 |
 |---|---|
 | **Årsringar och spagettikod återuppstår** | Hela målbilden (`BEH`/`FK`/`IFK`) kopplas till en sammanhängande `ARK`/`TK` i Horisont A innan funktionell produktionskod byggs, och ändringar går via `CR` + tvåskiktad `impact`. |
-| **Tjuvstart, dubbelbokning eller förbigångna blockerare** | `work.py next` kräver `status: ready`, aktiv `LEV`, ingen öppen `task/<T-ID>-*`-gren samt noll direkta eller ärvda hårda blockerare (`EP → US → T`, `TK → T`, öppna `AVV`/`BES`, olåsta `ARK`). |
-| **`write_scope`-krock med `matrix/`** | Task-grenen (`task/T-xxx-*`) rör bara kod/tester inom `write_scope`; `next` läser aktiva task-grenar i Git och `EV`/`done` bokförs vid granskning/merge. |
+| **Tjuvstart, dubbelbokning eller förbigångna blockerare** | `work.py next` kräver `status: ready`, aktiv `LEV`, ingen öppen gren som listar Task-ID:t samt noll direkta eller ärvda hårda blockerare (`EP → US → T`, `TK → T`, öppna `AVV`/`BES`, olåsta `ARK`). |
+| **`write_scope`-krock med `matrix/`** | Arbetsgrenen listar Tasks och rör bara kod/tester inom deras samlade `write_scope`; `next` läser aktiva task-grenar i Git och `EV`/`done` bokförs vid granskning/merge. |
 | **Statusglidning och oavgjorda `OR`-grenar** | Låst statusmaskin per nodtyp (§3.5) validerad av `validate`; `OR`-val pekar ut vinnaren via `BES` och sätter förlorande alternativ till `status: rejected`. |
 | **Blinda fläckar i `slice` eller `LEV`-läckage** | `slice` skriver alltid ut `US.ac`, inkluderar ärvda blockerare och risker (inkl. `RISK.affects`), hämtar `TK` via både `TF`-snitt och `satisfies`/`derives` samt leveransfiltrerar `TF` i alla profiler. |
 | **Blinda fläckar vid ändring av delade `TK`/`ARK`** | `impact` skiljer direkt påverkan (inkl. `TF → US → T/EV/ACC`) från potentiell påverkan (`TK`/`ARK` och nedströms `TK` → `FK`/icke-global `IFK` ← `US`) utan helprojektsexplosion via globala `IFK`. |
 | **Blinda fläckar inom backend och drift** | Obligatorisk 6-punkts Backend- & Driftchecklista i `context --phase arch` samt krav på 2–3 tydliga alternativ i klartext inför produktägarens `BES`. |
-| **Scope creep under kodning (inkl. ocommittade filer)** | Låst `write_scope` per Task, maskinell kontroll med `work.py check-scope` på committade, ocommittade och untracked filer samt strikt förbud mot import från `spikes/`. |
+| **Scope creep under kodning (inkl. ocommittade filer)** | Låst `write_scope` per Task och gruppens uttryckliga union, maskinell kontroll med `work.py check-scope` på committade, ocommittade och untracked filer samt strikt förbud mot import från `spikes/`. |
 | **Spårbarhetsteater (tomma `LEV-00`-tester eller falskt design-`BES`)** | `LEV-00` (`bootstrap: true`) undantas från affärsrisk-`TF`; aktiva leveranser kräver `TF` för berörda krav/risker och explicit `category: design` (direkt eller ärvt via `EP`/UI-`ARK`). |
 | **Konfirmeringsbias och dyra rättningsloopar** | `--profile review` döljer utförarens chattresonemang och körs i ny kontext; max 2 rättningsförsök på samma test/`AVV` före stopp och eskalering. |
 | **Synkdrift mellan metod och agentkontrakt** | Agentkontraktet (§7) ligger inbakat i denna fil och extraheras maskinellt av `work.py`. |
@@ -391,15 +395,12 @@ Krav, beslut och insikter får och ska kunna ändras under resans gång – men 
 *Detta avsnitt är det normativa kontraktet för alla AI-modeller och verktyg. `tools/work.py contract` och `tools/work.py slice` läser automatiskt innehållet mellan markörerna nedan så att agenter inte behöver läsa hela specifikationen.*
 
 <!-- AGENT-CONTRACT:START -->
-### AGENTKONTRAKT v0.6.5 (Gäller alla AI-verktyg och modeller)
+### AGENTKONTRAKT v0.6.5
 
-1. **Läs alltid via `work.py`:** Starta varje ny session med `python tools/work.py status` och hämta uppgiftskontext via `python tools/work.py slice <ID> --profile <lean|deep|review>` (eller `context --phase arch` vid arkitekturarbete). Läs aldrig in hela `matrix/` i onödan.
-2. **Helhet och aktivt leveransmandat före produktionskod:** Kräv komplett och godkänd baslinje enligt G0–G1 före produktkod, och arbeta enbart på lediga `ready`-Tasks från `python tools/work.py next` inom en aktiv leveransskiva utan ärvda blockerare. Använd `spikes/` för engångstester och importera **aldrig** något från `spikes/` in i produktionskod.
-3. **Korta texter och låsta statusar i matrisen:** Skriv enbart korta formuleringar (`summary`, 1–3 meningar), giltiga statusvärden (§3.5) och `refs` i `matrix/*.yaml` – aldrig kodblock eller långa rapporter. Kör alltid `python tools/work.py validate` efter ändringar i `matrix/`.
-4. **Strikt `write_scope` på ren kodgren:** Arbeta i en dedikerad gren (`task/T-xxx-...`) och ändra enbart filer inom Taskens `write_scope` (rör inte `matrix/` på task-grenen; `EV` och `status: done` registreras vid granskning/merge). Utför ingen oombädd refaktorering.
-   - Behöver en fil utanför `write_scope` ändras: stanna och rapportera `BLOCKERAD: SCOPE`.
-   - Upptäcks ett fel i krav eller arkitektur: stanna och rapportera `BLOCKERAD: KRAV/CR` istället för att lappa runt i koden.
-5. **Fortsätta på pågående gren:** Kör alltid `git status`, `git log --oneline <bas>..HEAD`, `git diff <bas>...HEAD` och `verify_cmd` först. Lita aldrig på gamla chattminnen. Gör delcommits vid gröna delsteg och skriv beslut/blockeringar till PR:en eller repot.
-6. **Verifiering och nödstopp:** Kör uppgiftens riktade `verify_cmd` och `python tools/work.py check-scope <T-ID>` (som även kontrollerar ocommittade och ospårade filer) före överlämning. Om samma test eller `AVV` faller **2 gånger i rad**: sluta gissa, dokumentera felet och eskalera till starkare modell eller produktägaren.
-7. **Överlämning och avslut.** Följ §3.6. Kontrollera berörda importerande moduler. Kör kombinationsprov enligt §3.7 på rätt nivå, inte hela leveranssviten i varje Task. Markera pågående granskning med `in_review`. Kontrollera evidens och omprov innan `done`. Reservera ACC för produktägaren. Generera läsvyn med `python tools/work.py report`.
+1. Orientera med `work.py status` **eller** `next` när uppgift saknas. Hämta ett `slice <ID[+ID]> --profile lean|review|deep`; `plan` endast vid gruppberoenden, arkitektur via `context --phase arch`. Läs selektivt.
+2. Kräv G0–G1: godkänd baslinje, aktiv LEV och lediga ready-Tasks. Samla närliggande Tasks i beroendeordning i **en** `task/T-014+T-015-funktion`. Kontrollera claims; endast tidigare gruppmedlem får lösa hårt beroende.
+3. Matris: korta unika sammanfattningar, giltiga statusar/refs; `validate` vid matrisändring. Registrera gemensamt mandat före arbetsgrenen om det saknas; efter review en samlad integration av status/EV, direkt belägg per Task. Ingen PR per intern övergång.
+4. Arbetsgren: endast unionen av write_scope, inga matrisändringar eller import från spikes/. Vid scope- eller kravfel stanna: BLOCKERAD SCOPE/KRAV. Återuppta befintlig claim, kontrollera git status och riktig bas/diff; läs relevanta ändringar en gång.
+5. Kör riktade verify_cmd och en samlad check-scope mot riktig bas. Granska oberoende med review-utdrag; återanvänd belägg för samma revision/bas/omfattning, komplettera konkreta risker. Två likadana fel: dokumentera och eskalera.
+6. G2: in_review före done; G3 ett representativt flöde; G4 samlad regression och mänskliga scenarier med utfall per TF. Följ status/next även när kodkön tom, report vid leverans. ACC endast produktägaren.
 <!-- AGENT-CONTRACT:END -->
