@@ -120,7 +120,7 @@
   title: Följa förlopp över periodgränser
   summary: Jämför två årshjul och växla mellan månad, kvartal och 24 månader i Gantt. Vid återgång till ett år finns
     hela aktiviteten kvar.
-  status: in_progress
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-042
@@ -183,7 +183,7 @@
   type: US
   title: Dela tidsplanen som SVG
   summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
-  status: in_progress
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-045
@@ -395,7 +395,7 @@
   summary: Arbete 20 december–10 januari, idag 5 januari inom 24-månadersperioden. Visa sammanhängande Gantt över
     24 månader och återgå till en månad. Ett obrutet intervall och exakt en markering på 5 januari i tvåårsperioden.
     Samma start och slut efter återgång.
-  status: ready
+  status: done
   delivery: LEV-02
   level: functional
   verifies:
@@ -452,7 +452,7 @@
   title: Gantt i SVG
   summary: Överlappande aktiviteter med kända aktörer i vald Ganttperiod. Avbryt uttag, exportera igen och öppna
     SVG separat. Period, intervall och aktörer matchar utsnittet även vid samtidighet. Avbrottet ändrar inget.
-  status: draft
+  status: done
   delivery: LEV-02
   level: system
   verifies:
@@ -1273,5 +1273,25 @@
   retests:
   - AVV-006
 
-
-
+- id: EV-021
+  type: EV
+  title: G3-verifiering US-018 (periodjämförelse)
+  summary: CI PR #16 run 51225880755 verifierade US-018/TF-042 via file:// offline på 2e9ded1 (jämförelse, Gantt och återgång med bevarad JSON). Alex granskade körloggen och omprovade 5/5 layoutprov på a78c435 inklusive 5 januari och 22 kalenderdagar. Nytt lokalt browserprov blockerat av saknad Chromium.
+  status: verified
+  delivery: LEV-02
+  revision: 2e9ded1ba128cef7b10042197e41a07e9c6d6886
+  result: pass
+  review_ref: Alex oberoende G3-granskning 2026-12-23 (CI 51225880755 och riktat layoutprov a78c435; Ganttflöde oförändrat)
+  evidences:
+  - TF-042
+- id: EV-022
+  type: EV
+  title: G3-verifiering US-020 (Gantt SVG)
+  summary: CI PR #16 run 51225880755 verifierade US-020/TF-045 i faktisk lokal HTML och fristående SVG (offline=True). Alex granskade logg och oförändrad exportkod samt omprovade 3/3 Gantt-SVG-enhetsprov på a78c435. Nytt lokalt browserprov blockerat av saknad Chromium.
+  status: verified
+  delivery: LEV-02
+  revision: 2e9ded1ba128cef7b10042197e41a07e9c6d6886
+  result: pass
+  review_ref: Alex oberoende G3-granskning 2026-12-23 (CI 51225880755 och riktat exportprov a78c435)
+  evidences:
+  - TF-045
