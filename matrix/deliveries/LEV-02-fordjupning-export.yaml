@@ -2,7 +2,7 @@
   type: LEV
   title: Fördjupning och fler presentationsformat
   summary: Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.
-  status: active
+  status: in_review
   order: 2
   legacy_ref: LEV-005
   verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
@@ -65,7 +65,7 @@
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
     och fortsätta utan att flytta aktiviteter.
-  status: in_progress
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-039
@@ -376,7 +376,7 @@
   title: Två årshjul
   summary: Två kalenderår med ett arbete 20 december–10 januari. Visa båda hjulen och återgå till det första. Rätt
     utsnitt i varje hjul, endast ett idag och en aktivitet med oförändrade datum.
-  status: ready
+  status: done
   delivery: LEV-02
   level: functional
   verifies:
@@ -574,7 +574,7 @@
   summary: LEV-02 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
     utan nät, kontrollera även anrop med nät. Samma data och exportinnehåll. Inga externa planöverföringar och ingen
     förlorad lokal funktion.
-  status: in_progress
+  status: done
   delivery: LEV-02
   level: system
   verifies:
@@ -614,7 +614,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna Gantt i SVG
     och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller externa hämtningar
     från namn.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -678,7 +678,7 @@
   title: Månad och kvartal i Gantt
   summary: 30 mars–2 april, idag 7 maj. Byt mellan mars, april, Q1, Q2 och år i Gantt. Rätt två dagar i varje delperiod,
     hela intervallet i året. Idag i Q2 och år, ingen dubblett.
-  status: ready
+  status: done
   delivery: LEV-02
   level: system
   verifies:
@@ -695,7 +695,7 @@
     dold vy med båda exportvalen. Öppna varje uttag separat. Linjer från slut till start för båda sambanden exakt
     när exportvalet är på. Oförändrade datum, vy och antal arbeten. När tabell finns jämför även alla dess rader
     före och efter.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -1494,7 +1494,7 @@
   title: Separera aktörsvarningssymbol från aktivitetsnummer
   summary: Flytta varningssymbolen inom diagrammens befintliga geometri så aktivitetsnummer och varning inte skymmer varandra i täta hjul och Gantt, inklusive delade SVG-geometrier (TF-028/083/084). Ingen ändring av plan, varningsregler eller exportformat.
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-023
   resolves:
@@ -1510,3 +1510,42 @@
   - src/vyer/gantt.js
   - tests/offline.py
   verify_cmd: npm run build && python tests/offline.py --file --check warning-geometry
+- id: EV-033
+  type: EV
+  title: Omprov av varningssymboler i hjul och Gantt
+  summary: 'T-030 och AVV-009. Åtta kontroller utan överlapp vid 50 aktiviteter på 5 och 10 spår i båda vyerna och fristående SVG. US-023/TF-039 godkänt även på integrationen med nät av och på. Läsproven kvarstår.'
+  delivery: LEV-02
+  status: verified
+  revision: f368860ffbc1c364f9aca23128c06204efbc73d8
+  result: pass
+  review_ref: 'Alex oberoende granskning, PR #28, CI run 51300164339. Samma träd 99f9ee0e på 34717d3.'
+  evidences:
+  - T-030
+  - TF-039
+  retests:
+  - AVV-009
+- id: EV-034
+  type: EV
+  title: Årsskifte, Ganttperioder och fristående SVG
+  summary: 'TF-041/062 rätt årsdelar 12 och 10 dagar, mars/april och Q1/Q2 två dagar vardera, helår fyra, idag 7 maj utan dubblett. TF-058/066 exakt specialtext utan aktiva element eller hämtningar, korrekta ändpunkter för båda samband i fyra vy- och exportval, oförändrad plan.'
+  delivery: LEV-02
+  status: verified
+  revision: 34717d3e039bfff31eb1a5a36fa5967564d95f26
+  result: pass
+  review_ref: 'PR #28, efter merge. Lokalt Playwright-prov 2026-12-23, Chromium 143 file:// 1440×960. JSON via filväljare, båglängder och stapelbredder, öppnade SVG-filer och jämförda koordinater.'
+  evidences:
+  - TF-041
+  - TF-062
+  - TF-058
+  - TF-066
+- id: EV-035
+  type: EV
+  title: Lokal funktion och lika exportinnehåll med nät av och på
+  summary: 'TF-053 godkänt i båda nätlägena med sju flöden per läge utan oväntade anrop eller sidfel. Samma JSON, tre SVG-filer och identiska uppackade PowerPoint-delar för hjul, Gantt och tabell. G4 som helhet spärrad av dubblerade test-ID i test_work.py, mänskliga prov kvarstår.'
+  delivery: LEV-02
+  status: verified
+  revision: 34717d3e039bfff31eb1a5a36fa5967564d95f26
+  result: pass
+  review_ref: 'PR #28, efter merge. Lokal G4 2026-12-23, Chromium 143 file:// och kompletterande exportjämförelse. Bygge, lint, JS 58/58, Python 45/46, webbläsare 15/15 inklusive geometriprov.'
+  evidences:
+  - TF-053
