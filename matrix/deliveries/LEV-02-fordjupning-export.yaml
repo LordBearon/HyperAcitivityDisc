@@ -147,7 +147,7 @@
   title: Styra en lokal kopia
   summary: Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller radera
     kopian. Om lagring inte fungerar återstår JSON.
-  status: draft
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-043
@@ -411,7 +411,7 @@
     omladdning och byte till B var för sig. Ändra utan återaktivering och öppna igen. Endast neutralt erbjudande
     om öppning eller radering, varken namn eller annat innehåll före öppning. Första ändringen finns kvar, inga
     senare ändringar skrivs i något av de tre fallen.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -430,7 +430,7 @@
   summary: A som lokal kopia och separat JSON samt orelaterad lagringspost. Radera utan att öppna, starta om, läs
     JSON och prova nekad skrivning. Ingen fråga om borttagen A. Övrig post och JSON intakta. Vid fel finns arbetet
     kvar och filvägen erbjuds utan falskt sparbesked.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -598,7 +598,7 @@
   summary: Aktivitetsnamn med citattecken, & och vinkelparenteser samt kontroll av resursanrop. Öppna den lokala
     kopian efter aktivt val och jämför med inmatningen. Exakt samma tecken visas som text. Inga aktiva element eller
     externa hämtningar från namn.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -745,7 +745,7 @@
   summary: DEP-004 och DEP-007 klara, sparad A och öppen B. Aktivera lagring på nytt, avböj ersättning och prova
     även en nyare lokal kopia. A förblir intakt, inget falskt sparbesked. B kan sparas som fil. Exakt överskrivningsregel
     följer DEP-007.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -810,7 +810,7 @@
   title: Lokal kopia går inte att läsa
   summary: Skadad lokal kopia samt giltig JSON i stödd miljö. Välj öppna, återgå efter felet och läs in JSON. Ingen
     delvis öppnad plan och ingen automatisk skrivning. Filen återställer arbetet.
-  status: draft
+  status: done
   delivery: LEV-02
   level: integration
   verifies:
@@ -1074,7 +1074,7 @@
     kopian. Om lagring inte fungerar återstår JSON. Tillför local-copy.test.js för lokal kopia/radering/fel; lägg
     till story-selektion US-019 (TF-043).
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-019
   test_refs:
@@ -1095,6 +1095,7 @@
   depends_on:
   - target: T-007
     hardness: hard
+  pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/24
 - id: T-022
   type: T
   title: Dela tidsplanen som SVG
@@ -1427,3 +1428,21 @@
   evidences:
   - T-019
   - TF-038
+- id: EV-029
+  type: EV
+  title: G2/G3-verifiering av T-021 och TF-043/044/055/072/079 (US-019)
+  summary: 'Oberoende granskning på PR #24 (14dba6a, CI run 51279271705) verifierade 56/56 JS-tester, check-scope,
+    file:// US-019 (offline=True) samt 2/2 dödade mutationer (konfliktskydd och neutral återstart).'
+  status: verified
+  delivery: LEV-02
+  revision: 14dba6ae2f6cfcebcf0f138124aedee169fbf137
+  result: pass
+  review_ref: 'Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #24, CI run 51279271705, 2/2 mutationer
+    dödade, file:// US-019 PASS)'
+  evidences:
+  - T-021
+  - TF-043
+  - TF-044
+  - TF-055
+  - TF-072
+  - TF-079
