@@ -57,3 +57,11 @@
   status: closed
   blocks:
   - TF-053
+
+- id: AVV-009
+  type: AVV
+  title: Aktörsvarning skymmer aktivitetsnummer i tät plan
+  summary: Reproducerat i PR #27 på 3075832b6e5847eac0a4ef59808d828060d2690d vid 1440×960 med 50 aktiviteter/5 och 10 spår. 50/50 nummer överlappar sin egen varning i båda vyer. Berör TF-028/083/084 (öppna läsprov). Rättelse inom befintligt leveransmandat (PO 2026-12-23 09:56 Europe/Stockholm (08:56 UTC)).
+  status: open
+  blocks:
+  - T-030

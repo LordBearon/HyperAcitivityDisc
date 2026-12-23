@@ -2,7 +2,7 @@
   type: LEV
   title: Fördjupning och fler presentationsformat
   summary: Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.
-  status: in_review
+  status: active
   order: 2
   legacy_ref: LEV-005
   verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
@@ -65,7 +65,7 @@
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
     och fortsätta utan att flytta aktiviteter.
-  status: done
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-039
@@ -1499,3 +1499,25 @@
   - TF-053
   retests:
   - AVV-008
+
+- id: T-030
+  type: T
+  title: Separera aktörsvarningssymbol från aktivitetsnummer
+  summary: Flytta varningssymbolen inom diagrammens befintliga geometri så aktivitetsnummer och varning inte skymmer varandra i täta hjul och Gantt, inklusive delade SVG-geometrier (TF-028/083/084). Ingen ändring av plan, varningsregler eller exportformat.
+  delivery: LEV-02
+  status: ready
+  implements:
+  - US-023
+  resolves:
+  - AVV-009
+  test_refs:
+  - TF-039
+  read_refs:
+  - src/vyer/wheel.js
+  - src/vyer/gantt.js
+  - src/vyer/links.js
+  write_scope:
+  - src/vyer/wheel.js
+  - src/vyer/gantt.js
+  - tests/offline.py
+  verify_cmd: npm run build && python tests/offline.py --file --check warning-geometry
