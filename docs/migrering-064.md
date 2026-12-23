@@ -1,6 +1,6 @@
 # HyperActivityDisc · migrering till v0.6.4
 
-[Metod](AI-driven_krav-_och_leveransstyrning_v0.6.4.md) · [Krav](../matrix/02-krav.yaml) · [Leveranser](../matrix/deliveries/) · [Beslut och beroenden](../matrix/03-arkitektur.yaml)
+[Metod](AI-driven_krav-_och_leveransstyrning_v0.6.5.md) · [Krav](../matrix/02-krav.yaml) · [Leveranser](../matrix/deliveries/) · [Beslut och beroenden](../matrix/03-arkitektur.yaml)
 
 ## Återstart
 
@@ -47,3 +47,6 @@ Mål: färre ställen att ändra, mindre kontext och samma styrningsskydd. Bas: 
 På LEV-02, `--base HEAD` (ingen diff), mätte `o200k_base`: T-016 lean 3 242 tokens totalt, varav Block 2 1 996; T-025 lean 3 981 totalt, varav Block 2 2 735 > 2 500. T-025 deep 6 632 totalt, varav Block 2 5 386. Den senare Tasken bör delas innan den blir körbar (separera diagram från redigerbar tabell och kombinationsprov, behåll samtliga AC/TF). Ingen nedskärning av obligatoriskt underlag i denna ändring. Faktisk total modellförbrukning och review-diffens kostnad är inte mätta.
 
 **Förvaltning:** `work.py` är enda CLI; `schema` äger status och länkriktning, `graph` inläsning och traversering, `dependencies` blockerare, `gates` G0–G5, `validation` kontrollordning, `context` utsnitt och mätning, `planning` körbarhet, `scope` git- och importkontroller, `reporting` läsvyer, `cli` kommandon. Metodtexten är normativ och checklistan hämtas därifrån. En framtida metodändring ska först ändra sin ägare, sedan berörda prov. Inga nya projektspecifika styrningslager.
+
+## v0.6.5 · Leveransdriven verifiering
+Rättelserna på PR #10 och #11 är basen för denna revision. G2 kräver direkt granskad Task-evidens; G3 ett representativt sammanhängande Story-prov; G4 behåller alla planerade testfall och produktägarens acceptans. Testreferenser bevarar spårbarhet utan att bli fullständiga provpaket per Task. Riktade `verify_cmd` används på respektive T/US/LEV. CI kör inte längre samma fullsvit vid både push och PR. Under en draft-PR kontrolleras bara berörda metod-/matris-/testdelar. Använd manuell Verify med `verification_id` för planerad Story eller LEV. Ingen status eller historisk evidens ändras genom denna metodrevision.

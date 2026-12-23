@@ -1,14 +1,29 @@
-"""Playwright checks of the standalone build. HTTP by default, --file on permitted hosts."""
+"""Playwright checks of the standalone build. --story selects one flow; --file uses local HTML."""
+import argparse
+from datetime import datetime
 import json
+import math
+import tempfile
 from pathlib import Path
 import shutil
-import sys
 import xml.etree.ElementTree as ET
 
-from playwright.sync_api import sync_playwright, expect
-
 HTML = Path(__file__).resolve().parents[1] / "dist/hyperactivitydisc.html"
-FILE = "--file" in sys.argv
+# Representative browser flows, one TF per Story; the comprehensive exercise
+# above stays the delivery regression. These checks are technical evidence,
+# not a substitute for review or the human reading/acceptance tests.
+STORY_CASES = {
+    "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
+    "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
+}
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--file", action="store_true")
+parser.add_argument("--story", choices=STORY_CASES)
+parser.add_argument("--list-stories", action="store_true")
+args = parser.parse_args()
+FILE = args.file
 URL = HTML.as_uri() if FILE else "http://localhost/"
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -216,21 +231,207 @@ def exercise(p):
     assert p.evaluate("localStorage.length") == 0
 
 
+def exercise_story(p, story, allowed_navigation):
+    def click(text):
+        p.get_by_text(text, exact=True).first.click()
+
+    def load(data):
+        with p.expect_file_chooser() as picker:
+            click("Öppna JSON")
+        picker.value.set_files(dict(name="plan.json", mimeType="application/json",
+                                    buffer=json.dumps(data).encode()))
+
+    def save(confirm=True):
+        with p.expect_download() as download:
+            click("Spara JSON")
+        result = json.loads(download.value.path().read_text())
+        if confirm and p.get_by_text("Bekräfta sparad fil", exact=True).count():
+            click("Bekräfta sparad fil")
+        return result
+
+    raw_name = 'A <img src="https://example.invalid/probe"> & "B"'
+    data = sample(5)
+    data["activities"] = data["activities"][:2]
+    data["activities"][0].update(title="Möte", startDate="2028-05-01", endDate="2028-05-10")
+    data["activities"][1].update(title="Möte", startDate="2028-05-05", endDate="2028-05-15", trackIds=["0"])
+    if story == "US-011":
+        data["activities"][0].update(startDate="2028-03-30", endDate="2028-04-02")
+        data["activities"] = data["activities"][:1]
+        data["dependencies"] = []
+    if story in ("US-012", "US-013"):
+        data["activities"][0]["title"] = "A"
+        data["activities"][1]["title"] = "B"
+    if story == "US-012":
+        data["activities"][0]["actorIds"] = ["X", "Y"]
+        data["activities"][1]["actorIds"] = ["X", "Z"]
+    if story == "US-013":
+        data["activities"][0]["actorIds"] = ["X"]
+        data["activities"][1]["actorIds"] = ["Y"]
+    p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
+    p.goto(URL)
+    load(data)
+    expect(p.locator(".activity")).to_have_count(len(data["activities"]))
+    original = save()
+    for actual, fixture in zip(original["activities"], data["activities"], strict=True):
+        assert all(actual[key] == value for key,value in fixture.items())
+
+    if story == "US-010":
+        for apply in (False, True):
+            p.locator(".activity").first.click()
+            p.get_by_label("Start", exact=True).fill("2028-05-02")
+            p.get_by_label("Y", exact=True).set_checked(True)
+            p.get_by_label("Z", exact=True).set_checked(False)
+            click("Bekräfta" if apply else "Avbryt")
+            changed = save()
+            expected = json.loads(json.dumps(original))
+            if apply:
+                expected["activities"][0].update(startDate="2028-05-02", actorIds=["X", "Y"])
+            assert changed == expected
+    elif story == "US-011":
+        # Verify the actual rendered arc endpoints against the fixture's day
+        # offsets, not just activity visibility or a separate date helper.
+        p.get_by_title("Nästa år").click()
+        expect(p.locator("[data-number]")).to_have_count(0)
+        expect(p.locator('svg circle[fill="#ff7b71"]')).to_have_count(0)
+        p.get_by_title("Föregående år").click()
+        for period, offsets, day_count, today in [
+            ("1", (89, 91), 91, False), ("2", (0, 2), 91, True),
+            ("3", None, 92, False), ("4", None, 92, False), ("0", (89, 93), 366, True)
+        ]:
+            p.get_by_label("Period", exact=True).select_option(period)
+            expect(p.locator("[data-number]")).to_have_count(int(offsets is not None))
+            expect(p.locator('svg circle[fill="#ff7b71"]')).to_have_count(int(today))
+            expect(p.locator(".activity").first).to_contain_text("2028-03-30 – 2028-04-02")
+            if offsets is not None:
+                # SVG is square, with its calendar January at the top.
+                size = float(p.locator("svg.wheel").get_attribute("viewBox").split()[2])
+                center = size / 2
+                path = p.locator('[data-number="1"] > path').first.get_attribute("d").split()
+                def assert_day(x, y, offset):
+                    angle = math.atan2(x-center, center-y)
+                    expected = 2*math.pi*offset/day_count
+                    assert math.isclose(math.cos(angle), math.cos(expected), abs_tol=1e-8)
+                    assert math.isclose(math.sin(angle), math.sin(expected), abs_tol=1e-8)
+
+                for point, offset in zip((path[1], path[-1]), offsets):
+                    assert_day(*map(float, point.split(",")), offset)
+                if today:
+                    marker = p.locator('svg circle[fill="#ff7b71"]')
+                    assert_day(float(marker.get_attribute("cx")), float(marker.get_attribute("cy")),
+                               36 if period=="2" else 127)
+        assert save() == original
+    elif story == "US-012":
+        for mode in ("Årshjul", "Gantt", "Årshjul"):
+            click(mode)
+            expect(p.locator("[data-number]")).to_have_count(2)
+            for i, activity in enumerate(original["activities"]):
+                number = i+1
+                item = p.locator(f'[data-number="{number}"]')
+                expect(item).to_have_count(1)
+                expect(item.locator("title")).to_have_text(f"{activity['title']} · Spår 0")
+                row = p.locator(".activity").nth(i)
+                expect(row).to_contain_text(f"{number}  {activity['title']}")
+                expect(row).to_contain_text(f"{activity['startDate']} – {activity['endDate']}")
+                expect(row).to_contain_text("Spår 0 · "+", ".join(activity["actorIds"]))
+                row.click()
+                expect(p.get_by_label("Aktivitet", exact=True)).to_have_value(activity["title"])
+                expect(p.get_by_label("Start", exact=True)).to_have_value(activity["startDate"])
+                expect(p.get_by_label("Slut", exact=True)).to_have_value(activity["endDate"])
+                for track in range(5):
+                    assert p.get_by_label(f"Spår {track}", exact=True).is_checked() == (track==0)
+                for actor in ("X", "Y", "Z"):
+                    assert p.get_by_label(actor, exact=True).is_checked() == (actor in activity["actorIds"])
+                click("Avbryt")
+            assert save() == original
+    elif story == "US-013":
+        for start, end, warning in [
+            ("2028-05-09", "2028-05-15", True), ("2028-05-10", "2028-05-15", False),
+            ("2028-05-11", "2028-05-15", False), ("2028-04-01", "2028-04-20", True)
+        ]:
+            p.locator(".activity").nth(1).click()
+            p.get_by_label("Start", exact=True).fill(start)
+            p.get_by_label("Slut", exact=True).fill(end)
+            click("Bekräfta")
+            expected = json.loads(json.dumps(original))
+            expected["activities"][1].update(startDate=start, endDate=end)
+            assert save() == expected
+            for index in (0, 1):
+                p.locator(".activity").nth(index).click()
+                dialog = p.locator("dialog")
+                expect(dialog).to_contain_text("A → B")
+                assert ("Datumavvikelse" in dialog.inner_text()) == warning
+                if index == 1:
+                    assert p.get_by_label("1 · A", exact=True).is_checked()
+                else:
+                    assert not p.get_by_label("2 · B", exact=True).is_checked()
+                click("Avbryt")
+    elif story in ("US-014", "US-015"):
+        p.locator(".activity").first.click()
+        p.get_by_label("Aktivitet", exact=True).fill(raw_name)
+        click("Bekräfta")
+        expect(p.locator(".activity").first).to_contain_text(raw_name)
+        expect(p.locator("img, iframe, object, embed, script[src]")).to_have_count(0)
+        expected = json.loads(json.dumps(original))
+        expected["activities"][0]["title"] = raw_name
+        if story == "US-014":
+            with p.expect_download() as downloaded:
+                click("Spara JSON")
+            path = downloaded.value.path()
+            assert json.loads(path.read_text()) == expected
+            if p.get_by_text("Bekräfta sparad fil", exact=True).count():
+                click("Bekräfta sparad fil")
+            p.reload()
+            with p.expect_file_chooser() as picker:
+                click("Öppna JSON")
+            picker.value.set_files(dict(name="plan.json", mimeType="application/json", buffer=path.read_bytes()))
+            expect(p.locator(".activity").first).to_contain_text(raw_name)
+            expect(p.locator("img, iframe, object, embed, script[src]")).to_have_count(0)
+            assert save() == expected
+        else:
+            click("Exportera SVG")
+            with p.expect_download() as dl:
+                click("Hämta SVG")
+            raw = dl.value.path().read_text(encoding="utf-8")
+            svg = ET.fromstring(raw)
+            assert "1   "+raw_name in {node.text for node in svg.findall(f"{NS}text")}
+            for node in svg.iter():
+                assert node.tag.split("}")[-1].lower() not in ("img", "image", "script", "iframe", "foreignobject")
+                assert not any(key.lower().startswith("on") or "http://" in val or "https://" in val
+                               for key,val in node.attrib.items())
+            # Open the actual downloaded SVG alone, in a real browser tab.
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder)/"year-wheel.svg"
+                path.write_bytes(dl.value.path().read_bytes())
+                allowed_navigation.add(path.as_uri())
+                tab = p.context.new_page()
+                try:
+                    tab.goto(path.as_uri())
+                    expect(tab.locator("svg text").filter(has_text=raw_name).first).to_have_text("1   "+raw_name)
+                    expect(tab.locator("img, image, script, iframe, foreignObject")).to_have_count(0)
+                finally:
+                    tab.close()
+            assert save() == expected
+    print(story, STORY_CASES[story], "representative technical flow OK")
+
 
 def run_exercise(browser, offline):
     # Fresh context for each run; start observing before navigation.
     page = browser.new_page(offline=offline, viewport={"width": 1440, "height": 960})
     page.set_default_timeout(4000)
     errors = []
+    allowed_navigation = {URL}
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.context.on("request", lambda r: errors.append(r.url)
-                    if not (r.url == URL and r.is_navigation_request() and r.method == "GET")
+                    if not (r.url in allowed_navigation and r.is_navigation_request() and r.method == "GET")
                     and not r.url.startswith("blob:") else None)
     page.on("websocket", lambda ws: errors.append(ws.url))
     try:
         if not FILE:
             page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
-        exercise(page)
+        if args.story:
+            exercise_story(page, args.story, allowed_navigation)
+        else:
+            exercise(page)
         assert not errors, errors
         print("PASS", URL, f"offline={offline}")
     finally:
@@ -238,11 +439,17 @@ def run_exercise(browser, offline):
 
 
 if __name__ == "__main__":
+    if args.list_stories:
+        for story, case in STORY_CASES.items():
+            print(story, case)
+        raise SystemExit(0)
+    from playwright.sync_api import sync_playwright, expect
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=pw.chromium.executable_path if Path(pw.chromium.executable_path).exists() else shutil.which("chromium"))
-        run_exercise(browser, offline=True)
+        run_exercise(browser, offline=args.story not in ("US-014", "US-015"))
         # TF-050: repeat the same six flows with network enabled on the actual local file.
-        # CI invokes both HTTP and --file; the online audit is not duplicated over HTTP.
-        if FILE:
+        # Delivery verification uses --file: run the network-on audit once.
+        if FILE and not args.story:
             run_exercise(browser, offline=False)
         browser.close()

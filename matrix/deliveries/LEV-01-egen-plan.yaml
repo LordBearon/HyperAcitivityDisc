@@ -7,6 +7,7 @@
   status: in_review
   order: 1
   legacy_ref: LEV-004
+  verify_cmd: npm run build && npm test && python tests/offline.py --file
   ac:
   - 'AC-050 (Arbeta lokalt utan nät): Förslag enligt IFK-003. Upprepa varje tillämpligt flöde i aktuell del utan
     nätanslutning. Samma planinnehåll och exporter ska kunna tas fram. Ingen planinformation överförs till externa
@@ -19,6 +20,8 @@
   status: in_progress
   delivery: LEV-01
   ui: true
+  representative_tf: TF-025
+  verify_cmd: npm run build && python tests/offline.py --file --story US-010
   belongs_to:
   - EP-004
   derives:
@@ -49,6 +52,8 @@
   status: in_progress
   delivery: LEV-01
   ui: true
+  representative_tf: TF-026
+  verify_cmd: npm run build && python tests/offline.py --file --story US-011
   belongs_to:
   - EP-005
   derives:
@@ -87,6 +92,8 @@
   status: in_progress
   delivery: LEV-01
   ui: true
+  representative_tf: TF-031
+  verify_cmd: npm run build && python tests/offline.py --file --story US-012
   belongs_to:
   - EP-005
   derives:
@@ -123,6 +130,8 @@
   status: in_progress
   delivery: LEV-01
   ui: true
+  representative_tf: TF-032
+  verify_cmd: npm run build && python tests/offline.py --file --story US-013
   belongs_to:
   - EP-005
   derives:
@@ -164,6 +173,8 @@
   status: in_progress
   delivery: LEV-01
   ui: true
+  representative_tf: TF-054
+  verify_cmd: npm run build && python tests/offline.py --file --story US-014
   belongs_to:
   - EP-004
   derives:
@@ -192,6 +203,8 @@
   status: in_progress
   delivery: LEV-01
   ui: true
+  representative_tf: TF-057
+  verify_cmd: npm run build && python tests/offline.py --file --story US-015
   belongs_to:
   - EP-006
   derives:
@@ -765,7 +778,7 @@
   read_refs:
   - references/code-architecture.md
   - matrix/03-arkitektur.yaml
-  verify_cmd: npm test
+  verify_cmd: node --test tests/js/plan/schema.test.js
   test_refs:
   - TF-034
   - TF-071
@@ -788,7 +801,7 @@
   - tests/js/plan/dates.test.js
   read_refs:
   - references/code-architecture.md
-  verify_cmd: npm test
+  verify_cmd: node --test tests/js/plan/dates.test.js
   test_refs:
   - TF-070
   - TF-082
@@ -838,7 +851,7 @@
   - docs/plan-schema-v1.md
   - references/code-architecture.md
   - references/execution-and-verification.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/plan/editor.test.js
 
 - id: T-005
   type: T
@@ -851,7 +864,6 @@
   - US-010
   - TK-001
   test_refs:
-  - TF-050
   - TF-086
   write_scope:
   - src/app/main.js
@@ -863,7 +875,7 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/build.test.js
 
 - id: T-006
   type: T
@@ -890,7 +902,7 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/plan/editor.test.js && node --test tests/js/regression.test.js
   depends_on:
   - target: T-004
     hardness: hard
@@ -928,7 +940,7 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/storage.test.js tests/js/plan/schema.test.js
   depends_on:
   - target: T-006
     hardness: hard
@@ -958,7 +970,7 @@
   - docs/plan-schema-v1.md
   - references/code-architecture.md
   - references/execution-and-verification.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/layout.test.js
   depends_on:
   - target: T-004
     hardness: hard
@@ -983,13 +995,14 @@
   - src/app/main.js
   - src/app/styles.css
   - tests/js/build.test.js
+  - tests/js/render.test.js
   - src/vyer/wheel.js
   read_refs:
   - docs/plan-schema-v1.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/render.test.js
   depends_on:
   - target: T-005
     hardness: hard
@@ -1016,13 +1029,14 @@
   - src/app/main.js
   - src/app/styles.css
   - tests/js/build.test.js
+  - tests/js/render.test.js
   - src/vyer/gantt.js
   read_refs:
   - docs/plan-schema-v1.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/render.test.js
   depends_on:
   - target: T-005
     hardness: hard
@@ -1064,7 +1078,7 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/plan/dates.test.js && node --test tests/js/regression.test.js
   depends_on:
   - target: T-009
     hardness: hard
@@ -1098,7 +1112,7 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/drag.test.js
   depends_on:
   - target: T-009
     hardness: hard
@@ -1126,6 +1140,7 @@
   - src/app/main.js
   - src/app/styles.css
   - tests/js/build.test.js
+  - tests/js/render.test.js
   - src/export/index.js
   - src/vyer/wheel.js
   read_refs:
@@ -1133,7 +1148,7 @@
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
-  verify_cmd: npm run build && npm test
+  verify_cmd: node --test tests/js/render.test.js
   depends_on:
   - target: T-009
     hardness: hard
@@ -1142,53 +1157,14 @@
 
 - id: T-014
   type: T
-  title: Offlineprov och regression
-  summary: Genomför avstämning C mot alla 33 TF, inklusive syntetiska 5 och 10 spår,
-    50 aktiviteter och direkt file-öppning.
+  title: Förbered leveransens offlineprov och regression
+  summary: Förvalta testharness och underlag för G4. Kör riktad harnesskontroll här; full regression och samtliga 33 TF bedöms på LEV-01, inte i denna Task. Historiska prov kvarstår i EV-016.
   status: in_review
   delivery: LEV-01
   implements:
-  - US-010
-  - US-011
-  - US-012
-  - US-013
-  - US-014
-  - US-015
   - TK-001
   test_refs:
-  - TF-024
-  - TF-025
-  - TF-026
-  - TF-027
-  - TF-028
-  - TF-029
-  - TF-030
-  - TF-031
-  - TF-032
-  - TF-033
-  - TF-034
-  - TF-035
-  - TF-036
   - TF-050
-  - TF-054
-  - TF-056
-  - TF-057
-  - TF-063
-  - TF-064
-  - TF-065
-  - TF-069
-  - TF-070
-  - TF-071
-  - TF-073
-  - TF-074
-  - TF-076
-  - TF-080
-  - TF-081
-  - TF-082
-  - TF-083
-  - TF-084
-  - TF-085
-  - TF-086
   write_scope:
   - tests/offline.py
   - tests/js/regression.test.js
@@ -1197,7 +1173,7 @@
   - docs/plan-schema-v1.md
   - references/code-architecture.md
   - references/execution-and-verification.md
-  verify_cmd: npm run build && npm test && python tests/offline.py
+  verify_cmd: python tests/offline.py --list-stories && node --test tests/js/regression.test.js
   depends_on:
   - target: T-007
     hardness: hard
@@ -1218,7 +1194,7 @@
   test_refs: [TF-035, TF-085, TF-028, TF-029]
   read_refs: [docs/lev-01-verifiering.md, matrix/changes.yaml]
   write_scope: [src/app/main.js, src/app/styles.css, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/drag.js, tests/offline.py, tests/js/layout.test.js, tests/test_work.py, docs/lev-01-verifiering.md]
-  verify_cmd: npm run build && npm test && python tests/offline.py
+  verify_cmd: node --test tests/js/layout.test.js tests/js/drag.test.js tests/js/storage.test.js
   resolves: [AVV-001, AVV-002, AVV-003, AVV-004]
 - id: EV-015
   type: EV

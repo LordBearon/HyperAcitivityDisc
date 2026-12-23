@@ -24,7 +24,7 @@ Record the working path and known limitations in the existing PR RESUME when the
 
 ## Consolidate checks before push
 
-Let the user task and acceptance criteria drive the selection of checks and completion marking according to [method specification v0.6.4](../docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md) and `matrix/`. This profile owns execution paths and consolidation of checks; `matrix/` and `tools/work.py` own what the checks need to demonstrate. For documentation changes, test the effect of the instruction with representative cases; do not run product user journeys solely for a text change.
+Let the user task and acceptance criteria drive the selection of checks and completion marking according to [method specification v0.6.5](../docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md) and `matrix/`. This profile owns execution paths and consolidation of checks; `matrix/` and `tools/work.py` own what the checks need to demonstrate. For documentation changes, test the effect of the instruction with representative cases; do not run product user journeys solely for a text change.
 
 1. Complete a coherent change. Run the project's formatter on all affected files, including tests and instructions covered by the formatter.
 2. Run the project's mandatory checks after formatting and before push. Do not run independent checks in parallel when they modify or read the same generated files.

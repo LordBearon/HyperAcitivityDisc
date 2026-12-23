@@ -127,7 +127,7 @@ def inherited_blockers(graph: MatrixGraph, nid: str) -> list[str]:
 
 
 def compute_task_tier(graph: MatrixGraph, tid: str) -> tuple[str, list[str]]:
-    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.4 §4.3."""
+    """Deterministically compute tier ('low' | 'strong') and reasons per v0.6.5 §4.3."""
     node = graph.nodes[tid]
     reasons: list[str] = []
 

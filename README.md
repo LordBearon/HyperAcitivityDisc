@@ -2,7 +2,7 @@
 
 Planera aktiviteter i årshjul och Gantt. Projektet bygger en fristående HTML-fil. Funktionerna varierar mellan leveransgrenarna.
 
-- [Styrande metod v0.6.4](docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md)
+- [Styrande metod v0.6.5](docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md)
 - [Agentinstruktioner](AGENTS.md) · [Kravmatris](matrix/) · [Leveranser](matrix/deliveries/)
 - [Migrering och verifiering](docs/migrering-064.md) · [Datakontrakt](docs/plan-schema-v1.md)
 - [LEV-01, PR #8](https://github.com/LordBearon/HyperAcitivityDisc/pull/8) · [LEV-02, PR #9](https://github.com/LordBearon/HyperAcitivityDisc/pull/9)

@@ -213,6 +213,7 @@ def create_minimal_repo(tmp: Path, *, active_delivery: bool = False) -> Path:
             },
             {
                 "id": "US-001",
+                "representative_tf": "TF-001",
                 "type": "US",
                 "title": "Skapa en post",
                 "summary": "Användaren skapar en post i formuläret.",
@@ -730,6 +731,25 @@ class TestWorkCLI(unittest.TestCase):
             self.assertIn("Potentiellt påverkade Stories (kräver bedömning)", out)
             self.assertIn("`US-002`", out)
             self.assertNotIn("US-003", out)
+
+    def test_task_slice_keeps_related_story_cases_as_references_not_task_proof(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            rows.append(dict(id="TF-999", type="TF", status="draft",
+                             summary="Unik text för samlat leveransprov", delivery="LEV-01",
+                             validates=["US-001"], verifies=["TK-001"]))
+            write_yaml(path, rows)
+            for profile in ("lean", "review"):
+                code, out, err = run_cli("slice", "T-001", "--profile", profile, root=root)
+                self.assertEqual(code, 0, err)
+                self.assertIn("TF-999", out)
+                self.assertNotIn("Unik text för samlat leveransprov", out)
+                self.assertIn("TF-001", out)
+            code, out, err = run_cli("slice", "T-001", "--profile", "deep", root=root)
+            self.assertEqual(code, 0, err)
+            self.assertIn("Unik text för samlat leveransprov", out)
 
     def test_impact_changes_only_for_linked_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as td:

@@ -25,13 +25,107 @@ class Gates(unittest.TestCase):
         self.rows[:] = [r for r in self.rows if r['type'] not in ('T','EV')]
         self.check('G0:')
 
-    def test_task_needs_review(self):
-        self.by_id['T-001']['status'] = 'done'
-        self.check('G2:')
-        self.by_id['EV-001'].update(status='verified',revision='aabbccd',result='pass',
-                                  review_ref='PR-4',delivery='LEV-01')
+    def assert_valid(self):
         write_yaml(self.path, self.rows)
-        self.assertEqual(run_cli('validate',root=self.root)[0],0)
+        rc, out, _ = run_cli('validate', root=self.root)
+        self.assertEqual(rc, 0, out)
+
+    def test_task_needs_direct_review_not_all_planned_tests(self):
+        self.by_id['T-001']['status'] = 'done'
+        ev = self.by_id['EV-001']
+        ev.update(status='verified',revision='aabbccd',result='pass',
+                  review_ref='PR-4',delivery='LEV-01',evidences=['TF-001'])
+        self.check('T-001 G2:')
+        ev['evidences'] = ['T-001']
+        for field, invalid in [('status','draft'), ('result','partial'),
+                               ('revision',''), ('review_ref',''), ('delivery','LEV-00')]:
+            with self.subTest(field=field):
+                original = ev[field]
+                ev[field] = invalid
+                self.check('T-001 G2:')
+                ev[field] = original
+        # The Task is reviewed, but its linked TF is still planned.
+        self.assert_valid()
+
+    def test_story_needs_completed_tasks_and_one_verified_representative_case(self):
+        case = self.by_id['TF-001']
+        self.rows.append(dict(case,id='TF-002'))
+        self.by_id['T-001']['test_refs'].append('TF-002')
+        self.by_id['T-001']['status'] = 'done'
+        self.by_id['US-001']['status'] = 'done'
+        case['status'] = 'done'
+        ev = self.by_id['EV-001']
+        ev.update(status='verified',revision='aabbccd',result='pass',
+                  review_ref='PR-4',delivery='LEV-01',evidences=['T-001','TF-001'])
+
+        self.check('US-001 G3:')  # T-002 has not been completed.
+        self.by_id['T-002']['status'] = 'done'
+        ev['evidences'].append('T-002')
+        ev['evidences'].remove('TF-001')
+        self.check('US-001 G3:')  # Reviewed Tasks cannot substitute for a reviewed TF.
+        test_ev = dict(ev,id='EV-002',evidences=['TF-001'])
+        self.rows.append(test_ev)
+        for field, invalid in [('status','draft'), ('result','fail'),
+                               ('review_ref',''), ('delivery','LEV-00')]:
+            with self.subTest(field=field):
+                original = test_ev[field]
+                test_ev[field] = invalid
+                self.check('US-001 G3:')
+                test_ev[field] = original
+        self.assert_valid()  # The other linked test still awaits full delivery verification.
+
+        self.by_id['LEV-01']['status'] = 'awaiting_acceptance'
+        self.check('LEV-01 G4: kvarstår TF-002')
+
+    def test_story_rejects_unrelated_or_wrong_delivery_test(self):
+        self.by_id['T-001']['status'] = 'done'
+        self.by_id['T-002']['status'] = 'done'
+        self.by_id['US-001']['status'] = 'done'
+        ev = self.by_id['EV-001']
+        ev.update(status='verified',revision='aabbccd',result='pass',
+                  review_ref='PR-4',delivery='LEV-01',evidences=['T-001','T-002'])
+        unrelated = dict(self.by_id['TF-001'],id='TF-002',status='done',validates=['BEH-001'])
+        self.rows.append(unrelated)
+        self.rows.append(dict(ev,id='EV-002',evidences=['TF-002']))
+        self.check('US-001 G3:')
+        # A reviewed generic test validates two stories, but is not US-001's selected test.
+        other_story = dict(self.by_id['US-001'],id='US-002',ui=False,status='draft',
+                           representative_tf='TF-002')
+        self.rows.append(other_story)
+        self.by_id['T-001']['implements'].append('US-002')
+        self.by_id['T-001']['test_refs'].append('TF-002')
+        unrelated['validates'] = ['US-001','US-002']
+        self.check('US-001 G3:')
+        self.rows.pop()
+        self.by_id['T-001']['implements'].remove('US-002')
+        self.by_id['T-001']['test_refs'].remove('TF-002')
+        unrelated['validates'] = ['US-001']
+        self.by_id['US-001']['representative_tf'] = 'TF-002'
+        self.assert_valid()
+        unrelated['delivery'] = 'LEV-00'
+        self.rows[-1]['delivery'] = 'LEV-00'
+        self.check('US-001 G3:')
+
+    def test_baseline_requires_valid_representative_tf(self):
+        story = self.by_id['US-001']
+        test = self.by_id['TF-001']
+        # Maintain the rest of the baseline chain when corrupting the selected test.
+        self.rows.append(dict(test,id='TF-002'))
+        self.by_id['T-001']['test_refs'].append('TF-002')
+        self.assert_valid()
+        for value in (None, ['TF-001'], 'TF-999', 'T-001'):
+            with self.subTest(value=value):
+                story['representative_tf'] = value
+                self.check('G0: US-001 saknar giltigt representativt prov')
+        story['representative_tf'] = 'TF-001'
+        for field, invalid in [('status','rejected'), ('delivery','LEV-00'),
+                               ('validates',['BEH-001'])]:
+            with self.subTest(field=field):
+                original = test[field]
+                test[field] = invalid
+                self.check('G0: US-001 saknar giltigt representativt prov')
+                test[field] = original
+        self.assert_valid()
 
     def test_no_premature_story(self):
         self.by_id['US-001']['status']='done'

@@ -6,6 +6,18 @@ from .dependencies import active_deliveries, inherited_blockers
 from .graph import incoming, is_bootstrap_delivery, is_done, is_rejected, linked, portfolio
 
 
+def representative_tf(g, oid):
+    story = g.nodes[oid]
+    fid = story.get('representative_tf')
+    if not isinstance(fid, str):
+        return None
+    case = g.nodes.get(fid, {})
+    if (case.get('type') == 'TF' and case.get('delivery') == story.get('delivery')
+            and fid in incoming(g,oid,'validates')):
+        return fid
+    return None
+
+
 def baseline_gaps(g):
     gaps = []
     for kind in ('BEH', 'FK', 'IFK', 'ARK', 'TK', 'EP', 'RISK', 'TF', 'US', 'T'):
@@ -23,6 +35,8 @@ def baseline_gaps(g):
         refs = {f for t in tasks for f in linked(g, t, 'test_refs')}
         if not (lid and us.get('ac') and us.get('belongs_to') and tasks and cases & refs):
             gaps.append(uid + ' saknar komplett EP/AC/T/TF-kedja')
+        if not representative_tf(g, uid):
+            gaps.append(uid + ' saknar giltigt representativt prov (representative_tf)')
     for tid in portfolio(g, 'T'):
         task = g.nodes[tid]
         if not all(task.get(x) for x in ('implements','write_scope','read_refs','verify_cmd')):
@@ -30,6 +44,13 @@ def baseline_gaps(g):
         if not is_bootstrap_delivery(g.nodes.get(task.get('delivery'))) and not linked(g, tid, 'test_refs'):
             gaps.append(tid + ' saknar testfall')
     return gaps
+
+
+def has_reviewed_pass(g, oid):
+    delivery = g.nodes[oid].get('delivery')
+    return any(g.nodes[e]['status']=='verified' and g.nodes[e].get('revision')
+               and g.nodes[e].get('result')=='pass' and g.nodes[e].get('review_ref')
+               and g.nodes[e].get('delivery')==delivery for e in incoming(g,oid,'evidences'))
 
 
 def gates(g):
@@ -78,23 +99,14 @@ def gates(g):
             continue
         if inherited_blockers(g,oid):
             errors.append(oid+' G2: blockerad')
-        if n['type']=='T':
-            for fid in linked(g,oid,'test_refs'):
-                if not any(g.nodes[e].get('result')=='pass' and g.nodes[e].get('status')=='verified'
-                           and g.nodes[e].get('revision') and g.nodes[e].get('review_ref')
-                           and g.nodes[e].get('delivery') == n.get('delivery')
-                           for e in incoming(g,fid,'evidences')):
-                    errors.append(oid+' G2: saknar verifierat utfall för '+fid)
         if n['type']=='US':
             tasks = {t for t in incoming(g,oid,'implements') if g.nodes.get(t,{}).get('type') == 'T'}
-            cases = incoming(g,oid,'validates')
-            if not tasks or not cases or not all(is_done(g.nodes[i]) for i in tasks|cases):
-                errors.append(oid+' G3: saknar avslutade Tasks eller prov')
-        else:
-            evidence = [g.nodes[e] for e in incoming(g,oid,'evidences')]
-            if not any(e['status']=='verified' and e.get('revision') and e.get('result')=='pass'
-                       and e.get('review_ref') and e.get('delivery')==n.get('delivery') for e in evidence):
-                errors.append(oid+' G2: saknar godkänd EV med revision och granskning')
+            fid = representative_tf(g,oid)
+            if (not tasks or not all(is_done(g.nodes[t]) for t in tasks)
+                    or not fid or not is_done(g.nodes[fid]) or not has_reviewed_pass(g,fid)):
+                errors.append(oid+' G3: saknar avslutade Tasks eller verifierat prov')
+        elif not has_reviewed_pass(g,oid):
+            errors.append(oid+' G2: saknar godkänd EV med revision och granskning')
     for eid in portfolio(g,'EV'):
         ev = g.nodes[eid]
         if ev['status']=='verified' and not (linked(g,eid,'evidences') and ev.get('revision')

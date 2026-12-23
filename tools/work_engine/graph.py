@@ -41,7 +41,7 @@ class MatrixGraph:
         return dict(self.config.get("token_budgets", {}))
 
     def method_doc_path(self) -> Path:
-        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.4.md")
+        rel = self.config.get("method_doc", "docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md")
         return self.root / rel
 
 

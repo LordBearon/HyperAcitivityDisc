@@ -15,7 +15,7 @@ from .validation import cmd_validate
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="work.py",
-        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.4).",
+        description="Pythonmotor för AI-driven krav- och leveransstyrning (metod v0.6.5).",
     )
     parser.add_argument(
         "--root",

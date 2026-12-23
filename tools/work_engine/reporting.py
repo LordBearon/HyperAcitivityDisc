@@ -220,6 +220,9 @@ def cmd_impact(graph: MatrixGraph, args: argparse.Namespace) -> int:
 
 
 def cmd_report(g, args):
+    def format_evs(evs):
+        return [f"{e} ({g.nodes[e]['status']}/{g.nodes[e].get('result','–')})" for e in sorted(evs)]
+
     print('# Leveransöversikt\n')
     print('Baslinje:',g.config.get('baseline','pending'),'·',len(g.nodes),'objekt\n')
     for lid in sorted(portfolio(g,'LEV'), key=lambda k:g.nodes[k]['order']):
@@ -227,16 +230,14 @@ def cmd_report(g, args):
         for kind in ('US','T','TF'):
             ids = portfolio(g,kind,lid)
             print('-',kind, sum(is_done(g.nodes[i]) for i in ids),'av',len(ids),'klara')
-        print('\n| Epic | Story | Task | Status | Testfall | EV (status/utfall) | Blockerare |')
-        print('|---|---|---|---|---|---|---|')
+        print('\n| Epic | Story | Task | Status | Testfall | Direkt EV (status/utfall) | Övriga EV via TF (status/utfall) | Blockerare |')
+        print('|---|---|---|---|---|---|---|---|')
         for tid in portfolio(g,'T',lid):
             us = {u for u in linked(g,tid,'implements') if g.nodes.get(u,{}).get('type')=='US' and not is_rejected(g.nodes.get(u))}
             epics = {e for u in us for e in linked(g,u,'belongs_to')}
-            evs = incoming(g,tid,'evidences')
-            for case in linked(g,tid,'test_refs'):
-                evs.update(incoming(g,case,'evidences'))
-            proof = [f"{e} ({g.nodes[e]['status']}/{g.nodes[e].get('result','–')})" for e in sorted(evs)]
+            direct_evs = incoming(g,tid,'evidences')
+            related_evs = {e for case in linked(g,tid,'test_refs') for e in incoming(g,case,'evidences')} - direct_evs
             print('| '+' | '.join(', '.join(sorted(ids)) or '–' for ids in
-                  (epics,us,[tid],[g.nodes[tid]['status']],linked(g,tid,'test_refs'),proof,inherited_blockers(g,tid)))+' |')
+                  (epics,us,[tid],[g.nodes[tid]['status']],linked(g,tid,'test_refs'),format_evs(direct_evs),format_evs(related_evs),inherited_blockers(g,tid)))+' |')
         print()
     return 0

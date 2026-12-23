@@ -1,6 +1,6 @@
 # LEV-01 · Verifiering av kandidat
 
-Historiskt provunderlag för PR #8. Aktuellt läge och evidens genereras med `python tools/work.py report` på vald revision. Se [metod v0.6.4](AI-driven_krav-_och_leveransstyrning_v0.6.4.md).
+Historiskt provunderlag för PR #8. Aktuellt läge och evidens genereras med `python tools/work.py report` på vald revision. Se [metod v0.6.5](AI-driven_krav-_och_leveransstyrning_v0.6.5.md).
 
 ## Reproduktion
 

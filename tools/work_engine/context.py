@@ -312,6 +312,20 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
         if inh_blockers:
             b2.append("P0 · blockerare: " + ", ".join(inh_blockers))
 
+    # All linked cases remain available for risk/TK discovery above and
+    # for deep/Story context. A Task's lean/review packet should not imply
+    # that every case validating the Story has to run now.
+    shown_tfs = direct_tfs
+    deferred_tfs = []
+    if node.get("type") == "T" and profile in {"lean", "review"}:
+        own_refs = linked(graph, nid, "test_refs")
+        shown_tfs = [t for t in direct_tfs if t in own_refs]
+        deferred_tfs = [t for t in direct_tfs if t not in own_refs]
+        if deferred_tfs:
+            b2.append("Övriga relaterade TF (Story/leverans eller när ändringen påverkar dem): "
+                      + ", ".join(deferred_tfs) + ". För detaljer använd deep.")
+            b2.append("")
+
     if profile == "lean":
         reqs = [graph.nodes[t] for t in effective_targets if graph.nodes[t].get("type") in {"FK", "IFK", "US", "TK", "ARK"}]
         if reqs:
@@ -335,9 +349,9 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
             b2.append("## Berörda beslut (BES)")
             b2.extend(_format_node_brief(graph.nodes[b]) for b in direct_bes)
             b2.append("")
-        if direct_tfs:
-            b2.append("## Kopplade testfall (TF)")
-            b2.extend(_format_node_brief(graph.nodes[t]) for t in direct_tfs)
+        if shown_tfs:
+            b2.append("## Testreferenser (TF; körning enligt verify_cmd)")
+            b2.extend(_format_node_brief(graph.nodes[t]) for t in shown_tfs)
             b2.append("")
 
     elif profile == "deep":
@@ -402,9 +416,9 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
         else:
             b2.append("- Inga uppströms BEH/FK/IFK/US.")
         b2.append("")
-        b2.append("## Testfall att verifiera (TF)")
-        if direct_tfs:
-            b2.extend(_format_node_brief(graph.nodes[t]) for t in direct_tfs)
+        b2.append("## Testreferenser (TF; granska utfall för ändringen)")
+        if shown_tfs:
+            b2.extend(_format_node_brief(graph.nodes[t]) for t in shown_tfs)
         else:
             b2.append("- Inga kopplade TF.")
         b2.append("")

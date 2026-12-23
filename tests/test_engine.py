@@ -2,7 +2,8 @@
 import contextlib
 import io
 import unittest
-from test_work import work, run_cli, create_minimal_repo, REPO_ROOT
+from test_work import work, run_cli, create_minimal_repo, write_yaml, REPO_ROOT
+import yaml
 from pathlib import Path
 import tempfile
 
@@ -21,6 +22,24 @@ class EngineBoundaries(unittest.TestCase):
             rc, _, err = run_cli('context', '--phase', 'arch', root=root)
             self.assertEqual(rc, 1)
             self.assertIn('arkitekturchecklista', err)
+
+    def test_report_distinguishes_direct_and_shared_test_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = create_minimal_repo(Path(tmp))
+            path = root / 'matrix/deliveries/LEV-01-core.yaml'
+            rows = yaml.safe_load(path.read_text())
+            next(n for n in rows if n['id'] == 'EV-001').update(status='verified', result='pass')
+            write_yaml(path, rows)
+            rc, out, err = run_cli('report', root=root)
+            self.assertEqual(rc, 0, err)
+            self.assertIn('| Direkt EV (status/utfall) | Övriga EV via TF (status/utfall) |', out)
+            cells = {}
+            for line in out.splitlines():
+                if line.startswith('| '):
+                    parts = [part.strip() for part in line.strip('|').split('|')]
+                    cells[parts[2]] = parts
+            self.assertEqual(cells['T-001'][4:7], ['TF-001', 'EV-001 (verified/pass)', '–'])
+            self.assertEqual(cells['T-002'][4:7], ['TF-001', '–', 'EV-001 (verified/pass)'])
 
     def test_deep_dependency_chain_and_cycle(self):
         # A long valid chain must not depend on Python's recursion limit.

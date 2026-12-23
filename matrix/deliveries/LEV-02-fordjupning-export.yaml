@@ -7,6 +7,7 @@
   status: draft
   order: 2
   legacy_ref: LEV-005
+  verify_cmd: npm run build && npm test && python tests/offline.py --file
   ac:
   - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
     samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även
@@ -19,6 +20,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-037
+  verify_cmd: npm run build && python tests/offline.py --file --story US-016
   belongs_to:
   - EP-005
   derives:
@@ -42,6 +45,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-038
+  verify_cmd: npm run build && python tests/offline.py --file --story US-022
   belongs_to:
   - EP-004
   derives:
@@ -65,6 +70,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-039
+  verify_cmd: npm run build && python tests/offline.py --file --story US-023
   belongs_to:
   - EP-005
   derives:
@@ -92,6 +99,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-040
+  verify_cmd: npm run build && python tests/offline.py --file --story US-017
   belongs_to:
   - EP-004
   derives:
@@ -114,6 +123,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-042
+  verify_cmd: npm run build && python tests/offline.py --file --story US-018
   belongs_to:
   - EP-005
   derives:
@@ -141,6 +152,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-043
+  verify_cmd: npm run build && python tests/offline.py --file --story US-019
   belongs_to:
   - EP-004
   derives:
@@ -173,6 +186,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-045
+  verify_cmd: npm run build && python tests/offline.py --file --story US-020
   belongs_to:
   - EP-006
   derives:
@@ -199,6 +214,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-046
+  verify_cmd: npm run build && python tests/offline.py --file --story US-024
   belongs_to:
   - EP-006
   derives:
@@ -222,6 +239,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-051
+  verify_cmd: npm run build && python tests/offline.py --file --story US-025
   belongs_to:
   - EP-006
   derives:
@@ -246,6 +265,8 @@
   status: draft
   delivery: LEV-02
   ui: true
+  representative_tf: TF-048
+  verify_cmd: npm run build && python tests/offline.py --file --story US-021
   belongs_to:
   - EP-006
   derives:
@@ -555,6 +576,7 @@
   summary: LEV-02 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
     utan nät, kontrollera även anrop med nät. Samma data och exportinnehåll. Inga externa planöverföringar och ingen
     förlorad lokal funktion.
+  # Körs på LEV-02 vid G4, inte i varje Task eller Story.
   status: draft
   delivery: LEV-02
   level: system
@@ -912,37 +934,40 @@
   type: T
   title: Gemensam båge och aktörsfokus
   summary: Visa gemensam aktivitet i aktörsspår med växling, sammanhängande båge och stabila ID:n.
+    Återanvänd kandidatens aktörsprojektion/TF-087 i layout.test.js; lägg till story-selektion US-016 (TF-037).
   status: draft
   delivery: LEV-02
   implements: [US-016, FK-018]
-  test_refs: [TF-037, TF-053, TF-087]
+  test_refs: [TF-037, TF-087]
   read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
   write_scope: [src/vyer/wheel.js, src/vyer/layout.js, src/app/main.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
-  verify_cmd: npm run build && npm test && python tests/offline.py
+  verify_cmd: grep -q "TF-087" tests/js/layout.test.js && node --test tests/js/layout.test.js
 
 - id: T-017
   type: T
   title: Redigera och fälla ihop delaktiviteter
   summary: Bevara en nivå, identitet och beroenden i båda vyer och vid JSON-byte.
+    Skapa tests/js/hierarchy.test.js för editor och kollaps; återanvänd befintligt schemadjupstest; lägg till story-selektion US-017 (TF-040).
   status: draft
   delivery: LEV-02
   implements: [US-017, FK-005]
-  test_refs: [TF-040, TF-053, TF-075, TF-078]
+  test_refs: [TF-040, TF-075, TF-078]
   read_refs: [docs/plan-schema-v1.md, .agents/skills/design-skill/SKILL.md]
-  write_scope: [src/vyer/editor.js, src/vyer/layout.js, src/app/main.js, src/app/styles.css, tests/offline.py, tests/js/layout.test.js]
-  verify_cmd: npm run build && npm test && python tests/offline.py
+  write_scope: [src/vyer/editor.js, src/vyer/layout.js, src/app/main.js, src/app/styles.css, tests/offline.py, tests/js/layout.test.js, tests/js/hierarchy.test.js]
+  verify_cmd: node --test tests/js/plan/schema.test.js tests/js/hierarchy.test.js
 
 - id: T-018
   type: T
   title: Jämför två år och växla Ganttperiod
   summary: Visa två årshjul och en obruten tidsaxel över månad, kvartal, helår eller 24 månader med bevarade originaldatum.
+    Återanvänd kandidatens periodgränsprov i layout.test.js; lägg till story-selektion US-018 (TF-042).
   status: draft
   delivery: LEV-02
   implements: [US-018]
-  test_refs: [TF-041, TF-042, TF-053, TF-062]
+  test_refs: [TF-041, TF-042, TF-062]
   read_refs: [src/plan/dates.js, .agents/skills/design-skill/SKILL.md]
   write_scope: [src/app/main.js, src/app/styles.css, src/vyer/layout.js, src/vyer/gantt.js, src/vyer/links.js, tests/js/layout.test.js, tests/offline.py, tests/test_work.py]
-  verify_cmd: npm run build && npm test && python tests/offline.py
+  verify_cmd: grep -q "Gantt preserves inclusive intervals" tests/js/layout.test.js && node --test tests/js/layout.test.js
 - id: TF-087
   type: TF
   title: Flera gemensamma aktiviteter samtidigt
@@ -961,13 +986,13 @@
   title: Anpassa aktörshanteringen för hela planen
   summary: Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver
     förankras före G1.
+    Skapa tests/js/actor-settings.test.js och story-selektion US-022 (TF-038).
   delivery: LEV-02
   status: draft
   implements:
   - US-022
   test_refs:
   - TF-038
-  - TF-053
   read_refs:
   - docs/plan-schema-v1.md
   - references/code-architecture.md
@@ -976,7 +1001,7 @@
   - src/vyer/editor.js
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/actor-settings.test.js
   depends_on:
   - target: T-016
     hardness: hard
@@ -985,13 +1010,13 @@
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
     och fortsätta utan att flytta aktiviteter.
+    Tillför warning-display.test.js för visningsregeln; lägg till story-selektion US-023 (TF-039).
   delivery: LEV-02
   status: draft
   implements:
   - US-023
   test_refs:
   - TF-039
-  - TF-053
   read_refs:
   - docs/plan-schema-v1.md
   - references/code-architecture.md
@@ -1000,7 +1025,7 @@
   - src/vyer/**
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/plan/dates.test.js && node --test tests/js/warning-display.test.js
   depends_on:
   - target: T-016
     hardness: hard
@@ -1011,6 +1036,7 @@
   title: Styra en lokal kopia
   summary: Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller
     radera kopian. Om lagring inte fungerar återstår JSON.
+    Tillför local-copy.test.js för lokal kopia/radering/fel; lägg till story-selektion US-019 (TF-043).
   delivery: LEV-02
   status: draft
   implements:
@@ -1018,7 +1044,6 @@
   test_refs:
   - TF-043
   - TF-044
-  - TF-053
   - TF-055
   - TF-072
   - TF-079
@@ -1030,7 +1055,7 @@
   - src/lagring/**
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/storage.test.js tests/js/local-copy.test.js
   depends_on:
   - target: T-007
     hardness: hard
@@ -1038,13 +1063,13 @@
   type: T
   title: Dela tidsplanen som SVG
   summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
+    Skapa tests/js/gantt-svg.test.js och story-selektion US-020 (TF-045).
   delivery: LEV-02
   status: draft
   implements:
   - US-020
   test_refs:
   - TF-045
-  - TF-053
   - TF-058
   - TF-066
   - TF-077
@@ -1056,7 +1081,7 @@
   - src/export/**
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/gantt-svg.test.js
   depends_on:
   - target: T-018
     hardness: hard
@@ -1065,13 +1090,13 @@
   title: Lämna ut en komplett aktivitetslista
   summary: Planeraren granskar en period men behöver ge mottagaren hela listan. Efter avbrutet uttag kan tabellen
     exporteras på nytt med samma period vald.
+    Skapa tests/js/table-svg.test.js och story-selektion US-024 (TF-046).
   delivery: LEV-02
   status: draft
   implements:
   - US-024
   test_refs:
   - TF-046
-  - TF-053
   - TF-059
   - TF-077
   read_refs:
@@ -1082,7 +1107,7 @@
   - src/export/**
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/table-svg.test.js
   depends_on:
   - target: T-017
     hardness: hard
@@ -1091,13 +1116,13 @@
   title: Dela ett hjul med gemensamma aktiviteter
   summary: När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till
     appen. Växla mellan intilliggande och åtskilda spår och exportera på nytt.
+    Skapa tests/js/shared-svg.test.js och story-selektion US-025 (TF-051).
   delivery: LEV-02
   status: draft
   implements:
   - US-025
   test_refs:
   - TF-051
-  - TF-053
   - TF-061
   - TF-077
   read_refs:
@@ -1108,7 +1133,7 @@
   - src/export/**
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/shared-svg.test.js
   depends_on:
   - target: T-016
     hardness: hard
@@ -1119,6 +1144,7 @@
   title: Presentera och bearbeta i PowerPoint
   summary: Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell får fortsätta på fler bilder
     utan att aktiviteter försvinner. Avbruten export kan göras om.
+    Skapa tests/js/pptx.test.js och story-selektion US-021 (TF-048).
   delivery: LEV-02
   status: draft
   implements:
@@ -1128,7 +1154,6 @@
   - TF-048
   - TF-049
   - TF-052
-  - TF-053
   - TF-060
   - TF-067
   - TF-068
@@ -1141,7 +1166,7 @@
   - src/export/**
   - tests/js/**
   - tests/offline.py
-  verify_cmd: npm run build && npm test && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: node --test tests/js/pptx.test.js
   depends_on:
   - target: T-022
     hardness: hard
