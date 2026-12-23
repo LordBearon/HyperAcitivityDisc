@@ -72,3 +72,16 @@
   - US-011
   - US-012
   - US-015
+
+- id: CR-001
+  type: CR
+  title: Förfinat standardutseende
+  summary: PO 2026-12-23 12:11 önskar designöverflygning med mjukare månadsklyftor och aktivitetskanter. LEV-05 planeras som separat avgränsning före stilverkstad; inget byggmandat ännu.
+  status: open
+  amends: [FK-025]
+- id: CR-002
+  type: CR
+  title: Stilbank och mixbara stildelar
+  summary: PO 2026-12-23 11:22 önskar stilbyte enligt senaste Statusljus. LEV-06 planeras efter standardutseendet. Krav på sparning och eventuellt nytt datakontrakt inväntar produktbeslut.
+  status: open
+  amends: [FK-025]

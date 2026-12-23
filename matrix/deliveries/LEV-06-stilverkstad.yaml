@@ -1,0 +1,59 @@
+- id: LEV-06
+  type: LEV
+  title: Stilverkstad
+  summary: Användaren kan välja och blanda visuell identitet med utgångspunkt i den förfinade standardstilen och Statusljus.
+  status: draft
+  order: 6
+  verify_cmd: npm run build && npm test && python tests/offline.py --file
+- id: US-029
+  type: US
+  title: Anpassa planens utseende med en stilbank
+  summary: Välj basstil, låna enskilda stildelar och återställ vald del eller hela basstilen. Krav på sparning med planfil, session eller gemensam inställning inväntar beslut. Ingen ny datamodell får byggas före det beslutet.
+  status: draft
+  delivery: LEV-06
+  ui: true
+  belongs_to: [EP-005]
+  derives: [FK-025, FK-002, FK-001, IFK-003, IFK-004, IFK-005]
+  depends_on:
+  - target: US-028
+    hardness: hard
+  representative_tf: TF-091
+  verify_cmd: npm run build && python tests/offline.py --file --story US-029
+  ac:
+  - 'AC-078 (Stilbank): Välj basstil från relevanta Statusljus-profiler, inklusive Seriearkad, Swiss och Avesta. Befintliga planer behåller sin standardidentitet tills ett val görs.'
+  - 'AC-079 (Mix): Ändra individuellt scen, aktivitetsytor, typografi, spårfärger, accent och varningar. Låna en del från annan stil utan att förändra andra delar; återställ delen eller hela basstilen.'
+  - 'AC-080 (Konsekvens): Stilen är konsekvent i vyer och SVG/PPTX med läsbarhet bevarad. Planens aktiviteter, tider och kopplingar påverkas inte; sparbeteende fastställs före implementation.'
+- id: TF-091
+  type: TF
+  title: Blanda stil och återställ offline
+  summary: Välj två olika stilar, låna en stildel, kontrollera oförändrade övriga delar och återställ. Jämför hjul, Gantt, lista och exporter på samma plan. Kontrollera kontrast och fastställt sparbeteende efter beslut.
+  status: draft
+  delivery: LEV-06
+  level: integration
+  verifies: [FK-025, FK-002, FK-001, IFK-003, IFK-004, IFK-005]
+  validates: [US-029]
+- id: T-035
+  type: T
+  title: Anpassa Statusljus stilmodell till HyperActivityDisc
+  summary: Återanvänd domänlogik för stilval, delkopiering, återställning och kontrast från Statusljus PR 27 vid 17d6646. Ingen Kanbanlayout eller runtime-beroende. Avgränsa sparbeteendet enligt kommande beslut.
+  status: draft
+  delivery: LEV-06
+  implements: [US-029]
+  test_refs: [TF-091]
+  read_refs: [src/vyer/index.js, src/plan/schema.js]
+  write_scope: [src/vyer/styles.js, src/vyer/index.js, src/plan/schema.js, docs/plan-schema-v1.md, tests/js/styles.test.js, tests/js/plan/schema.test.js]
+  verify_cmd: node --test tests/js/styles.test.js
+- id: T-036
+  type: T
+  title: Anslut stilverkstaden till vyer och export
+  summary: Använd samma upplösta stil i gränssnitt, diagram, aktivitetslista och export. Välj basstil och låna, finjustera eller återställ en del; testa representativt flöde offline. Uppdatera omfattning först när sparbeslutet finns.
+  status: draft
+  delivery: LEV-06
+  implements: [US-029]
+  test_refs: [TF-091]
+  depends_on:
+  - target: T-035
+    hardness: hard
+  read_refs: [src/vyer/index.js, src/vyer/wheel.js, src/vyer/gantt.js, src/export/index.js, src/export/pptx.js]
+  write_scope: [src/app/main.js, src/app/styles.css, src/vyer/index.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/vyer/editor.js, src/vyer/links.js, src/export/index.js, src/export/pptx.js, tests/offline.py]
+  verify_cmd: npm run build && python tests/offline.py --file --story US-029

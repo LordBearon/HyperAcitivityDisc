@@ -1,0 +1,42 @@
+- id: LEV-05
+  type: LEV
+  title: Standardutseende
+  summary: Visuell förfining av befintligt årshjul och Gantt före arbetet med stilbanken, utan nya funktioner.
+  status: draft
+  order: 5
+  verify_cmd: npm run build && npm test && python tests/offline.py --file
+- id: US-028
+  type: US
+  title: En mjuk och tydlig standardvy
+  summary: Planeraren ser en sammanhållen, mjukare formgivning i mörkt och ljust standardläge utan att tappa tidsorientering eller aktiviteters läsbarhet.
+  status: draft
+  delivery: LEV-05
+  ui: true
+  belongs_to: [EP-005]
+  derives: [FK-001, FK-002, FK-024, FK-025, IFK-004, IFK-005]
+  representative_tf: TF-090
+  verify_cmd: npm run build && python tests/offline.py --file --story US-028
+  ac:
+  - 'AC-075 (Månader): Månadsklyftorna i årshjulet är tydligt avgränsade med mjukt rundade inner- och ytterhörn och diskreta mellanrum; period- och veckogränser är korrekta och läsbara.'
+  - 'AC-076 (Aktiviteter): Rundade aktivitetsbågar och Ganttstaplar bibehåller exakta start-/slutdatum, entydiga nummer, samband, varningar, dragytor och även korta eller klippta aktiviteter.'
+  - 'AC-077 (Helhet): Samordnade radier, linjer, avstånd och kontrast i standardtemats ljusa och mörka variant. Samma geometri i SVG/PPTX; inga ändringar i planmodell, sortering eller funktioner.'
+- id: TF-090
+  type: TF
+  title: Visuell jämförelse med befintligt standardutseende
+  summary: Jämför samma plan före och efter, 50 aktiviteter och 5/10 spår, med korta, samtidiga och periodklippta aktiviteter. Kontrollera rundning, datum, etiketter, dragning och varningar i hjul/Gantt med veckor av/på; kontrollera SVG/PPTX. Mörkt och ljust läge. Visuell granskning med skärmbilder.
+  status: draft
+  delivery: LEV-05
+  level: integration
+  verifies: [FK-001, FK-002, FK-024, FK-025, IFK-004, IFK-005]
+  validates: [US-028]
+- id: T-034
+  type: T
+  title: Förfina standardutseendet med gemensamma formregler
+  summary: Utgå från nuvarande hjul och Gantt. Definiera gemensamma radier i appearance; rita rundade ringsektorer inom exakta periodgränser och avrunda aktivitetsformer inom deras intervall. Behåll färgidentitet och interaktion. Kontrollera faktiskt renderat resultat, inte bara provkod.
+  status: draft
+  delivery: LEV-05
+  implements: [US-028]
+  test_refs: [TF-090]
+  read_refs: [src/vyer/index.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/vyer/drag.js, src/vyer/links.js, src/export/index.js, src/export/pptx.js]
+  write_scope: [src/vyer/index.js, src/vyer/layout.js, src/vyer/wheel.js, src/vyer/gantt.js, src/app/styles.css, tests/js/geometry.test.js, tests/offline.py]
+  verify_cmd: node --test tests/js/geometry.test.js
