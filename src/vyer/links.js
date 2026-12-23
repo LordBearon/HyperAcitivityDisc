@@ -19,6 +19,8 @@ export function connectors(chart,plan,data,style,point) {
     const line = svg("path",{d:"M"+x+","+y+" Q"+(x+u)/2+","+(Math.min(y,v)-32)+" "+u+","+v,
       "stroke-dasharray":"5 4","stroke-width":2,fill:"none","marker-end":"url(#arrow)",
       stroke:hasDependencyDateWarning(a.a,b.a)?(style.dependency ?? "#f1745c"):(style.lineInk ?? style.ink),"pointer-events":"none"});
+    // Bind hit targets only in the live view. Keep serialized graphics passive.
+    line.dependency = dep;
     chart.append(line);
   }
 }

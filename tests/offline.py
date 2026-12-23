@@ -18,7 +18,7 @@ STORY_CASES = {
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
-    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090", "US-029": "TF-091", "US-030": "TF-092",
+    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090", "US-029": "TF-091", "US-030": "TF-092", "US-031": "TF-093",
 }
 
 
@@ -121,7 +121,7 @@ def exercise(p, allowed_navigation):
     click("Bekräfta sparad fil")
     p.reload()
     load(original)
-    p.locator(".activity").first.click()
+    p.locator(".edit-activity").first.click()
     p.locator("dialog input").first.fill("Fel")
     click("Avbryt")
     assert save() == original
@@ -221,7 +221,7 @@ def exercise(p, allowed_navigation):
     pause["dependencies"].append(dict(id="pause", fromId="0", toId="2"))
     load(pause)
     expect(p.locator(".activity")).to_have_count(3)
-    p.locator(".activity").first.click()
+    p.locator(".edit-activity").first.click()
     p.get_by_label("Prioritet", exact=True).select_option("low")
     click("Bekräfta")
     saved_pause = save()
@@ -351,14 +351,14 @@ def check_hierarchy(p, click, load, save, messages):
     load(family)
     expect(p.locator(".activity")).to_have_count(4)
     for number in [3, 4]:
-        p.get_by_title(f"{number}  Plan <{number-1}> & test", exact=True).click()
+        p.get_by_role("button", name=f"Redigera aktivitet {number}", exact=True).click()
         parent = p.get_by_label("Huvudaktivitet", exact=True)
         if number == 4:
             assert parent.locator('option[value="2"]').count() == 0
         parent.select_option("0")
         click("Bekräfta")
     assert p.locator(".child").count() == 2
-    p.locator(".activity").first.click()
+    p.locator(".edit-activity").first.click()
     assert p.get_by_label("Huvudaktivitet", exact=True).count() == 0
     click("Avbryt")
     click("Dölj delaktiviteter (2)")
@@ -469,6 +469,14 @@ def exercise_story(p, story, allowed_navigation):
         data["activities"][1].update(title="Vår", startDate="2021-05-05", endDate="2021-05-15")
     if story == "US-028":
         data = appearance_plan(5)
+    if story == "US-031":
+        data = sample(5)
+        data["activities"] = data["activities"][:6]
+        for i, a in enumerate(data["activities"]):
+            a.update(title=["Förstudie", "Beslut", "Utveckling", "Lansering", "Uppföljning", "Budget"][i],
+                     startDate=f"2028-{i+1:02}-02", endDate=f"2028-{i+1:02}-24",
+                     actorIds=[["X"], ["Y"], ["X"], [], ["Z"], ["Z"]][i])
+        data["dependencies"] = [dict(id=f"d{i}", fromId=str(i), toId=str(i+1)) for i in range(3)]
     if story == "US-030":
         data["activities"] = data["activities"][:1]
         data["activities"][0].update(startDate="2028-12-20", endDate="2028-12-25")
@@ -501,7 +509,7 @@ def exercise_story(p, story, allowed_navigation):
 
     if story == "US-010":
         for apply in (False, True):
-            p.locator(".activity").first.click()
+            p.locator(".edit-activity").first.click()
             p.get_by_label("Start", exact=True).fill("2028-05-02")
             p.get_by_label("Y", exact=True).set_checked(True)
             p.get_by_label("Z", exact=True).set_checked(False)
@@ -557,7 +565,7 @@ def exercise_story(p, story, allowed_navigation):
                 expect(row).to_contain_text(f"{number}  {activity['title']}")
                 expect(row).to_contain_text(f"{activity['startDate']} – {activity['endDate']}")
                 expect(row).to_contain_text("Spår 0 · "+", ".join(activity["actorIds"]))
-                row.click()
+                p.locator(".edit-activity").nth(i).click()
                 expect(p.get_by_label("Aktivitet", exact=True)).to_have_value(activity["title"])
                 expect(p.get_by_label("Start", exact=True)).to_have_value(activity["startDate"])
                 expect(p.get_by_label("Slut", exact=True)).to_have_value(activity["endDate"])
@@ -572,7 +580,7 @@ def exercise_story(p, story, allowed_navigation):
             ("2028-05-09", "2028-05-15", True), ("2028-05-10", "2028-05-15", False),
             ("2028-05-11", "2028-05-15", False), ("2028-04-01", "2028-04-20", True)
         ]:
-            p.locator(".activity").nth(1).click()
+            p.locator(".edit-activity").nth(1).click()
             p.get_by_label("Start", exact=True).fill(start)
             p.get_by_label("Slut", exact=True).fill(end)
             click("Bekräfta")
@@ -580,7 +588,7 @@ def exercise_story(p, story, allowed_navigation):
             expected["activities"][1].update(startDate=start, endDate=end)
             assert save() == expected
             for index in (0, 1):
-                p.locator(".activity").nth(index).click()
+                p.locator(".edit-activity").nth(index).click()
                 dialog = p.locator("dialog")
                 expect(dialog).to_contain_text("A → B")
                 assert ("Datumavvikelse" in dialog.inner_text()) == warning
@@ -590,7 +598,7 @@ def exercise_story(p, story, allowed_navigation):
                     assert not p.get_by_label("2 · B", exact=True).is_checked()
                 click("Avbryt")
     elif story in ("US-014", "US-015"):
-        p.locator(".activity").first.click()
+        p.locator(".edit-activity").first.click()
         p.get_by_label("Aktivitet", exact=True).fill(raw_name)
         click("Bekräfta")
         expect(p.locator(".activity").first).to_contain_text(raw_name)
@@ -662,7 +670,7 @@ def exercise_story(p, story, allowed_navigation):
             expect(p.locator("[data-actor-warning]")).to_have_count(0)
         click("Årshjul")
         click("Visa aktörsvarningar")
-        p.locator(".activity").nth(1).click()
+        p.locator(".edit-activity").nth(1).click()
         p.get_by_label("Start", exact=True).fill("2028-05-09")
         p.get_by_label("1 · A", exact=True).set_checked(True)
         click("Bekräfta")
@@ -773,7 +781,7 @@ def exercise_story(p, story, allowed_navigation):
         click("Bekräfta")
         expect(p.locator('aside [data-actor-mode="roles-and-names"]')).to_have_count(1)
         for idx in (0, 1):
-            p.locator(".activity").nth(idx).click()
+            p.locator(".edit-activity").nth(idx).click()
             expect(p.locator('dialog fieldset[data-actor-mode="roles-and-names"]')).to_have_count(1)
             click("Avbryt")
         click("+ Ny aktivitet")
@@ -892,6 +900,8 @@ def exercise_story(p, story, allowed_navigation):
                     for node in root.iter():
                         assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
         assert save() == original
+    elif story == "US-031":
+        check_presentation(p, click, save, original)
     elif story == "US-030":
         check_year_drag(p, load, save, original)
     elif story == "US-029":
@@ -905,6 +915,128 @@ def exercise_story(p, story, allowed_navigation):
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
+
+
+def check_presentation(p, click, save, original):
+    def image_bytes(node):
+        return node.evaluate("img=>decodeURIComponent(img.src.split(',')[1])").encode()
+
+    def download(label):
+        with p.expect_download() as result:
+            click(label)
+        return result.value.path()
+
+    def lit(*numbers):
+        actual = p.locator(".canvas [data-number].spotlight").evaluate_all(
+            "nodes=>nodes.map(n=>Number(n.dataset.number)).sort()")
+        assert actual == list(numbers), actual
+        assert not p.locator("dialog").count()
+
+    one = p.locator('.canvas [data-number="1"]')
+    mode = p.get_by_label("Presentationsfokus")
+    expect(p.get_by_role("button", name="Presentation", exact=True)).to_have_attribute("aria-pressed", "true")
+    one.locator("text").first.click()
+    lit(1)
+    mode.select_option("connected")
+    lit(1, 2, 3, 4)
+    mode.select_option("actors")
+    lit(1, 3)
+    p.locator(".activity").nth(3).click()
+    lit(4)
+    p.locator(".activity").nth(3).click()
+    lit()
+    mode.select_option("single")
+    one.press("Enter")
+    one.press("ArrowRight")
+    lit(2)
+    p.keyboard.press("Escape")
+    lit()
+    line = p.locator('[data-id="d0"][data-from="0"][data-to="1"]')
+    midpoint = line.locator("path").first.evaluate("""path=>{
+        const pt=path.getPointAtLength(path.getTotalLength()/2).matrixTransform(path.getScreenCTM());
+        return [pt.x,pt.y];
+    }""")
+    p.mouse.move(*midpoint)
+    lit(1, 2)
+    p.mouse.move(1, 1)
+    lit()
+    line.focus()
+    lit(1, 2)
+    line.press("Enter")
+    expect(line).to_have_attribute("aria-pressed", "true")
+    p.locator("svg.wheel").click(position={"x": 12, "y": 12})
+    lit()
+    p.locator(".edit-activity").first.click()
+    expect(p.get_by_label("Aktivitet", exact=True)).to_have_value("Förstudie")
+    click("Avbryt")
+    # A cancelled drag must not also select or edit the card.
+    box = one.locator("text").first.bounding_box()
+    x, y = box["x"]+box["width"]/2, box["y"]+box["height"]/2
+    p.mouse.move(x, y)
+    p.mouse.down()
+    p.mouse.move(x+32, y, steps=4)
+    expect(p.locator(".drag-ghost")).to_be_visible()
+    p.keyboard.press("Escape")
+    p.mouse.up()
+    lit()
+    click("Gantt")
+    one.locator("text").first.click()
+    lit(1)
+    p.get_by_label("Sök aktivitet").fill("Beslut")
+    p.keyboard.press("Escape")
+    lit()
+    expect(p.locator(".canvas .subdued")).to_have_count(5)
+    click("Visa veckonummer")
+    click("Årshjul")
+    one.press("Enter")
+    click("Exportläge")
+    static = p.locator(".canvas > img")
+    expected = image_bytes(static)
+    assert download("Hämta visad SVG").read_bytes() == expected
+    assert b"data-week" in expected and b"marker-end" in expected
+    assert not any(key in expected for key in (b"spotlight", b"subdued", b"dimmed", b"data-handle"))
+    assert len(ET.fromstring(expected).findall(".//*[@data-number]")) == 6
+    click("Exportera PowerPoint")
+    slides = p.locator(".deck .slide")
+    expect(slides).to_have_count(3)
+    for slide in slides.all():
+        box = slide.bounding_box()
+        assert abs(box["height"]-box["width"]*9/16) < 1
+    assert image_bytes(slides.first.locator("img")) == expected
+    gantt = image_bytes(slides.nth(1).locator("img"))
+    expect(slides.last.locator("tr")).to_have_count(7)
+    with zipfile.ZipFile(download("Hämta PowerPoint")) as z:
+        assert z.read("ppt/media/wheel.svg") == expected
+        assert z.read("ppt/media/gantt.svg") == gantt
+    click("Gantt")
+    assert image_bytes(static) == gantt
+    click("Presentation")
+    click("Årshjul")
+    p.locator(".month").first.click()
+    click("Exportläge")
+    month = image_bytes(static)
+    assert len(ET.fromstring(month).findall(".//*[@data-number]")) == 1
+    click("Exportera SVG")
+    expect(p.locator("dialog h2")).to_contain_text("Jan 2028")
+    assert image_bytes(p.locator("dialog img")) == download("Hämta SVG").read_bytes() == month
+    click("Jämför två år")
+    expect(static).to_have_count(0)
+    expect(p.locator(".preview-note")).to_contain_text("kan inte exporteras")
+    assert save() == original
+
+    click("Presentation")
+    click("Tillbaka till ett år")
+    click("Tillbaka")
+    click("Återställ urval")
+    line.press("Enter")
+    expect(line).to_have_attribute("aria-pressed", "true")
+    p.get_by_role("button", name="Redigera aktivitet 2", exact=True).click()
+    p.get_by_label("1 · Förstudie", exact=True).uncheck()
+    click("Bekräfta")
+    expect(line).to_have_count(0)
+    expect(p.get_by_role("button", name="Rensa fokus")).to_be_disabled()
+    lit()
+    assert save()["dependencies"] == original["dependencies"][1:]
 
 
 def check_year_drag(p, load, save, original):
@@ -1389,7 +1521,7 @@ if __name__ == "__main__":
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
             # Reuse the remaining Story selectors once per network condition.
-            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028", "US-029", "US-030")
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028", "US-029", "US-030", "US-031")
             for offline in ((True, False) if FILE else (True,)):
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:
