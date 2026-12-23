@@ -200,6 +200,12 @@ def exercise(p):
     pause["dependencies"].append(dict(id="pause", fromId="0", toId="2"))
     load(pause)
     expect(p.locator(".activity")).to_have_count(3)
+    p.locator(".activity").first.click()
+    p.get_by_label("Prioritet", exact=True).select_option("low")
+    click("Bekräfta")
+    saved_pause = save()
+    assert saved_pause["activities"][0]["priority"] == "low"
+    assert saved_pause["dependencies"] == pause["dependencies"]
     for mode in ["Årshjul", "Gantt"]:
         click(mode)
         assert p.locator("[marker-end]").count() == 2
@@ -210,30 +216,33 @@ def exercise(p):
     assert p.evaluate("localStorage.length") == 0
 
 
-if __name__ == "__main__":
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=pw.chromium.executable_path if Path(pw.chromium.executable_path).exists() else shutil.which("chromium"))
-        page = browser.new_page(offline=True, viewport={"width": 1440, "height": 960})
-        page.set_default_timeout(4000)
-        errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("request", lambda r: errors.append(r.url) if r.url != URL and not r.url.startswith("blob:") else None)
+
+def run_exercise(browser, offline):
+    # Fresh context for each run; start observing before navigation.
+    page = browser.new_page(offline=offline, viewport={"width": 1440, "height": 960})
+    page.set_default_timeout(4000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.context.on("request", lambda r: errors.append(r.url)
+                    if not (r.url == URL and r.is_navigation_request() and r.method == "GET")
+                    and not r.url.startswith("blob:") else None)
+    page.on("websocket", lambda ws: errors.append(ws.url))
+    try:
         if not FILE:
             page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
         exercise(page)
         assert not errors, errors
-        # TF-050: verify zero external requests even with network enabled.
-        online_page = browser.new_page(offline=False, viewport={"width": 1440, "height": 960})
-        online_page.set_default_timeout(4000)
-        online_errors = []
-        online_page.on("pageerror", lambda e: online_errors.append(str(e)))
-        online_page.on("request", lambda r: online_errors.append(r.url) if r.url != URL and not r.url.startswith("blob:") else None)
-        if not FILE:
-            online_page.route(URL, lambda route: route.fulfill(path=HTML, content_type="text/html"))
-        online_page.goto(URL)
-        online_page.get_by_text("Exportera SVG", exact=True).first.click()
-        with online_page.expect_download():
-            online_page.get_by_text("Hämta SVG", exact=True).first.click()
-        assert not online_errors, online_errors
-        print("PASS", URL)
+        print("PASS", URL, f"offline={offline}")
+    finally:
+        page.context.close()
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=pw.chromium.executable_path if Path(pw.chromium.executable_path).exists() else shutil.which("chromium"))
+        run_exercise(browser, offline=True)
+        # TF-050: repeat the same six flows with network enabled on the actual local file.
+        # CI invokes both HTTP and --file; the online audit is not duplicated over HTTP.
+        if FILE:
+            run_exercise(browser, offline=False)
         browser.close()

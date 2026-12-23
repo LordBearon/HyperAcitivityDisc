@@ -7,7 +7,7 @@ Historiskt provunderlag för PR #8. Aktuellt läge och evidens genereras med `py
 Använd Node 22 eller senare, Python 3.12 och PyYAML. Kör `python tools/work.py validate`, `python -m unittest discover -s tests`, `npm run build` och `npm test`. Bygget skapar `dist/hyperactivitydisc.html`. För webbläsarproven behövs dessutom Playwright för Python och Chromium.
 
 - `python tests/offline.py` kör ett isolerat HTTP-prov med avstängd nätåtkomst. Playwright svarar direkt på startsidans adress med den byggda filen. Inga externa resurser krävs.
-- `python tests/offline.py --file` provar direktöppning på en dator som tillåter file://. Det provet kunde inte genomföras i den hanterade miljön. Chromium gav ERR_BLOCKED_BY_ADMINISTRATOR vid navigering.
+- `python tests/offline.py --file` provar direktöppning på en dator som tillåter file://. Samma flöden körs med nät av och på, med anropskontroll från start i varsin ren profil (TF-050). Vid det första provet i den hanterade miljön gav Chromium ERR_BLOCKED_BY_ADMINISTRATOR vid navigering.
 
 ## Lokalt resultat
 
@@ -45,8 +45,8 @@ Körd på kombinerad bas `d5b643a` (`delivery/lev-01` `3c8a6a1` + metodrevision 
 - `npm run build`: OK (`dist/hyperactivitydisc.html`, 13 moduler, deterministiskt offlinebygge).
 - `npm test`: OK (lint 24 JS/MJS-filer, 32/32 JS-tester PASS inkl. april-varning för TF-032 och namnlika aktiviteter för TF-025/TF-080).
 - `python -m unittest discover -s tests`: OK (27/27 Python-tester PASS inkl. metodmotorn).
-- `python tests/offline.py` (isolerad HTTP, `http://localhost/`, Chromium 1440 × 960): PASS. Omfattar 50 aktiviteter på 5 och 10 spår, båda vyer, 4 SVG-linjekombinationer, ljust/mörkt SVG-tema med Georgia-typsnitt och specialtecken (TF-057/TF-086), obekräftad nedladdning behåller importskydd (AVV-001/TF-035), drag/handtag/spårbyte/Esc i båda vyer (TF-085), paus/överlämning samt kontroll med `offline=False` utan externa nätanrop (TF-050).
-- `python tests/offline.py --file` (direkt `file://`-öppning av `dist/hyperactivitydisc.html`, Chromium 1440 × 960): PASS. Samma svit och nätkontroll utan `ERR_BLOCKED_BY_ADMINISTRATOR`.
+- `python tests/offline.py` (isolerad HTTP, `http://localhost/`, Chromium 1440 × 960): PASS. Omfattar 50 aktiviteter på 5 och 10 spår, båda vyer, 4 SVG-linjekombinationer, ljust/mörkt SVG-tema med Georgia-typsnitt och specialtecken (TF-057/TF-086), obekräftad nedladdning behåller importskydd (AVV-001/TF-035), drag/handtag/spårbyte/Esc i båda vyer (TF-085), paus/överlämning samt en begränsad kontroll med `offline=False` vid start och SVG-export av tom plan (delprov TF-050).
+- `python tests/offline.py --file` (direkt `file://`-öppning av `dist/hyperactivitydisc.html`, Chromium 1440 × 960): PASS. Samma svit och begränsade nätkontroll utan `ERR_BLOCKED_BY_ADMINISTRATOR`. Den senare korrigeringen av testet kör hela sviten även online via file://; tidigare PASS är inte belägg för det utökade provet.
 - `work.py check-scope T-014 --base d5b643a`: OK.
 
 **Kvarstår för fullständig LEV-01-acceptans (ej tekniskt automatiserbart):** mänskliga läsprov 50 av 50 utan klick i 5 och 10 spår (TF-028/TF-083/TF-084 enligt DEP-003), användar- och mottagarprov utan appen enligt pilotunderlaget (TF-073/TF-074/TF-076), oberoende slutgranskning samt produktägarens baslinje- och G5-beslut.
