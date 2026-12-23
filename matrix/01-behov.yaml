@@ -10,8 +10,8 @@
   triage: NYTT
   legacy_ref: SRC-001, SRC-003
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-001
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-001
 - id: BEH-002
   type: BEH
   title: Förstå samtidighet och ansvar
@@ -22,8 +22,8 @@
   triage: NYTT
   legacy_ref: SRC-001, SRC-003, SRC-005
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-002
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-002
 - id: BEH-003
   type: BEH
   title: Förklara en aktivitets sammanhang
@@ -34,8 +34,8 @@
   triage: NYTT
   legacy_ref: SRC-001
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-003
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-003
 - id: BEH-004
   type: BEH
   title: Behålla kontroll över planen
@@ -46,8 +46,8 @@
   triage: NYTT
   legacy_ref: SRC-002, SRC-003
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-004
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-004
 - id: BEH-005
   type: BEH
   title: Prioritera tillsammans
@@ -58,8 +58,8 @@
   triage: NYTT
   legacy_ref: SRC-001, SRC-004
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-005
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-005
 - id: BEH-006
   type: BEH
   title: Ta med planen till mötet
@@ -70,8 +70,8 @@
   triage: NYTT
   legacy_ref: SRC-004
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-006
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-006
 - id: BEH-007
   type: BEH
   title: Underhålla arbetsgruppens plan
@@ -81,8 +81,8 @@
   triage: NYTT
   legacy_ref: SRC-005
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-007
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-007
 - id: BEH-008
   type: BEH
   title: Förbereda och kommunicera planen
@@ -93,5 +93,5 @@
   triage: NYTT
   legacy_ref: SRC-010, SRC-011
   refs:
-  - docs/pilot-01-underlag.md
-  - docs/pilot-01-underlag.md#mal-008
+  - docs/requirements-source.md
+  - docs/requirements-source.md#mal-008

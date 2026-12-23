@@ -3,7 +3,7 @@
 Version: 2.0 • Date: 2026-11-25
 Status: Reference proposal for code structure and consolidation. The project's approved contracts apply; this implies no automatic migration.
 
-For delivery sizing, gates, verification mandates, and task contracts, see HyperActivityDisc's [method specification v0.6.5](../docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md) and `tools/work.py`.
+For delivery sizing, gates, verification mandates, and task contracts, see HyperActivityDisc's [method specification v0.6.5](../docs/delivery-method.md) and `tools/work.py`.
 
 ## Basic rule
 

@@ -53,10 +53,11 @@ jobs:
           changed = set(subprocess.check_output(
               ["git", "diff", "--name-only", base, "HEAD"], text=True
           ).splitlines()) if base else set()
+          method_doc = graph.config.get("method_doc", "docs/delivery-method.md")
           governance = any(p.startswith(("matrix/", "tools/", "tests/test_"))
-                           or "krav-_och_leveransstyrning" in p for p in changed)
+                           or p == method_doc for p in changed)
           method = any(p.startswith(("tools/", "tests/test_"))
-                       or "krav-_och_leveransstyrning" in p for p in changed)
+                       or p == method_doc for p in changed)
           workflow_changed = ".github/workflows/verify.yml" in changed
 
           def browser_setup():

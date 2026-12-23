@@ -248,6 +248,8 @@ När två funktioner delar data, geometri eller tillstånd ska ett relevant geme
 
 När kravmatrisen omfattar hela systemet är det dyrt och brusigt för en LLM att läsa råfilerna i `matrix/`. All inläsning, planering, mandatkontroll och kontextskärning sker därför genom `tools/work.py`.
 
+**Modulansvar och förvaltning:** `tools/work.py` är enda CLI. Under `tools/work_engine/` äger `schema` status och länkriktning, `graph` inläsning och traversering, `dependencies` blockerare, `gates` G0–G5, `validation` kontrollordning, `context` utsnitt och mätning, `planning` körbarhet, `scope` git- och importkontroller, `reporting` läsvyer och `cli` kommandon. Metodtexten är normativ och arkitekturchecklistan hämtas direkt därifrån; en metodändring uppdaterar först sin ägare och därefter berörda prov.
+
 ### 4.1 Kärnkommandon över hela livscykeln
 
 ```bash

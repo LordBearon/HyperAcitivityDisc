@@ -12,7 +12,7 @@ Source: [LordBearon-DevToolbox `436ebc0943b5323a883b3f3c2ff89063a0193f8c`](https
 ## Intentionally omitted (owned by `matrix/` + `tools/work.py` + metod v0.6.5)
 
 The following DevToolbox components were **not** adopted to avoid competing governance or duplicate process:
-- `references/delivery-workflow.md` — owned by `docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md` and `matrix/deliveries/`.
+- `references/delivery-workflow.md` — owned by `docs/delivery-method.md` and `matrix/deliveries/`.
 - `references/role-based-agent-delivery.md` and `templates/planned-delivery-task.md` — owned by `tools/work.py` (`next`, `slice`, `check-scope`) and Agentkontrakt §7.
 - `templates/continuity-pattern.md` — owned by `tools/work.py status` and Agentkontrakt §5.
 - `.agents/skills/context-management/` — owned by `tools/work.py slice --profile <lean|deep|review>`.
@@ -22,4 +22,4 @@ The following DevToolbox components were **not** adopted to avoid competing gove
 
 ## Adapted links
 
-Only broken cross-links to omitted upstream DevToolbox files were adapted in `references/code-architecture.md` and `references/execution-and-verification.md` (pointing workflow references to `../docs/AI-driven_krav-_och_leveransstyrning_v0.6.5.md` and upstream-only guides to the pinned DevToolbox commit). No normative technical guidance was altered.
+Only broken cross-links to omitted upstream DevToolbox files were adapted in `references/code-architecture.md` and `references/execution-and-verification.md` (pointing workflow references to `../docs/delivery-method.md` and upstream-only guides to the pinned DevToolbox commit). No normative technical guidance was altered.

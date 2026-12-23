@@ -97,7 +97,7 @@
   derives:
   - BEH-004
   refs:
-  - docs/pilot-01-underlag.md#fk-009
+  - docs/requirements-source.md#fk-009
 - id: FK-010
   type: FK
   title: Komplett aktivitetstabell
