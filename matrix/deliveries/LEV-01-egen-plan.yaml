@@ -2,7 +2,7 @@
   type: LEV
   title: Egen plan och gemensam genomgång
   summary: Ett användbart första flöde enligt V15. Innehållet per krav framgår av kriterierna i denna del.
-  status: awaiting_acceptance
+  status: in_review
   order: 1
   legacy_ref: LEV-004
   verify_cmd: npm run build && npm test && python tests/offline.py --file
@@ -296,7 +296,7 @@
   summary: Två planer med 50 namngivna aktiviteter på 5 respektive 10 spår, även endagsposter. Matcha utan klick
     varje synlig båge mot namn eller nummer i listan. 50 av 50 rätt i vardera planen, inga tvetydiga hänvisningar.
     Dokumentera visningsstorlek.
-  status: done
+  status: ready
   delivery: LEV-01
   level: system
   verifies:
@@ -614,7 +614,7 @@
   summary: Jämför helår och kvartal i hjul samt helår i Gantt med dagens datum och återgång (månad/kvartal/24 månader
     i Gantt kompletteras i LEV-02 enligt BES-017). Genomför även prioriteringsprov med vänd beroenderiktning på
     två aktiviteter med delad aktör X. Full testspecifikation finns i docs/requirements-source.md.
-  status: done
+  status: ready
   delivery: LEV-01
   level: acceptance
   validates:
@@ -630,7 +630,7 @@
   title: Återuppta eget arbete
   summary: Planerare med tom plan. Skapa A och B, återöppna via JSON, ändra A och avbryt ett nytt filbyte. Endast
     avsedd ändring består och planen går att fortsätta använda utan lokal aktivering.
-  status: done
+  status: ready
   delivery: LEV-01
   level: acceptance
   validates:
@@ -643,7 +643,7 @@
   summary: En mottagare utan appen och två Q2-uttag. Låt mottagaren identifiera överlämning, paus och samtidighet
     i bilden med linjer och jämföra bilden utan. Rätt par och riktning i första bilden, samma arbeten men inga linjer
     i andra.
-  status: done
+  status: ready
   delivery: LEV-01
   level: acceptance
   validates:
@@ -702,7 +702,7 @@
   title: Läsbarhet mellan vyerna
   summary: 50 aktiviteter på 5 respektive 10 spår med gemensamt aktörspar. Låt läsare matcha aktiviteter i hjulet
     mot listan och aktörsparet i Gantt. Inget bortfall i hjulet, inga förväxlade aktörer i någondera vyn.
-  status: done
+  status: ready
   delivery: LEV-01
   level: quality
   verifies:
@@ -717,7 +717,7 @@
   title: Läsbar fristående bild
   summary: Årshjul med 50 aktiviteter på 5 och 10 spår. Öppna SVG på avsedd visningsstorlek och matcha namn utan
     interaktion. 50 av 50 rätt i vardera årsbilden. Anteckna skärmstorlek och tveksamma hänvisningar enligt DEP-003.
-  status: done
+  status: ready
   delivery: LEV-01
   level: quality
   verifies:
@@ -1267,8 +1267,7 @@
   type: EV
   title: Samlad G2/G3-verifiering av LEV-01 (T-002..T-015, US-010..US-015)
   summary: Oberoende granskning i ren subagent-kontext på 9e7154f/4401e9d verifierade 51/51 JS-enhetstester samt
-    6/6 representativa file://-flöden (US-010..US-015) efter AVV-007/T-028. LEV-01 redo för produktägarens acceptans
-    (ACC).
+    6/6 representativa file://-flöden (US-010..US-015) efter AVV-007/T-028. Tekniska prov styrkta; mänskliga läs-, användar- och mottagarprov kvarstår (DEP-003).
   status: verified
   delivery: LEV-01
   revision: 4401e9dcffba42b2cbb7b63c3c0392ac926e5c55
@@ -1294,7 +1293,6 @@
   - TF-025
   - TF-026
   - TF-027
-  - TF-028
   - TF-029
   - TF-030
   - TF-031
@@ -1313,13 +1311,8 @@
   - TF-069
   - TF-070
   - TF-071
-  - TF-073
-  - TF-074
-  - TF-076
   - TF-080
   - TF-081
   - TF-082
-  - TF-083
-  - TF-084
   - TF-085
   - TF-086

@@ -50,3 +50,10 @@
   blocks:
   - TF-057
 
+- id: AVV-008
+  type: AVV
+  title: Leveransregressionen räknar varningsmarkörer som aktiviteter och utelämnar nya Story-flöden
+  summary: 'G4 på d71c0237 reproducerade tre felaktiga testselektorer efter T-020/T-028 och saknade sex nya Story-flöden i den samlade körningen. Produktfunktionernas dataförlust är inte belagd; rätta tests/offline.py och omprova G4 med nät på och av.'
+  status: open
+  blocks:
+  - TF-053

@@ -260,7 +260,7 @@
   title: Presentera och bearbeta i PowerPoint
   summary: Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell får fortsätta på fler bilder
     utan att aktiviteter försvinner. Avbruten export kan göras om.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-048
@@ -1184,7 +1184,7 @@
     utan att aktiviteter försvinner. Avbruten export kan göras om. Skapa tests/js/pptx.test.js och story-selektion
     US-021 (TF-048).
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - US-021
   test_refs:
@@ -1447,3 +1447,31 @@
   - TF-055
   - TF-072
   - TF-079
+- id: EV-030
+  type: EV
+  title: G2-verifiering av T-025 (PowerPoint-export)
+  summary: 'PR #25 mergad på d71c0237; CI run 51281041549 på dcfd2cb verifierade scope och pptx.test.js 2/2. Antigravity rapporterade oberoende omgranskning. Alex verifierade bygg, 58/58 JS, 36/36 metodprov och tekniskt file:// US-021 i Chromium 158. Ingen faktisk mottagarkontroll i Microsoft PowerPoint; TF-048 och US-021 kvarstår.'
+  status: verified
+  delivery: LEV-02
+  revision: dcfd2cb91abba7e8873cb94af644302f5a18f6c0
+  result: pass
+  review_ref: 'PR #25, oberoende omgranskning rapporterad 2026-12-23; CI run 51281041549 verifierad av Alex, omprov på main d71c0237.'
+  evidences:
+  - T-025
+- id: T-029
+  type: T
+  title: Återställ leveransregressionens selektorer och körningstäckning (AVV-008)
+  summary: Räkna exakt numrerade aktiviteter i exporterad SVG, välj direkt aktivitetsetikett och entydig aktivitet i hierarkiprov, återanvänd de sex tidigare utelämnade Story-proven vid nät av/på.
+  delivery: LEV-02
+  status: ready
+  implements:
+  - TK-001
+  resolves:
+  - AVV-008
+  test_refs:
+  - TF-053
+  read_refs:
+  - tests/offline.py
+  write_scope:
+  - tests/offline.py
+  verify_cmd: python3 -m py_compile tests/offline.py && python3 tests/offline.py --list-stories
