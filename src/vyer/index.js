@@ -1,3 +1,4 @@
+import { profile, readable, contrast } from "../plan/styles.js";
 /**
  * View module entry point for HyperActivityDisc (ARK-001, ARK-005, BES-028).
  * Owns offline-safe theme modes, Office-compatible font stacks, and view rendering.
@@ -53,11 +54,34 @@ export function select(title, entries, value, change) {
   return field;
 }
 
-export function appearance(presentation) {
+export function standardStyle(presentation) {
   const dark = presentation.themeMode === "dark";
   const [, ...colors] = palettes.get(presentation.paletteId) || palettes.get("default");
-  return {radius:10, gap:4, colors, font:(FONT_BANK.find(x => x.id === presentation.fontId) || FONT_BANK[0]).stack,
+  const entry = FONT_BANK.find(f=>f.id===presentation.fontId) || FONT_BANK[0];
+  return {radius:10, gap:4, colors, family:entry.stack.split(",")[0].replaceAll('"',""),
     bg:dark ? "#12161f" : "#fafbfe", ink:dark ? "#eef1fa" : "#1c2638",
     muted:dark ? "#a3aec5" : "#465671", grid:dark ? "#323b50" : "#d5dbe6",
     band:dark ? "#1c2332" : "#edf1f8", accent:dark ? "#b3a2ff" : "#6342c9"};
+}
+
+export function appearance(presentation) {
+  const standard = standardStyle(presentation);
+  const {base="had",overrides={}} = presentation.style || {};
+  const raw = {...profile(base,standard),...overrides};
+  const {bg,band,ink,family,accent,warning,transparent,intensity} = raw;
+  const custom = base!=="had" || Object.keys(overrides).length>0;
+  const font = FONT_BANK.find(f=>f.stack.replaceAll('"',"").startsWith(family+","))?.stack ||
+    '"'+family+'", Arial, sans-serif';
+  const [stroke,shadow,opacity] = {soft:[2,3,.1],normal:[3,6,.2],max:[5,9,.31]}[intensity];
+  const stageInk = readable(bg,ink);
+  const bandInk = readable(band,ink);
+  const alert = custom ? readable(bg,warning) : ink;
+  const lineInk = custom ? readable(band,ink) : ink;
+  return {...raw,custom,font,stroke,shadow,opacity,ink:stageInk,bandInk,
+    muted:readable(bg,raw.muted),bandMuted:readable(band,raw.muted),
+    background:transparent?"none":bg,accentInk:readable(accent),weekInk:readable(band,accent),
+    marker:alert,cardMarker:custom?readable(band,warning):bandInk,lineInk,dependency:custom?readable(band,warning):"#f1745c",
+    today:custom?readable(band,accent):"#ff7b71",
+    numberInk:color=>readable(color,"#12161f"),
+    edge:color=>contrast(color,band)<1.5 ? readable(color) : raw.grid};
 }

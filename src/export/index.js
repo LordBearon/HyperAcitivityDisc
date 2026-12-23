@@ -56,7 +56,7 @@ export function exportWheel(plan,view,style,lines) {
     "font-family":style.font,"font-size":16,fill:style.ink});
   chart.removeAttribute("style");
   for (const [key,value] of Object.entries({width:size,height:size,y:chartY})) chart.setAttribute(key,value);
-  page.append(svg("rect",{width,height,fill:style.bg}),
+  page.append(svg("rect",{width,height,fill:style.background ?? style.bg}),
     svg("text",{x:24,y:35,"font-size":23,"font-weight":700},plan.meta.title || "Min plan"));
   if (actorOrder) page.append(svg("text",{x:24,y:57,fill:style.muted},actorOrder));
   page.append(chart);
@@ -96,7 +96,7 @@ export function exportGantt(plan, view, style, lines) {
     chart.setAttribute(key, value);
   }
   page.append(
-    svg("rect", { width, height, fill: style.bg }),
+    svg("rect", { width, height, fill: style.background ?? style.bg }),
     svg("text", { x: 24, y: 36, "font-size": 22, "font-weight": 700 }, heading),
     chart,
   );
@@ -136,7 +136,7 @@ export function exportTable(plan, style) {
   const page = svg("svg", { width, height, viewBox: "0 0 " + width + " " + height,
     "font-family": style.font, "font-size": 16, fill: style.ink });
   page.append(
-    svg("rect", { width, height, fill: style.bg }),
+    svg("rect", { width, height, fill: style.background ?? style.bg }),
     svg("text", { x: 24, y: 35, "font-size": 22, "font-weight": 700 }, heading),
     svg("text", { x: 24, y: 62, fill: style.muted }, subtitle),
   );
@@ -148,7 +148,7 @@ export function exportTable(plan, style) {
     let x = 24;
     cells.forEach((value, i) => {
       if (i > 0) group.append(svg("line", { x1: x, y1: y, x2: x, y2: y + rowHeight, stroke: style.grid }));
-      group.append(svg("text", { x: x + 16, y: y + 25, "font-weight": index === 0 ? 700 : 400 }, value));
+      group.append(svg("text", { x: x + 16, y: y + 25, fill:index%2===0 ? style.bandInk : style.ink, "font-weight": index === 0 ? 700 : 400 }, value));
       x += widths[i];
     });
     page.append(group);

@@ -18,7 +18,7 @@ STORY_CASES = {
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
-    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090",
+    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090", "US-029": "TF-091",
 }
 
 
@@ -88,10 +88,10 @@ def exercise(p, allowed_navigation):
 
     p.goto(URL)
     assert p.locator("#app").get_attribute("data-theme") == "dark"
-    click("＋ Skapa första spåret")
+    click("+ Nytt spår")
     p.get_by_label("Namn", exact=True).fill("Grupp A")
     click("Bekräfta")
-    click("＋ Ny aktivitet")
+    click("+ Ny aktivitet")
     p.locator("dialog input").first.fill('A <img> & "B"')
     p.get_by_placeholder("Ny aktör").fill("Kim")
     click("Bekräfta")
@@ -133,7 +133,7 @@ def exercise(p, allowed_navigation):
     bad[0]["activities"][1]["id"] = "0"
     bad[1]["activities"][1]["startDate"] = "2028-04-31"
     bad[2]["activities"][1]["trackIds"] = ["missing"]
-    for invalid in [{"schemaVersion": 2}, {}, *bad, sample(5)]:
+    for invalid in [{"schemaVersion": 3}, {}, *bad, sample(5)]:
         load(invalid)
         p.wait_for_timeout(100)
         assert p.locator(".activity").count() == 1
@@ -471,6 +471,21 @@ def exercise_story(p, story, allowed_navigation):
         data = appearance_plan(5)
     p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
     p.goto(URL)
+    if story == "US-029":
+        add = p.get_by_role("button", name="+ Ny aktivitet", exact=True)
+        track = p.get_by_role("button", name="+ Nytt spår", exact=True)
+        expect(add).to_be_visible()
+        expect(add).to_be_disabled()
+        track.click()
+        p.get_by_label("Namn", exact=True).fill("Första")
+        click("Bekräfta")
+        expect(track).to_be_enabled()
+        expect(add).to_be_enabled()
+        save()
+        load(dict(schemaVersion=1, tracks=[], actors=[], activities=[], dependencies=[]))
+        expect(add).to_be_disabled()
+        expect(track).to_be_enabled()
+        data = sample(5)
     load(data)
     expect(p.locator(".activity")).to_have_count(len(data["activities"]))
     original = save()
@@ -754,7 +769,7 @@ def exercise_story(p, story, allowed_navigation):
             p.locator(".activity").nth(idx).click()
             expect(p.locator('dialog fieldset[data-actor-mode="roles-and-names"]')).to_have_count(1)
             click("Avbryt")
-        click("＋ Ny aktivitet")
+        click("+ Ny aktivitet")
         expect(p.locator('dialog fieldset[data-actor-mode="roles-and-names"]')).to_have_count(1)
         p.get_by_label("Aktivitet", exact=True).fill("Tredje aktivitet")
         p.locator('dialog fieldset[data-actor-mode="roles-and-names"] input[type="checkbox"]').first.check()
@@ -870,6 +885,8 @@ def exercise_story(p, story, allowed_navigation):
                     for node in root.iter():
                         assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
         assert save() == original
+    elif story == "US-029":
+        check_studio(p, click, load, save, original)
     elif story == "US-028":
         check_appearance(p, click, load, save, original)
     elif story == "US-027":
@@ -879,6 +896,91 @@ def exercise_story(p, story, allowed_navigation):
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
+
+
+def check_studio(p, click, load, save, original):
+    def choose(label, value):
+        p.get_by_label(label, exact=True).select_option(value)
+
+    def download(kind):
+        click("Exportera " + kind)
+        with p.expect_download() as dl:
+            click("Hämta " + kind)
+        return dl.value.path()
+
+    assert original["schemaVersion"] == 2
+    click("Stilverkstad")
+    options = p.get_by_label("Basstil", exact=True).locator("option").evaluate_all(
+        "nodes=>nodes.map(n=>n.value)")
+    signatures = set()
+    for base in options:
+        choose("Basstil", base)
+        chart = p.locator(".canvas > svg")
+        expect(chart.locator("[data-number]")).to_have_count(50)
+        signatures.add(chart.inner_html())
+    assert len(options) == len(signatures) == 15
+    choose("Basstil", "swiss")
+    choose("Stildel", "scene")
+    choose("Låna från", "comic-arcade")
+    click("Låna del")
+    expect(p.locator(".canvas pattern")).to_have_count(1)
+    click("Återställ del")
+    expect(p.locator(".canvas pattern")).to_have_count(0)
+    click("Låna del")
+    choose("Grafisk tyngd", "max")
+    choose("Stildel", "tracks")
+    p.get_by_label("Spår 1", exact=True).fill("#000000")
+    choose("Stildel", "surface")
+    choose("Låna från", "wabi-sabi")
+    click("Låna del")
+    click("Använd stil")
+    opener = p.get_by_role("button", name="Stilverkstad", exact=True)
+    expect(opener).to_be_focused()
+    mixed = save()
+    assert {k:v for k,v in mixed.items() if k!="presentation"} == {
+        k:v for k,v in original.items() if k!="presentation"}
+    style = mixed["presentation"]["style"]
+    assert style["base"] == "swiss"
+    settings = style["overrides"]
+    assert settings["radius"] == 14 and settings["intensity"] == "max"
+    assert settings["colors"][0] == "#000000" and "family" not in settings
+    p.reload()
+    load(mixed)
+    assert save() == mixed
+    click("Visa veckonummer")
+    p.get_by_label("Sök aktivitet").fill("Plan <0>")
+    for mode in ("Årshjul", "Gantt"):
+        click(mode)
+        expect(p.locator(".canvas [data-number].subdued")).to_have_count(49)
+        expect(p.locator('.canvas [data-number="1"] > text')).to_have_attribute("fill", "#ffffff")
+        assert p.locator(".canvas [data-week]").count() > 0
+        raw = download("SVG").read_bytes()
+        root = ET.fromstring(raw)
+        assert root.find(f".//{NS}pattern") is not None
+        assert len(root.findall(".//*[@data-number]")) == 50 and b"subdued" not in raw
+        name = "wheel" if mode == "Årshjul" else "gantt"
+        with zipfile.ZipFile(download("PowerPoint")) as z:
+            assert z.read(f"ppt/media/{name}.svg") == raw
+    click("Stilverkstad")
+    click("Återställ basstil")
+    click("Avbryt")
+    expect(p.locator("dialog")).to_have_count(0)
+    expect(opener).to_be_focused()
+    assert save() == mixed
+    click("Stilverkstad")
+    click("Återställ basstil")
+    p.keyboard.press("Escape")
+    expect(opener).to_be_focused()
+    assert save() == mixed
+    click("Stilverkstad")
+    click("Återställ basstil")
+    click("Använd stil")
+    assert save()["presentation"]["style"] == {"base":"swiss","overrides":{}}
+    click("Stilverkstad")
+    choose("Basstil", "transparent-dark-text")
+    click("Använd stil")
+    assert ET.parse(download("SVG")).getroot().find(NS+"rect").get("fill") == "none"
+    assert p.evaluate("localStorage.length") == 0
 
 
 def appearance_plan(n):
@@ -1199,7 +1301,7 @@ if __name__ == "__main__":
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
             # Reuse the remaining Story selectors once per network condition.
-            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028")
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028", "US-029")
             for offline in ((True, False) if FILE else (True,)):
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:

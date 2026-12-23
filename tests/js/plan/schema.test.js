@@ -12,7 +12,7 @@ import {
   createReferencePlanFixture,
 } from "../../../src/plan/schema.js";
 
-test("createEmptyPlan produces a valid v1 document", () => {
+test("createEmptyPlan produces a valid v2 document", () => {
   const plan = createEmptyPlan();
   const res = validatePlanDocument(plan);
   assert.equal(res.ok, true);
@@ -45,7 +45,7 @@ test("rejects broken JSON and unknown newer schemaVersion without partial import
   assert.equal(broken.errors[0].code, "JSON_PARSE_ERROR");
 
   const newer = createEmptyPlan();
-  newer.schemaVersion = 2;
+  newer.schemaVersion = SUPPORTED_SCHEMA_VERSION + 1;
   const res = validatePlanDocument(newer);
   assert.equal(res.ok, false);
   assert.equal(res.errors[0].code, "UNSUPPORTED_SCHEMA_VERSION");
@@ -154,7 +154,7 @@ test("malformed JSON field values are rejected as structured errors without coer
   assert.equal(result.errors[0].code, "UNSUPPORTED_SCHEMA_VERSION");
 });
 
-test("unknown fields at every v1 object level are rejected without data loss", () => {
+test("unknown fields at every plan object level are rejected without data loss", () => {
   const cases = [
     ["$.futureField", (p) => p],
     ["$.meta.futureField", (p) => p.meta],

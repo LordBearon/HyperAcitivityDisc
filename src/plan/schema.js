@@ -1,9 +1,10 @@
+import { validStyle } from "./styles.js";
 /**
- * Canonical Plan Schema v1, pre-import validator, serializer, and reference fixture.
+ * Canonical Plan Schema v2, pre-import validator, serializer, and reference fixture.
  * Pure domain module (ARK-002, TK-002, TK-004, DEP-001, BES-005, BES-009, BES-023, BES-028).
  */
 
-export const SUPPORTED_SCHEMA_VERSION = 1;
+export const SUPPORTED_SCHEMA_VERSION = 2;
 
 export const PRIORITY_VALUES = Object.freeze(["high", "normal", "low", "none"]);
 export const THEME_MODE_VALUES = Object.freeze(["dark", "light"]);
@@ -36,7 +37,7 @@ function isNonEmptyString(value) {
 }
 
 /**
- * Creates a valid empty v1 plan payload.
+ * Creates a valid empty v2 plan payload.
  */
 export function createEmptyPlan() {
   return {
@@ -61,11 +62,11 @@ export function createEmptyPlan() {
 export function validatePlanDocument(input) {
   const errors = [];
   const pushError = (code, path, message) => errors.push({ code, path, message });
-  // Unknown v1 keys cannot be dropped by normalization: reject the entire payload.
+  // Unknown keys cannot be dropped by normalization: reject the entire payload.
   const rejectUnknownFields = (obj, path, allowed) => {
     for (const key of Object.keys(obj)) {
       if (!allowed.includes(key)) {
-        pushError("UNKNOWN_FIELD", `${path}.${key}`, "Field is not part of schemaVersion 1.");
+        pushError("UNKNOWN_FIELD", `${path}.${key}`, "Field is not part of this schema version.");
       }
     }
   };
@@ -75,11 +76,11 @@ export function validatePlanDocument(input) {
     return { ok: false, errors };
   }
 
-  if (input.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
+  if (input.schemaVersion !== 1 && input.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
     pushError(
       "UNSUPPORTED_SCHEMA_VERSION",
       "$.schemaVersion",
-      `Unsupported schemaVersion; expected ${SUPPORTED_SCHEMA_VERSION}.`
+      `Unsupported schemaVersion; expected 1 or ${SUPPORTED_SCHEMA_VERSION}.`
     );
     return { ok: false, errors };
   }
@@ -155,7 +156,15 @@ export function validatePlanDocument(input) {
     if (!isPlainObject(input.presentation)) {
       pushError("INVALID_PRESENTATION", "$.presentation", "presentation must be an object when provided.");
     } else {
-      rejectUnknownFields(input.presentation, "$.presentation", ["themeMode", "fontId", "paletteId"]);
+      const fields = ["themeMode", "fontId", "paletteId"];
+      if (input.schemaVersion === 2) {
+        fields.push("style");
+        if (input.presentation.style !== undefined) {
+          if (validStyle(input.presentation.style)) presentation.style = structuredClone(input.presentation.style);
+          else pushError("INVALID_STYLE", "$.presentation.style", "Invalid style or overrides.");
+        }
+      }
+      rejectUnknownFields(input.presentation, "$.presentation", fields);
       if (input.presentation.themeMode !== undefined) {
         if (!THEME_MODE_VALUES.includes(input.presentation.themeMode)) {
           pushError(

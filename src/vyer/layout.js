@@ -77,16 +77,50 @@ export function svg(tag,attrs={},text) {
   return node;
 }
 
-export function plot(width,height,style) {
+function decorate(node,width,height,style,id) {
+  const {frame,pattern,accent,ink,opacity,stroke} = style;
+  if (pattern==="burst" || pattern==="mix") {
+    const rays = svg("svg",{width,height,overflow:"hidden",fill:accent,opacity,"pointer-events":"none"});
+    for (let angle=0;angle<360;angle+=15) {
+      rays.append(svg("path",{d:"M0 0 L"+width+" 0 "+width+" "+height*.12+" Z",
+        transform:"translate("+width/2+" "+height/2+") rotate("+angle+")"}));
+    }
+    node.append(rays);
+  }
+  if (pattern==="dots" || pattern==="mix") {
+    const tile = svg("pattern",{id,width:14,height:14,patternUnits:"userSpaceOnUse"});
+    tile.append(svg("circle",{cx:7,cy:7,r:stroke/2,fill:ink}));
+    node.append(tile,svg("rect",{width,height,opacity,fill:"url(#"+id+")","pointer-events":"none"}));
+  }
+  if (frame==="none") return;
+  const color = frame==="editorial" ? ink : accent;
+  const line = (x1,y1,x2,y2,size)=>node.append(svg("line",{x1,y1,x2,y2,stroke:color,"stroke-width":size}));
+  if (frame==="top-band") line(0,3,width,3,6);
+  else if (frame==="tactical") {
+    line(4,4,width*.22,4,6);
+    line(width*.78,height-4,width-4,height-4,6);
+  } else if (frame==="hud") {
+    for (const x of [4,width-4]) for (const y of [4,height-4]) {
+      line(x,y,x+(x===4?28:-28),y,3);
+      line(x,y,x,y+(y===4?28:-28),3);
+    }
+  } else {
+    line(6,3,width-6,3,1);
+    line(6,height-3,width-6,height-3,1);
+  }
+}
+
+export function plot(width,height,style,id) {
   const node = svg("svg",{viewBox:"0 0 "+width+" "+height,"font-family":style.font,
-    "font-size":15,"text-anchor":"middle",fill:style.ink});
-  node.append(svg("rect",{width,height,fill:style.bg}));
+    "font-size":15,"font-weight":style.weight || 400,"text-anchor":"middle",fill:style.ink});
+  node.append(svg("rect",{width,height,fill:style.background ?? style.bg}));
+  if (style.custom) decorate(node,width,height,style,id);
   return node;
 }
 
 export function weekLabel(week,x,y,style) {
   const group = svg("g",{"data-week":week.key});
   group.append(svg("title",{},week.key+" · "+week.startDate+" – "+week.endDate),
-    svg("text",{x,y,fill:style.accent,"font-size":16,"font-weight":600},week.number));
+    svg("text",{x,y,fill:style.weekInk ?? style.accent,"font-size":16,"font-weight":600},week.number));
   return group;
 }
