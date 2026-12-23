@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { appearance } from "../../src/vyer/index.js";
-import { buildPptxEntries, exportPptx } from "../../src/export/pptx.js";
+import { buildPptxEntries, crc32, exportPptx } from "../../src/export/pptx.js";
 
 class SvgElement {
   constructor(tag) {
@@ -89,9 +89,28 @@ test("TF-047/048/049/060: offline OOXML .pptx embeds scalable SVG wheel+Gantt an
       assert.equal(bytes[2], 0x03);
       assert.equal(bytes[3], 0x04);
 
-      // Scalable SVG diagrams embedded for both wheel and Gantt (TF-047, TF-048).
+      // Scalable SVG diagrams + valid binary PNG fallback chunks/CRCs embedded for both wheel and Gantt (TF-047, TF-048).
       assert.ok(byName.has("ppt/media/wheel.svg"));
       assert.ok(byName.has("ppt/media/gantt.svg"));
+      for (const pngName of ["ppt/media/wheel.png", "ppt/media/gantt.png"]) {
+        const png = byName.get(pngName);
+        assert.ok(png instanceof Uint8Array && png.length >= 68);
+        assert.deepEqual([...png.slice(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+        const viewBytes = new DataView(png.buffer, png.byteOffset, png.byteLength);
+        let pos = 8;
+        const types = [];
+        while (pos < png.length) {
+          const len = viewBytes.getUint32(pos, false);
+          const type = String.fromCharCode(...png.slice(pos + 4, pos + 8));
+          const payloadWithType = png.slice(pos + 4, pos + 8 + len);
+          const expectedCrc = viewBytes.getUint32(pos + 8 + len, false);
+          assert.equal(crc32(payloadWithType), expectedCrc, `${pngName} chunk ${type} CRC mismatch`);
+          types.push(type);
+          pos += 12 + len;
+        }
+        assert.equal(pos, png.length);
+        assert.deepEqual(types, ["IHDR", "IDAT", "IEND"]);
+      }
       assert.match(byName.get("ppt/slides/slide1.xml"), /asvg:svgBlip/);
       assert.match(byName.get("ppt/slides/slide2.xml"), /asvg:svgBlip/);
 
@@ -130,25 +149,27 @@ test("TF-052/067/068: shared actor wheel and independent relation/warning toggle
       };
       for (const uiLines of [false, true]) {
         for (const exportLines of [false, true]) {
-          const view = { year: 2028, quarter: 0, month: 0, span: "year", today: "2028-05-01", byActor: true, lines: uiLines, actorWarnings: !exportLines };
-          const entries = buildPptxEntries(plan, view, style, { lines: exportLines, actorWarnings: exportLines });
-          const byName = new Map(entries.map(e => [e.name, e.content]));
-          const wheelSvg = byName.get("ppt/media/wheel.svg");
-          const ganttSvg = byName.get("ppt/media/gantt.svg");
-          const tableSlide = byName.get("ppt/slides/slide3.xml");
+          for (const exportWarnings of [false, true]) {
+            const view = { year: 2028, quarter: 0, month: 0, span: "year", today: "2028-05-01", byActor: true, lines: uiLines, actorWarnings: !exportWarnings };
+            const entries = buildPptxEntries(plan, view, style, { lines: exportLines, actorWarnings: exportWarnings });
+            const byName = new Map(entries.map(e => [e.name, e.content]));
+            const wheelSvg = byName.get("ppt/media/wheel.svg");
+            const ganttSvg = byName.get("ppt/media/gantt.svg");
+            const tableSlide = byName.get("ppt/slides/slide3.xml");
 
-          // Shared arc bridge appears only when X and Y are adjacent (XYZ), never in XZY (TF-052).
-          assert.equal(wheelSvg.includes('data-shared-id="a0"'), order === "XYZ");
-          // Table lists Gemensam A once with both X, Y and without Z.
-          assert.equal((tableSlide.match(/<a:t>Gemensam A<\/a:t>/g) || []).length, 1);
-          assert.match(tableSlide, /<a:t>X, Y<\/a:t>/);
+            // Shared arc bridge appears only when X and Y are adjacent (XYZ), never in XZY (TF-052).
+            assert.equal(wheelSvg.includes('data-shared-id="a0"'), order === "XYZ");
+            // Table lists Gemensam A once with both X, Y and without Z.
+            assert.equal((tableSlide.match(/<a:t>Gemensam A<\/a:t>/g) || []).length, 1);
+            assert.match(tableSlide, /<a:t>X, Y<\/a:t>/);
 
-          // Relation lines and actor warnings follow export option independently of UI view (TF-067, TF-068).
-          assert.equal(wheelSvg.includes("marker-end="), exportLines);
-          assert.equal(ganttSvg.includes("marker-end="), exportLines);
-          assert.equal(wheelSvg.includes('data-actor-warning="true"'), exportLines);
-          assert.equal(ganttSvg.includes('data-actor-warning="true"'), exportLines);
-          assert.equal(view.lines, uiLines);
+            // Relation lines and actor warnings follow export options independently of UI view and each other (TF-067, TF-068).
+            assert.equal(wheelSvg.includes("marker-end="), exportLines);
+            assert.equal(ganttSvg.includes("marker-end="), exportLines);
+            assert.equal(wheelSvg.includes('data-actor-warning="true"'), exportWarnings);
+            assert.equal(ganttSvg.includes('data-actor-warning="true"'), exportWarnings);
+            assert.equal(view.lines, uiLines);
+          }
         }
       }
     }

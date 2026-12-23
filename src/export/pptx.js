@@ -14,11 +14,11 @@ const HEADER_H = 780000;
 const CONTENT_W = SLIDE_W - MARGIN_X * 2;
 const CONTENT_H = SLIDE_H - HEADER_H - 360000;
 
-// Valid 1x1 transparent PNG fallback for OOXML svgBlip compatibility.
+// Valid 68-byte 1x1 transparent RGBA PNG fallback for OOXML svgBlip compatibility.
 const FALLBACK_PNG = new Uint8Array([
   137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
   0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 31, 21, 196, 137,
-  0, 0, 0, 13, 73, 68, 65, 84, 120, 156, 99, 96, 0, 0, 0, 2, 0, 1, 226, 33, 188, 51,
+  0, 0, 0, 11, 73, 68, 65, 84, 120, 156, 99, 96, 0, 2, 0, 0, 5, 0, 1, 122, 94, 171, 63,
   0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130,
 ]);
 
