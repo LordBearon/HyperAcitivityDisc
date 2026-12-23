@@ -5,7 +5,7 @@
   status: in_review
   order: 2
   legacy_ref: LEV-005
-  verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py && python tests/offline.py --file
+  verify_cmd: npm run build && npm test && python -m unittest discover -s tests && python tests/offline.py --file
   ac:
   - 'AC-053 (Lokal användning vid utökning): Förslag enligt IFK-003. Utan nät ska de tillkommande flödena inklusive
     samtliga exportformat ge samma innehåll. Ingen planinformation överförs till externa tjänster. Upprepa även

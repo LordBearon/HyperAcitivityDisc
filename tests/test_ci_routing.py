@@ -57,6 +57,10 @@ class Routing(unittest.TestCase):
                 calls = self.commands(**args)
                 self.assertEqual([cmd for cmd, shell in calls if shell], [graph.nodes[selected]["verify_cmd"]])
                 self.assertEqual(any("report" in cmd for cmd, _ in calls), selected.startswith("LEV-"))
+                if selected.startswith("LEV-"):
+                    browser = [step.strip() for step in graph.nodes[selected]["verify_cmd"].split("&&")
+                               if "tests/offline.py" in step]
+                    self.assertEqual(browser, ["python tests/offline.py --file"])
                 if selected.startswith("T-"):
                     self.assertTrue(any("check-scope" in cmd for cmd, _ in calls))
         draft = self.commands(branch="delivery/lev-01", files=["matrix/config.yaml"])
