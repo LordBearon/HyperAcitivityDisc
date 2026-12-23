@@ -43,6 +43,7 @@ class Routing(unittest.TestCase):
             (dict(requested="US-010"), "US-010"),
             (dict(requested="LEV-01"), "LEV-01"),
             (dict(branch="delivery/lev-01", draft="false"), "LEV-01"),
+            (dict(branch="integration/lev-02-method-065", draft="false"), "LEV-02"),
         ]:
             with self.subTest(selected=selected):
                 calls = self.commands(**args)

@@ -45,7 +45,7 @@ jobs:
           base = os.environ.get("BASE_SHA", "")
           requested = os.environ.get("REQUESTED_ID", "").strip()
           task = re.match(r"^task/(T-\d+)(?:-|$)", branch)
-          delivery = re.fullmatch(r"delivery/lev-(\d+)", branch)
+          delivery = re.match(r"^(?:delivery|integration)/lev-(\d+)(?:-|$)", branch)
           selected = requested or (task.group(1) if task else "")
           if not selected and delivery and os.environ.get("DRAFT") == "false":
               selected = "LEV-" + delivery.group(1)
