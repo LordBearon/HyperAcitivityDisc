@@ -849,3 +849,10 @@
   summary: PO 2026-12-23 11:19–11:20 Europe/Stockholm. Visa eller dölj veckonummer i båda vyerna. SVG och PowerPoint följer visningen utan separat exportval. Återanvänd verktygsrad, ytterring och tidsaxel enligt ARK-003 och ARK-005.
   status: approved
   decides: [FK-027, US-027]
+- id: BES-035
+  type: BES
+  category: design
+  title: Mjuka former med exakta tidsgränser
+  summary: PO 2026-12-23 13:16 Europe/Stockholm godkände LEV-05. Behåll standardtemats färger och interaktion. Samordna radier, tunna linjer och diskreta mellanrum i diagrammen utan nya stilval.
+  status: approved
+  decides: [FK-028, US-028]

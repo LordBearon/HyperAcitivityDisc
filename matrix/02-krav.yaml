@@ -374,3 +374,10 @@
   status: approved
   domain: vyer
   derives: [BEH-001]
+- id: FK-028
+  type: FK
+  title: Gemensamt standardutseende i diagram
+  summary: Avgränsa månader med rundade klyftor. Runda aktivitetsbågar och staplar inom deras datumgränser med samma formregler i ljus och mörk vy samt i diagramuttag.
+  status: approved
+  domain: vyer
+  derives: [BEH-001, BEH-006, BEH-008]

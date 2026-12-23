@@ -32,4 +32,5 @@ baseline: approved
 # Tidigare baseline_ref: PO-beslut arbetsprov 02 (2026-12-23) · godkänd baslinje och byggmandat LEV-02
 
 # Tidigare baseline_ref: PO 2026-12-23 11:09 Europe/Stockholm · Godkänn och bygg LEV-03 Fokus och urval enligt BES-033. Tidigare leveranser kvar i granskning.
-baseline_ref: PO 2026-12-23 11:19–11:20 Europe/Stockholm · LEV-04 Veckonummer enligt BES-034, tidigare leveranser kvar i granskning.
+# Tidigare baseline_ref: PO 2026-12-23 11:19–11:20 Europe/Stockholm · LEV-04 Veckonummer enligt BES-034, tidigare leveranser kvar i granskning.
+baseline_ref: PO 2026-12-23 13:16 Europe/Stockholm · LEV-05 standardutseende enligt BES-035 och CR-001. LEV-06 inväntar beslut.

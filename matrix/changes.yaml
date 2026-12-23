@@ -76,9 +76,9 @@
 - id: CR-001
   type: CR
   title: Förfinat standardutseende
-  summary: PO 2026-12-23 12:11 önskar designöverflygning med mjukare månadsklyftor och aktivitetskanter. LEV-05 planeras som separat avgränsning före stilverkstad; inget byggmandat ännu.
-  status: open
-  amends: [FK-025]
+  summary: PO 2026-12-23 12:11 önskar designöverflygning med mjukare månadsklyftor och aktivitetskanter. Byggstart för LEV-05 godkänd 13:16 Europe/Stockholm enligt BES-035.
+  status: closed
+  amends: [FK-025, FK-028]
 - id: CR-002
   type: CR
   title: Stilbank och mixbara stildelar
