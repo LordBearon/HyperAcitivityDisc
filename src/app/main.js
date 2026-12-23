@@ -3,7 +3,7 @@ import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
-import { exportWheel } from "../export/index.js";
+import { exportGantt, exportWheel, ganttPeriodLabel } from "../export/index.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -92,13 +92,20 @@ export function mountApp(root) {
       downloadPending = storage.hasUnsavedChanges;
       render();
     }));
-    if (view.mode==="Årshjul" && !view.byActor && !view.compare) actions.append(button("Exportera SVG",()=>{
+    const canExportWheel = view.mode==="Årshjul" && !view.byActor && !view.compare;
+    const canExportGantt = view.mode==="Gantt";
+    if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>{
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
-      dialog.append(el("h2",{},"Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year),
+      const heading = canExportGantt
+        ? "Gantt · "+ganttPeriodLabel(view)
+        : "Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year;
+      const filename = canExportGantt ? "gantt.svg" : "årshjul.svg";
+      const buildSvg = canExportGantt ? exportGantt : exportWheel;
+      dialog.append(el("h2",{},heading),
         el("label",{className:"row"} ,lines,"Visa samband i bilden"),
         el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
-          download(exportWheel(plan,view,style,lines.checked),"image/svg+xml","årshjul.svg");
+          download(buildSvg(plan,view,style,lines.checked),"image/svg+xml",filename);
           dialog.close();
         },"primary")));
       dialog.onclose = ()=>dialog.remove();

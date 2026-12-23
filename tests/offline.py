@@ -16,6 +16,7 @@ STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
+    "US-020": "TF-045",
 }
 
 
@@ -526,6 +527,39 @@ def exercise_story(p, story, allowed_navigation):
         check_hierarchy(p, click, load, save, messages)
     elif story == "US-018":
         check_period_comparison(p, click, load, save)
+    elif story == "US-020":
+        click("Gantt")
+        p.get_by_label("Ganttperiod", exact=True).select_option("quarter")
+        p.get_by_label("Kvartal", exact=True).select_option("2")
+        expect(p.locator("[data-number]")).to_have_count(2)
+        click("Exportera SVG")
+        click("Avbryt")
+        assert save() == original
+        click("Exportera SVG")
+        with p.expect_download() as dl:
+            click("Hämta SVG")
+        raw = dl.value.path().read_text(encoding="utf-8")
+        svg = ET.fromstring(raw)
+        texts = {node.text for node in svg.findall(f"{NS}text")}
+        assert any("Gantt · Kvartal 2 2028" in (t or "") for t in texts)
+        assert "1   Möte" in texts and "2   Möte" in texts
+        assert "2028-05-01 – 2028-05-10 · Spår 0 · X, Z" in texts
+        assert "2028-05-05 – 2028-05-15 · Spår 0 · X, Y" in texts
+        assert len(svg.findall(f".//{NS}g[@data-number]")) == 2
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "gantt.svg"
+            path.write_bytes(dl.value.path().read_bytes())
+            allowed_navigation.add(path.as_uri())
+            tab = p.context.new_page()
+            try:
+                tab.goto(path.as_uri())
+                expect(tab.locator("svg text").filter(has_text="Gantt · Kvartal 2 2028")).to_have_count(1)
+                expect(tab.locator("svg [data-number]")).to_have_count(2)
+                expect(tab.locator("svg text").filter(has_text="X, Z")).to_have_count(1)
+                expect(tab.locator("img, image, script, iframe, foreignObject")).to_have_count(0)
+            finally:
+                tab.close()
+        assert save() == original
     print(story, STORY_CASES[story], "representative technical flow OK")
 
 
