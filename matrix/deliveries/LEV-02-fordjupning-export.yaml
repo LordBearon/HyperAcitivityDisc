@@ -183,7 +183,7 @@
   type: US
   title: Dela tidsplanen som SVG
   summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   ui: true
   representative_tf: TF-045
@@ -1065,7 +1065,7 @@
   summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts.
     Skapa tests/js/gantt-svg.test.js och story-selektion US-020 (TF-045).
   delivery: LEV-02
-  status: ready
+  status: in_review
   implements:
   - US-020
   test_refs:
@@ -1185,4 +1185,16 @@
   review_ref: Arbetsprov 02 granskning av T-018 (delivery/lev-02 5037db9) mot v0.6.5
   evidences:
   - T-018
+- id: EV-018
+  type: EV
+  title: Riktad G2/G3-verifiering av T-022 och US-020
+  summary: Riktat T-022 verify_cmd (gantt-svg.test.js 3/3 PASS), påverkat beroendeprov (render.test.js 3/3 PASS), check-scope T-022 OK (4 filer) och G3-prov (npm run build && python tests/offline.py --file --story US-020 PASS, offline=True) på baecc87. Väntar på oberoende granskning före done.
+  status: verified
+  delivery: LEV-02
+  revision: baecc87
+  result: pass
+  evidences:
+  - T-022
+  - TF-045
+
 
