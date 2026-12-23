@@ -106,6 +106,11 @@ def gates(g):
             pending = [i for i in tasks+stories+cases if not is_done(g.nodes[i]) or inherited_blockers(g,i)]
             if pending:
                 errors.append(k + ' G4: kvarstår ' + ', '.join(pending))
+            if phase != 'done':
+                affected = {a for target in stories+cases for a in incoming(g,target,'affects')
+                            if g.nodes[a]['type']=='AVV' and g.nodes[a]['status']=='open'}
+                if affected:
+                    errors.append(k+' G4: berörd avvikelse '+', '.join(sorted(affected)))
         if not boot and phase in ('accepted','done'):
             if not any(g.nodes[i]['status']=='approved' and g.nodes[i].get('decision_ref')
                        for i in incoming(g,k,'accepts')):

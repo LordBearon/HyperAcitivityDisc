@@ -31,14 +31,14 @@
 - id: AVV-005
   type: AVV
   title: Samtidiga gemensamma aktiviteter tappar sammanbindning
-  summary: Reproducerat på d1f579c. Rättat i PR #17 (59c11ae) och omprovat med EV-019 (SVG-geometri, TF-087 och file:// US-016).
+  summary: "Reproducerat på d1f579c. Rättat i PR #17 (59c11ae) och omprovat med EV-019 (SVG-geometri, TF-087 och file:// US-016)."
   status: closed
   blocks:
   - TF-087
 - id: AVV-006
   type: AVV
   title: T-017 saknar tests/js/hierarchy.test.js
-  summary: Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknades. Rättat i PR #18 (1392ede) och omprovat med EV-020.
+  summary: "Oberoende G2-granskning på 8b49d9e visade att tests/js/hierarchy.test.js saknades. Rättat i PR #18 (1392ede) och omprovat med EV-020."
   status: closed
   blocks:
   - T-017
@@ -61,7 +61,14 @@
 - id: AVV-009
   type: AVV
   title: Aktörsvarning skymmer aktivitetsnummer i tät plan
-  summary: Reproducerat i PR #27 på 3075832b6e5847eac0a4ef59808d828060d2690d vid 1440×960 med 50 aktiviteter/5 och 10 spår. 50/50 nummer överlappar sin egen varning i båda vyer. Berör TF-028/083/084 (öppna läsprov). Rättelse inom befintligt leveransmandat (PO 2026-12-23 09:56 Europe/Stockholm (08:56 UTC)).
+  summary: "Reproducerat i PR #27 på 3075832b6e5847eac0a4ef59808d828060d2690d vid 1440×960 med 50 aktiviteter/5 och 10 spår. 50/50 nummer överlappar sin egen varning i båda vyer. Berör TF-028/083/084 (öppna läsprov). Rättelse inom befintligt leveransmandat (PO 2026-12-23 09:56 Europe/Stockholm (08:56 UTC))."
   status: open
   blocks:
   - T-030
+  affects:
+  - TF-028
+  - TF-083
+  - TF-084
+  - US-011
+  - US-012
+  - US-015

@@ -1018,8 +1018,7 @@
 - id: T-019
   type: T
   title: Anpassa aktörshanteringen för hela planen
-  summary: Planeraren väljer ett gemensamt arbetssätt. Vid avbrott består föregående inställning. Exakt val behöver
-    förankras före G1. Skapa tests/js/actor-settings.test.js och story-selektion US-022 (TF-038).
+  summary: Inför gemensamt aktörsval med rollstandard, bekräftelse/avbrott och återställning utan ändrade aktörskopplingar.
   delivery: LEV-02
   status: done
   implements:
@@ -1043,9 +1042,7 @@
 - id: T-020
   type: T
   title: Undersöka samtidig medverkan
-  summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
-    och fortsätta utan att flytta aktiviteter. Tillför warning-display.test.js för visningsregeln; lägg till story-selektion
-    US-023 (TF-039).
+  summary: Beräkna och visa samtidighetsvarning för gemensam aktör, separat från samband och valbar i UI/export.
   delivery: LEV-02
   status: done
   pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/19
@@ -1070,9 +1067,7 @@
 - id: T-021
   type: T
   title: Styra en lokal kopia
-  summary: Planeraren väljer lokalt sparande, avslutar och återkommer. Vid ny start kan användaren öppna eller radera
-    kopian. Om lagring inte fungerar återstår JSON. Tillför local-copy.test.js för lokal kopia/radering/fel; lägg
-    till story-selektion US-019 (TF-043).
+  summary: Inför frivillig lokal kopia med neutral återstart, konflikt- och felskydd samt separat radering.
   delivery: LEV-02
   status: done
   implements:
@@ -1099,8 +1094,7 @@
 - id: T-022
   type: T
   title: Dela tidsplanen som SVG
-  summary: Mötesledaren exporterar den valda Ganttperioden och kan göra om uttaget om det avbryts. Skapa tests/js/gantt-svg.test.js
-    och story-selektion US-020 (TF-045).
+  summary: Exportera aktuell Ganttperiod som fristående SVG med numrerad nyckel och eget sambandsval.
   delivery: LEV-02
   status: done
   implements:
@@ -1125,8 +1119,7 @@
 - id: T-023
   type: T
   title: Lämna ut en komplett aktivitetslista
-  summary: Planeraren granskar en period men behöver ge mottagaren hela listan. Efter avbrutet uttag kan tabellen
-    exporteras på nytt med samma period vald. Skapa tests/js/table-svg.test.js och story-selektion US-024 (TF-046).
+  summary: Exportera SVG-tabell med exakt en rad per aktivitet i hela planen, oavsett diagramurval.
   delivery: LEV-02
   status: done
   pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/20
@@ -1151,9 +1144,7 @@
 - id: T-024
   type: T
   title: Dela ett hjul med gemensamma aktiviteter
-  summary: När en aktivitet berör flera aktörer behöver mottagaren förstå vilka som deltar utan tillgång till appen.
-    Växla mellan intilliggande och åtskilda spår och exportera på nytt. Skapa tests/js/shared-svg.test.js och story-selektion
-    US-025 (TF-051).
+  summary: Exportera årshjul i aktörsperspektiv med delad båge/identitet och korrekta aktörsangivelser.
   delivery: LEV-02
   status: done
   pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/21
@@ -1180,9 +1171,7 @@
 - id: T-025
   type: T
   title: Presentera och bearbeta i PowerPoint
-  summary: Mötesledaren öppnar presentationen och ändrar en tabellcell. En lång tabell får fortsätta på fler bilder
-    utan att aktiviteter försvinner. Avbruten export kan göras om. Skapa tests/js/pptx.test.js och story-selektion
-    US-021 (TF-048).
+  summary: Bygg lokal PPTX-export med skalbara hjul/Gantt och redigerbar helplantabell över flera bilder.
   delivery: LEV-02
   status: done
   implements:

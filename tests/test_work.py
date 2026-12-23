@@ -429,6 +429,79 @@ class TestWorkCLI(unittest.TestCase):
             (root/"matrix/config.yaml").write_text((root/"matrix/config.yaml").read_text()+"\n# outside\n")
             self.assertEqual(run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)[0],1)
 
+    def test_group_slice_deduplicates_context_and_preserves_task_scope(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            for profile in ("lean","review"):
+                code,out,err = run_cli("slice","T-001+T-002","--profile",profile,root=root)
+                self.assertEqual(code,0,err)
+                self.assertEqual(out.count("# BLOCK 1"),1)
+                self.assertEqual(out.count("## Fokusnod:"),2)
+                self.assertEqual(out.count("## Samlad verifiering"),1)
+                self.assertEqual(out.count("AC-001"),1)
+                self.assertIn("write_scope",out)
+                self.assertIn("test_refs:",out)
+            for group in ("T-001+US-001","T-001+T-001","T-001+T-999"):
+                self.assertEqual(run_cli("slice",group,"--profile","lean",root=root)[0],1)
+
+    def test_explicit_tf_and_binding_requirements_keep_unique_criteria(self):
+        graph=work.load_graph(REPO_ROOT)
+        for profile in ("lean","review"):
+            for tid,tf,req in [("T-018","TF-062","FK-022"),("T-025","TF-047","IFK-005")]:
+                code,out,err=run_cli("slice",tid,"--profile",profile,root=REPO_ROOT)
+                self.assertEqual(code,0,err)
+                self.assertIn(graph.nodes[tf]["summary"],out)
+                self.assertIn(graph.nodes[req]["summary"],out)
+            # TK-003 is binding, not merely an indirect neighboring title.
+            out=run_cli("slice","T-018","--profile",profile,root=REPO_ROOT)[1]
+            self.assertIn(graph.nodes["TK-003"]["summary"],out)
+    def test_real_cross_delivery_correction_slice_and_gates(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            shutil.copytree(REPO_ROOT/"matrix",root/"matrix")
+            shutil.copytree(REPO_ROOT/"docs",root/"docs")
+            lev=root/"matrix/deliveries/LEV-02-fordjupning-export.yaml"
+            rows=yaml.safe_load(lev.read_text())
+            for n in rows:
+                if n["id"]=="LEV-02": n["status"]="active"
+                if n["id"]=="US-023": n["status"]="in_progress"
+            rows.append(dict(id="T-030",type="T",title="Varning och nummer",summary="Separera markerare",
+                delivery="LEV-02",status="ready",implements=["US-023"],resolves=["AVV-009"],
+                test_refs=["TF-039"],read_refs=["docs/delivery-method.md"],write_scope=["src/vyer/wheel.js"],verify_cmd="npm run build && python tests/offline.py --file --check warning-geometry"))
+            write_yaml(lev,rows)
+            changes=root/"matrix/changes.yaml"
+            avvs=yaml.safe_load(changes.read_text())
+            avvs.append(dict(id="AVV-009",type="AVV",title="Överlapp",summary="Rättningsscope i LEV-02",
+                status="open",blocks=["T-030"],affects=["TF-028","TF-083","TF-084","US-015"]))
+            write_yaml(changes,avvs)
+            graph=work.load_graph(root)
+            self.assertEqual(work.task_group_errors(graph,["T-030"]),[])
+            for tid in work.portfolio(graph,"T","LEV-01"):
+                self.assertEqual(graph.nodes[tid]["status"],"done")
+                self.assertNotIn("AVV-009",work.inherited_blockers(graph,tid))
+            for profile in ("lean","review"):
+                code,out,err=run_cli("slice","T-030","--profile",profile,root=root)
+                self.assertEqual(code,0,err)
+                for ident in ("AVV-009","TF-028","TF-083","TF-084","TF-039","US-015","BES-026","TK-003","RISK-004"):
+                    self.assertIn(ident,out)
+                self.assertIn("inte nytt Task-scope",out)
+            self.assertEqual(run_cli("validate",root=root)[0],0)
+            graph.nodes["LEV-01"]["status"]="awaiting_acceptance"
+            self.assertTrue(any("G4: berörd avvikelse AVV-009" in error for error in work.gates(graph)))
+            impact=run_cli("impact","AVV-009",root=root)[1]
+            self.assertIn("AVV-påverkan (ej Task-scope)",impact)
+            self.assertIn("TF-028",impact)
+            avvs[-1]["summary"]="Reproducerat i PR"
+            write_yaml(changes,avvs)
+            self.assertIn("AVV-009: avklippt summary",run_cli("validate",root=root)[1])
+            avvs[-1]["summary"]="Reproducerat i PR #28"
+            write_yaml(changes,avvs)
+            self.assertEqual(run_cli("validate",root=root)[0],0)
+            avvs[-1]["affects"].append("FK-001")
+            write_yaml(changes,avvs)
+            self.assertIn("ogiltig länkriktning",run_cli("validate",root=root)[1])
+
     def test_scope_rename_cannot_delete_outside_group(self):
         with tempfile.TemporaryDirectory() as td:
             root = create_minimal_repo(Path(td), active_delivery=True)

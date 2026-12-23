@@ -5,7 +5,7 @@ from typing import Any
 import argparse
 import sys
 from .dependencies import inherited_blockers
-from .graph import MatrixGraph, _collect_ancestors, is_rejected, linked
+from .graph import MatrixGraph, _collect_ancestors, is_rejected, linked, incoming
 from .scope import module_users, review_files
 
 
@@ -188,8 +188,7 @@ def _select_slice_nodes(
             t for t in direct_tfs_set
             if graph.nodes[t].get("delivery") in {None, node_delivery}
         }
-        if scoped:
-            direct_tfs_set = scoped
+        direct_tfs_set = scoped
     direct_tfs = sorted(direct_tfs_set | linked(graph,nid,"test_refs"))
 
     # Indirectly relevant non-rejected TKs discovered via:
@@ -268,169 +267,170 @@ def _select_slice_nodes(
 
 
 def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
-    nid = args.id
-    if nid not in graph.nodes:
-        print(f"FEL: Okänt ID '{nid}'.", file=sys.stderr)
+    ids = args.id.split("+")
+    if any(nid not in graph.nodes for nid in ids):
+        print(f"FEL: Okänt ID i '{args.id}'.", file=sys.stderr)
         return 1
-
+    nodes = [graph.nodes[nid] for nid in ids]
+    if len(ids) > 1 and (len(set(ids)) != len(ids)
+            or any(n["type"] != "T" for n in nodes)
+            or len({n.get("delivery") for n in nodes}) != 1):
+        print("FEL: grupputdrag kräver unika Tasks i samma leverans.", file=sys.stderr)
+        return 1
     profile = args.profile
-    node = graph.nodes[nid]
-
     try:
         block1 = _build_block1(graph)
     except (FileNotFoundError, ValueError) as exc:
         print(f"FEL: {exc}", file=sys.stderr)
         return 1
 
-    b2: list[str] = [
-        f"# BLOCK 2 · UPPGIFTSSPECIFIKT UTSNITT ({nid} · profil: {profile})",
-        "",
-        f"## Fokusnod: {nid} · {node.get('title', '')}",
-        f"- **Typ:** `{node.get('type')}` | **Status:** `{node.get('status', 'draft')}`"
-        + (f" | **Leverans:** `{node['delivery']}`" if node.get("delivery") else ""),
-        f"- **Sammanfattning:** {node.get('summary', '')}",
-    ]
-    if node.get("ac"):
-        b2.append("- **Acceptansvillkor (AC):**")
-        for ac in node["ac"]:
-            b2.append(f"  - {ac}")
-    if node.get("write_scope"):
-        b2.append("- **write_scope:** " + ", ".join(f"`{p}`" for p in node["write_scope"]))
-    if node.get("read_refs"):
-        b2.append("- **read_refs:** " + ", ".join(f"`{p}`" for p in node["read_refs"]))
-    if node.get("verify_cmd"):
-        b2.append(f"- **verify_cmd:** `{node['verify_cmd']}`")
-    if node.get("refs"):
-        b2.append("- **refs:** " + ", ".join(f"`{p}`" for p in node["refs"]))
-    b2.append("")
+    b2 = [f"# BLOCK 2 · UPPGIFTSSPECIFIKT UTSNITT ({args.id} · profil: {profile})", ""]
+    for node in nodes:
+        nid = node["id"]
+        b2.extend([f"## Fokusnod: {nid} · {node.get('title', '')}",
+                   f"- **Typ:** `{node['type']}` | **Status:** `{node['status']}`"
+                   + (f" | **Leverans:** `{node['delivery']}`" if node.get("delivery") else ""),
+                   f"- **Sammanfattning:** {node.get('summary', '')}"])
+        for ac in node.get("ac", []):
+            b2.append(f"  - AC: {ac}")
+        for key in ("write_scope", "read_refs", "refs"):
+            if node.get(key):
+                b2.append(f"- **{key}:** " + ", ".join(f"`{p}`" for p in node[key]))
+        if node.get("verify_cmd") and len(ids)==1:
+            b2.append(f"- **verify_cmd:** `{node['verify_cmd']}`")
+        if node["type"] == "T":
+            for key in (("implements","test_refs","resolves") if len(ids)>1 else ("resolves",)):
+                if linked(graph,nid,key):
+                    b2.append(f"- {key}: " + ", ".join(sorted(linked(graph,nid,key))))
+            blockers = inherited_blockers(graph,nid)
+            if blockers:
+                b2.append("P0 · blockerare: " + ", ".join(blockers))
+        b2.append("")
 
-    effective_targets, indirect_tks, direct_tfs, direct_bes, inh_blockers, related_risks = _select_slice_nodes(graph, nid, profile)
-    if node.get("type") == "T":
-        consumers = module_users(graph,nid)
+    if len(ids)>1:
+        commands = {}
+        for node in nodes:
+            if node.get("verify_cmd"):
+                commands.setdefault(node["verify_cmd"],[]).append(node["id"])
+        b2.append("## Samlad verifiering")
+        for command,members in commands.items():
+            b2.append(f"- {', '.join(members)}: `{command}`")
+        b2.append("")
+    selected = [_select_slice_nodes(graph,nid,profile) for nid in ids]
+    targets, indirect_tks, tfs, decisions, blockers, risks = [
+        set().union(*values) for values in zip(*selected)]
+    direct = {e.target for nid in ids for e in graph.out_edges.get(nid,[])
+              if not is_rejected(graph.nodes.get(e.target))}
+    task_group = all(n["type"] == "T" for n in nodes)
+    refs = {t for nid in ids for t in linked(graph,nid,"test_refs")}
+    shown = refs & tfs if task_group and profile != "deep" else tfs
+    if profile != "deep" and len(nodes)==1 and nodes[0]["type"]=="US":
+        representative = nodes[0].get("representative_tf")
+        if representative in tfs:
+            shown = {representative}
+    deferred = tfs - shown
+    if task_group:
+        consumers = sorted({f for nid in ids for f in module_users(graph,nid)})
         if consumers:
             b2.append("Delade moduler · kontrollera även " + ", ".join(consumers))
-        if inh_blockers:
-            b2.append("P0 · blockerare: " + ", ".join(inh_blockers))
+    if deferred:
+        b2.append("Övriga relaterade TF (Story/leverans eller när ändringen påverkar dem): "
+                  + ", ".join(sorted(deferred)))
+    # An AVV resolved by the Task is excluded from inherited blockers on purpose.
+    # It must still be visible along with explicit cross-delivery impact.
+    avvs = {a for nid in ids for a in linked(graph,nid,"resolves")}
+    avvs.update(a for nid in {*ids,*shown} for a in incoming(graph,nid,"affects")
+                if graph.nodes[a]["type"]=="AVV")
+    avvs.update(a for a in blockers if graph.nodes.get(a,{}).get("type")=="AVV")
+    if avvs:
+        b2.append("\n## Avvikelser (rättelse och påverkan, inte nytt Task-scope)")
+        for aid in sorted(avvs):
+            b2.append(_format_node_brief(graph.nodes[aid]))
+            for affected in sorted(linked(graph,aid,"blocks") | linked(graph,aid,"affects")):
+                n=graph.nodes[affected]
+                b2.append(f"  - {affected} [{n['status']}, {n.get('delivery','–')}] {n['title']}")
+        b2.append("")
 
-    # All linked cases remain available for risk/TK discovery above and
-    # for deep/Story context. A Task's lean/review packet should not imply
-    # that every case validating the Story has to run now.
-    shown_tfs = direct_tfs
-    deferred_tfs = []
-    if node.get("type") == "T" and profile in {"lean", "review"}:
-        own_refs = linked(graph, nid, "test_refs")
-        shown_tfs = [t for t in direct_tfs if t in own_refs]
-        deferred_tfs = [t for t in direct_tfs if t not in own_refs]
-        if deferred_tfs:
-            b2.append("Övriga relaterade TF (Story/leverans eller när ändringen påverkar dem): "
-                      + ", ".join(deferred_tfs) + ". För detaljer använd deep.")
-            b2.append("")
-
-    if profile == "lean":
-        reqs = [graph.nodes[t] for t in effective_targets if graph.nodes[t].get("type") in {"FK", "IFK", "US", "TK", "ARK"}]
-        if reqs:
-            b2.append("## Direkt kopplade krav och TK")
-            explicit = {e.target for e in graph.out_edges.get(nid, [])}
-            explicit.update(x for tf in linked(graph,nid,'test_refs') for x in linked(graph,tf,'verifies'))
-            for r in reqs:
-                if graph.config.get('project_profile') == 'light' and r.get('type') == 'TK' and r['id'] not in explicit:
-                    b2.append(f"- **{r['id']}** {r.get('title', '')} (indirekt; läs deep vid påverkan)")
-                else:
-                    b2.append(_format_node_brief(r))
-                if r.get("type") == "US":
-                    for ac in r.get("ac") or []:
-                        b2.append(f"  - AC: {ac}")
-            b2.append("")
-        if inh_blockers or related_risks:
-            b2.append("## Ärvda blockerare och risker (DEP / AVV / RISK)")
-            for bid in inh_blockers:
-                if bid in graph.nodes:
-                    b2.append(_format_node_brief(graph.nodes[bid]))
-            for rid in related_risks:
-                if rid not in inh_blockers and rid in graph.nodes:
-                    b2.append(_format_node_brief(graph.nodes[rid]))
-            b2.append("")
-        if direct_bes:
-            b2.append("## Berörda beslut (BES)")
-            b2.extend(_format_node_brief(graph.nodes[b]) for b in direct_bes)
-            b2.append("")
-        if shown_tfs:
-            b2.append("## Testreferenser (TF; körning enligt verify_cmd)")
-            b2.extend(_format_node_brief(graph.nodes[t]) for t in shown_tfs)
-            b2.append("")
-
-    elif profile == "deep":
-        ancestors = sorted(
-            aid for aid in (set(_collect_ancestors(graph, nid)) | indirect_tks)
-            if not is_rejected(graph.nodes.get(aid))
-        )
+    explicit = direct | {x for tf in shown for x in linked(graph,tf,"verifies")}
+    full_reqs = direct | {x for tf in shown for x in linked(graph,tf,"verifies")
+                          if graph.nodes[x]["type"] in {"FK","IFK","TK"}}
+    us = {t for t in {*ids,*direct} if graph.nodes[t]["type"]=="US"}
+    # A decision on a derived requirement or the owning Epic binds the Story.
+    binds = full_reqs | {x for uid in us for x in linked(graph,uid,"derives") | linked(graph,uid,"belongs_to")}
+    full_reqs.update(t for t in indirect_tks if linked(graph,t,"satisfies") & us)
+    binds.update(full_reqs)
+    direct_decisions = {a for target in {*ids,*binds} for a in incoming(graph,target,"decides")
+                        if not is_rejected(graph.nodes[a])}
+    decisions.update(direct_decisions)
+    direct_risks = {a for target in {*ids,*binds} for a in incoming(graph,target,"affects")
+                    if graph.nodes[a]["type"]=="RISK"}
+    direct_risks.update(r for target in {*ids,*binds,*shown}
+                        for r in linked(graph,target,"mitigates") if graph.nodes[r]["type"]=="RISK")
+    risks.update(direct_risks)
+    ancestors = {a for nid in ids for a in _collect_ancestors(graph,nid)
+                 if not is_rejected(graph.nodes[a])}
+    prefix_ids = {k for k,n in graph.nodes.items() if
+                  (n["type"]=="IFK" and n.get("scope")=="global") or
+                  (n["type"]=="ARK" and n.get("status") in {"approved","locked"})}
+    if profile == "deep":
         b2.append("## Full spårbarhetsgren uppåt (inkl. kopplade TK)")
-        if ancestors:
-            for aid in ancestors:
-                anode = graph.nodes[aid]
-                b2.append(_format_node_brief(anode))
-                if anode.get("type") == "US":
-                    for ac in anode.get("ac") or []:
-                        b2.append(f"  - AC: {ac}")
-        else:
-            b2.append("- Inga uppströmsnoder.")
-        b2.append("")
-
-        # 1-2 hops of dependencies, DEP, RISK, BES, AVV
-        hop_nodes: set[str] = set(inh_blockers) | set(related_risks)
-        frontier = {nid, *ancestors, *direct_tfs}
+        reqs = ancestors | indirect_tks
+        nearby = set(blockers) | risks | decisions
+        frontier = {*ids,*ancestors,*tfs}
         for _ in range(2):
-            nxt_f: set[str] = set()
-            for cur in frontier:
-                for e in graph.out_edges.get(cur, []):
-                    if e.relation in {"depends_on", "mitigates"} and e.target in graph.nodes and not is_rejected(graph.nodes[e.target]):
-                        hop_nodes.add(e.target)
-                        nxt_f.add(e.target)
-                for e in graph.in_edges.get(cur, []):
-                    if e.relation in {"decides", "blocks", "amends", "affects"} and e.source in graph.nodes and not is_rejected(graph.nodes[e.source]):
-                        hop_nodes.add(e.source)
-            frontier = nxt_f
-
-        for title, types in [
-            ("Beroenden & Risker (DEP / RISK)", {"DEP", "RISK"}),
-            ("Beslutshistorik (BES)", {"BES"}),
-            ("Avvikelser & Ändringsbegäran (AVV / CR)", {"AVV", "CR"}),
-        ]:
-            subset = sorted(h for h in hop_nodes if graph.nodes[h].get("type") in types)
-            if subset:
-                b2.append(f"## {title}")
-                b2.extend(_format_node_brief(graph.nodes[h]) for h in subset)
-                b2.append("")
-        if direct_tfs:
-            b2.append("## Kopplade testfall (TF)")
-            b2.extend(_format_node_brief(graph.nodes[t]) for t in direct_tfs)
-            b2.append("")
-
-    elif profile == "review":
-        ancestors = [a for a in _collect_ancestors(graph, nid) if not is_rejected(graph.nodes.get(a))]
-        review_nodes = [
-            graph.nodes[a] for a in ancestors
-            if graph.nodes[a].get("type") in {"BEH", "FK", "IFK", "US"}
-        ]
-        b2.append("## Kravunderlag för oberoende granskning (utan utförarresonemang)")
-        if review_nodes:
-            for rn in review_nodes:
-                b2.append(_format_node_brief(rn))
-                for ac in rn.get("ac") or []:
-                    b2.append(f"  - AC: {ac}")
+            nxt = {e.target for cur in frontier for e in graph.out_edges.get(cur,[])
+                   if e.relation in {"depends_on","mitigates"} and not is_rejected(graph.nodes.get(e.target))}
+            nxt.update(e.source for cur in frontier for e in graph.in_edges.get(cur,[])
+                       if e.relation in {"decides","blocks","amends","affects"} and not is_rejected(graph.nodes.get(e.source)))
+            nearby.update(nxt)
+            frontier = nxt
+        blockers.update(x for x in nearby if graph.nodes[x]["type"] in {"DEP","AVV","CR"})
+        risks.update(x for x in nearby if graph.nodes[x]["type"]=="RISK")
+        decisions.update(x for x in nearby if graph.nodes[x]["type"]=="BES")
+    else:
+        b2.append("## Direkt kopplade krav och TK" if profile == "lean"
+                  else "## Kravunderlag för oberoende granskning (utan utförarresonemang)")
+        reqs = targets | {k for k in explicit | binds if graph.nodes[k]["type"] in {"FK","IFK","TK"}}
+        if profile == "review":
+            reqs.update(k for target in binds for k in linked(graph,target,"derives") if graph.nodes[k]["type"]=="BEH")
+    for rid in sorted(reqs - set(ids)):
+        n = graph.nodes[rid]
+        if n["type"] not in {"BEH","FK","IFK","US","TK","ARK","EP"}:
+            continue
+        if rid in prefix_ids:
+            b2.append(f"- **{rid}** (se Block 1)")
+        elif profile == "deep" or rid in full_reqs or rid in us:
+            b2.append(_format_node_brief(n))
         else:
-            b2.append("- Inga uppströms BEH/FK/IFK/US.")
-        b2.append("")
-        b2.append("## Testreferenser (TF; granska utfall för ändringen)")
-        if shown_tfs:
-            b2.extend(_format_node_brief(graph.nodes[t]) for t in shown_tfs)
-        else:
-            b2.append("- Inga kopplade TF.")
-        b2.append("")
-        b2.append("## Ändrade filer")
-        b2.append(review_files(graph.root, args.base))
-        b2.append("Läs relevanta ändringar med git diff <bas>...HEAD -- <fil> och kontrollera lokala ändringar separat.")
-        b2.append("")
+            b2.append(f"- **{rid}** {n.get('title','')}")
+        if n["type"] == "US":
+            for ac in n.get("ac",[]):
+                b2.append(f"  - AC: {ac}")
+    if blockers or risks:
+        b2.append("\n## Ärvda blockerare och risker (DEP / AVV / RISK)")
+        for rid in sorted((blockers | risks) - avvs):
+            if rid not in graph.nodes:
+                continue
+            n=graph.nodes[rid]
+            if profile=="deep" or rid in blockers or rid in direct_risks:
+                b2.append(_format_node_brief(n))
+            else:
+                b2.append(f"- **{rid}** {n.get('title','')}")
+    if decisions:
+        b2.append("\n## Berörda beslut (BES)")
+        for rid in sorted(decisions):
+            n=graph.nodes[rid]
+            b2.append(_format_node_brief(n) if profile=="deep" or rid in direct_decisions
+                      else f"- **{rid}** {n.get('title','')}")
+    if shown:
+        b2.append("\n## Testreferenser (TF; körning enligt verify_cmd)")
+        # A system/quality case can be machine-verifiable and its concrete
+        # fixture or expected result may add to the Story AC. Keep explicitly
+        # linked TF criteria, not inferred prose or a level-based omission.
+        b2.extend(_format_node_brief(graph.nodes[t]) for t in sorted(shown))
+    if profile=="review":
+        b2.extend(["\n## Ändrade filer", review_files(graph.root,args.base)])
+    b2.append("")
 
     block2 = "\n".join(b2)
     output = block1 + "\n\n---\n\n" + block2

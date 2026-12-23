@@ -16,7 +16,7 @@ RELATION_SCHEMA: dict[str, tuple[set[str], set[str]]] = {
     "satisfies": ({"TK", "ARK"}, {"FK", "IFK", "US"}),
     "decides": ({"BES"}, {"ARK", "TK", "EP", "US", "FK"}),
     "depends_on": ({"EP", "US", "TK", "T"}, {"EP", "US", "TK", "T", "DEP", "ARK"}),
-    "affects": ({"RISK"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "DEP"}),
+    "affects": ({"RISK", "AVV"}, {"BEH", "FK", "IFK", "US", "TK", "ARK", "DEP", "TF"}),
     "mitigates": ({"TK", "ARK", "TF"}, {"RISK"}),
     "verifies": ({"TF"}, {"FK", "IFK", "TK", "RISK"}),
     "validates": ({"TF"}, {"BEH", "US"}),
