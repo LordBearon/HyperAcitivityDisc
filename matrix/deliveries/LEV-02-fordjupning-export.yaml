@@ -67,7 +67,7 @@
   title: Undersöka samtidig medverkan
   summary: Gruppen söker samtidiga åtaganden för en aktör. Om samtidigheten är avsiktlig kan gruppen dölja informationen
     och fortsätta utan att flytta aktiviteter.
-  status: draft
+  status: done
   delivery: LEV-02
   ui: true
   representative_tf: TF-039
@@ -343,7 +343,7 @@
   summary: Pröva aktörsvarning för gemensam aktör X i två samtidiga arbeten inkl. överlämning samma dag (10 maj
     ger aktörsvarning men ingen datumvarning; 11 maj ingen varning). Verifiera att aktörsvarningen kan slås av/på
     separat i både UI och export.
-  status: draft
+  status: done
   delivery: LEV-02
   level: functional
   verifies:
@@ -1012,7 +1012,8 @@
     och fortsätta utan att flytta aktiviteter.
     Tillför warning-display.test.js för visningsregeln; lägg till story-selektion US-023 (TF-039).
   delivery: LEV-02
-  status: ready
+  status: done
+  pr_ref: https://github.com/LordBearon/HyperAcitivityDisc/pull/19
   implements:
   - US-023
   test_refs:
@@ -1295,3 +1296,15 @@
   review_ref: Alex oberoende G3-granskning 2026-12-23 (CI 51225880755 och riktat exportprov a78c435)
   evidences:
   - TF-045
+- id: EV-023
+  type: EV
+  title: G2/G3-verifiering av T-020 och TF-039 (US-023)
+  summary: Oberoende granskning på PR #19 (e62484f, CI run 51272787914) verifierade dates.test.js 7/7, warning-display.test.js 2/2, render/gantt/layout 11/11, check-scope, file:// US-023 (offline=True) samt 2/2 dödade mutationer.
+  status: verified
+  delivery: LEV-02
+  revision: e62484fd1301a6afbb0323db221e31b1f4574ccb
+  result: pass
+  review_ref: Oberoende G2/G3-granskning i ren subagent-kontext 2026-12-23 (PR #19, CI run 51272787914, 2/2 mutationer dödade, file:// US-023 PASS)
+  evidences:
+  - T-020
+  - TF-039
