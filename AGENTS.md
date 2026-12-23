@@ -6,7 +6,7 @@ Starta varje ny session med:
 1. `python tools/work.py status` — se aktuellt läge, öppna beslut och körbara uppgifter.
 2. `python tools/work.py slice <ID> --profile <lean|deep|review>` (inkluderar agentkontraktet §7 i Block 1) — kör `python tools/work.py contract` endast om sessionen inte använder `slice`.
 
-All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/work.py`.
+All övrig kontextinläsning, konsekvensanalys och validering sker via `tools/work.py` (kräver `PyYAML` från `tools/requirements.txt`; använd `pip install -r tools/requirements.txt` eller systemets Python om `python` saknar `yaml`).
 
 ## Projektprofil
 

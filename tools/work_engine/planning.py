@@ -167,13 +167,23 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
         lines.append("")
 
     runnable_ids = []
+    in_flight_ids = []
     blocked_ids = []
     for nid in sorted(selected):
-        if is_done(graph.nodes[nid]):
+        node = graph.nodes[nid]
+        if is_done(node):
             continue
         unresolved_hard = [d for d in sorted(hard_deps[nid]) if not is_done(graph.nodes[d])] + sorted(set(ext_blockers[nid]))
         if unresolved_hard:
             blocked_ids.append((nid, unresolved_hard))
+        elif node.get("type") == "T":
+            t_status = str(node.get("status", "draft")).lower()
+            if t_status in READY_TASK_STATUSES:
+                runnable_ids.append(nid)
+            elif t_status in {"in_progress", "implemented", "in_review"}:
+                in_flight_ids.append(f"{nid} [{t_status}]")
+            else:
+                blocked_ids.append((nid, [f"status {t_status} (ej ready)"]))
         else:
             runnable_ids.append(nid)
 
@@ -195,6 +205,8 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
 
     lines.append("## Sammanfattning: Körbara vs Blockerade")
     lines.append(f"- **Körbara spår ({len(runnable_ids)}):** {', '.join(runnable_ids) if runnable_ids else 'Inga'}")
+    if in_flight_ids:
+        lines.append(f"- **Pågående / i granskning ({len(in_flight_ids)}):** {', '.join(in_flight_ids)}")
     lines.append(f"- **Blockerade spår ({len(blocked_ids)}):**")
     for nid, reasons in blocked_ids:
         lines.append(f"  - `{nid}` väntar på: {', '.join(reasons)}")
@@ -203,11 +215,80 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
     return 0 if not remaining else 1
 
 
+def _unlock_hints(graph: MatrixGraph) -> list[str]:
+    """Identify the closest actionable steps to unlock the queue when no Tasks are runnable."""
+    act_levs = active_deliveries(graph)
+    hints: list[str] = []
+    if not act_levs:
+        draft_levs = sorted(
+            nid for nid, n in graph.nodes.items()
+            if n.get("type") == "LEV" and str(n.get("status", "")).lower() in {"draft", "ready"}
+        )
+        if draft_levs:
+            hints.append(f"Aktivera en leverans (`status: active`) bland: {', '.join(draft_levs)}.")
+        return hints
+
+    # 1. Tasks in active deliveries awaiting G2 review (no open blockers)
+    review_ready: list[str] = []
+    draft_unblocked: list[str] = []
+    active_task_blockers: set[str] = set()
+    for nid in sorted(graph.nodes):
+        node = graph.nodes[nid]
+        if node.get("type") != "T" or is_rejected(node) or node.get("delivery") not in act_levs:
+            continue
+        status = str(node.get("status", "")).lower()
+        blks = inherited_blockers(graph, nid)
+        active_task_blockers.update(blks)
+        hard_unfinished = [
+            e.target for e in graph.out_edges.get(nid, [])
+            if e.relation == "depends_on"
+            and str(e.meta.get("hardness", "hard")).lower() == "hard"
+            and (not graph.nodes.get(e.target) or (not is_done(graph.nodes[e.target]) and not is_rejected(graph.nodes[e.target])))
+        ]
+        if status in {"in_review", "implemented"} and not blks and not hard_unfinished:
+            review_ready.append(f"{nid} [{status}]")
+        elif status == "draft" and not blks and not hard_unfinished:
+            draft_unblocked.append(nid)
+
+    if review_ready:
+        hints.append(f"Slutför G2-granskning och registrera EV för: {', '.join(review_ready)}.")
+
+    # 2. Open AVVs blocking active delivery tasks without an open/ready/in-progress resolving Task
+    avvs_needing_task: list[str] = []
+    for avv_id in sorted(active_task_blockers):
+        avv = graph.nodes.get(avv_id)
+        if not avv or avv.get("type") != "AVV" or str(avv.get("status", "")).lower() != "open":
+            continue
+        has_fix = any(
+            e.relation == "resolves"
+            and graph.nodes.get(e.source, {}).get("type") == "T"
+            and not is_rejected(graph.nodes.get(e.source))
+            and not is_done(graph.nodes.get(e.source))
+            for e in graph.in_edges.get(avv_id, [])
+        )
+        if not has_fix:
+            avvs_needing_task.append(f"{avv_id} ({avv.get('title', '')})")
+    if avvs_needing_task:
+        hints.append(f"Skapa en `ready` rättnings-Task (`resolves`) för: {', '.join(avvs_needing_task)}.")
+
+    # 3. Unblocked draft Tasks in active deliveries only waiting for status: ready
+    if draft_unblocked:
+        hints.append(f"Markera `status: ready` för oblockerade utkast: {', '.join(draft_unblocked)}.")
+
+    return hints
+
+
 def cmd_next(graph: MatrixGraph, _args: argparse.Namespace) -> int:
     nxt = runnable_tasks(graph)
     lines = ["# Nästa körbara Tasks", ""]
     if not nxt:
         lines.append("Inga körbara Tasks tillgängliga (antingen saknas Tasks eller så är alla blockerade/klara).")
+        hints = _unlock_hints(graph)
+        if hints:
+            lines.append("")
+            lines.append("## Närmast att låsa upp")
+            for h in hints:
+                lines.append(f"- {h}")
         print("\n".join(lines))
         return 0
 

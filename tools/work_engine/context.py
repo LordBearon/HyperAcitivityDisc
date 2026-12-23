@@ -452,27 +452,36 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
 
 def cmd_measure(g, args):
     import io, contextlib
+    enc = None
     try:
         import tiktoken
         enc = tiktoken.get_encoding(args.encoding)
     except ImportError:
-        print('Installera tiktoken för exakta tokenantal. Ingen uppskattning registrerad.')
-        return 1
-    for profile in ('lean','deep','review'):
+        print('OBS: tiktoken saknas — visar exakta byte/rader och uppskattade tokens (installera tiktoken för exakta tokenantal).')
+    for profile in ('lean', 'deep', 'review'):
         stream = io.StringIO()
         with contextlib.redirect_stdout(stream):
-            code = cmd_slice(g,argparse.Namespace(id=args.id,profile=profile,base=args.base))
+            code = cmd_slice(g, argparse.Namespace(id=args.id, profile=profile, base=args.base))
         if code:
             return code
         s = stream.getvalue()
-        print(args.id,profile,len(s.encode()),'byte',len(enc.encode_ordinary(s)),args.encoding,'tokens')
+        n_bytes = len(s.encode())
+        n_lines = len(s.splitlines())
+        if enc is not None:
+            print(args.id, profile, n_bytes, 'byte', len(enc.encode_ordinary(s)), args.encoding, 'tokens')
+        else:
+            print(f"{args.id} {profile} {n_bytes} byte ({n_lines} rader), ~{estimate_tokens(s)} tokens (uppskattning)")
         # The lean limit applies to the task-specific block, not the full
-        # prefix plus footer. Use the actual tokenizer for each separate block.
+        # prefix plus footer.
         prefix, separator, task_and_footer = s.partition("\n\n---\n\n# BLOCK 2")
         if separator:
             task, _, _ = ("# BLOCK 2" + task_and_footer).rpartition("\n---\n**Tokenuppskattning:**")
-            b1, b2 = (len(enc.encode_ordinary(part)) for part in (prefix, task))
-            print(f"  Block 1: {b1}; Block 2: {b2} tokens (exakt, exkl. fotnot).")
+            if enc is not None:
+                b1, b2 = (len(enc.encode_ordinary(part)) for part in (prefix, task))
+                print(f"  Block 1: {b1}; Block 2: {b2} tokens (exakt, exkl. fotnot).")
+            else:
+                b1, b2 = (estimate_tokens(part) for part in (prefix, task))
+                print(f"  Block 1: ~{b1} ({len(prefix.encode())} byte); Block 2: ~{b2} ({len(task.encode())} byte) tokens (uppskattning, exkl. fotnot).")
             budget = g.token_budgets.get(f"{profile}_slice_max")
             if budget is not None and b2 > budget:
                 print(f"  Över konfigurerad Block 2-budget: {b2} > {budget}.")

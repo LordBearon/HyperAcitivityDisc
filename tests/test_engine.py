@@ -63,3 +63,67 @@ class EngineBoundaries(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(work.cmd_validate(graph, None), 1)
         self.assertIn('T-1497 -> T-1498 -> T-1499 -> T-1497', out.getvalue())
+
+    def test_plan_excludes_in_review_and_next_shows_unlock_hints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = create_minimal_repo(Path(tmp))
+            lev_path = root / 'matrix/deliveries/LEV-01-core.yaml'
+            rows = yaml.safe_load(lev_path.read_text())
+            for node in rows:
+                if node['id'] == 'LEV-01':
+                    node['status'] = 'active'
+                elif node['id'] == 'T-001':
+                    node['status'] = 'in_review'
+                elif node['id'] == 'T-002':
+                    node['status'] = 'draft'
+                    node['depends_on'] = []
+            write_yaml(lev_path, rows)
+            changes_path = root / 'matrix/changes.yaml'
+            write_yaml(changes_path, [{
+                'id': 'AVV-001',
+                'type': 'AVV',
+                'title': 'Trasigt prov',
+                'summary': 'Reproducerat fel.',
+                'status': 'open',
+                'blocks': ['T-002'],
+            }])
+
+            rc, plan_out, err = run_cli('plan', '--delivery', 'LEV-01', root=root)
+            self.assertEqual(rc, 0, err)
+            self.assertIn('Pågående / i granskning (1):', plan_out)
+            self.assertIn('T-001 [in_review]', plan_out)
+            runnable_line = next(l for l in plan_out.splitlines() if l.startswith('- **Körbara spår'))
+            self.assertNotIn('T-001', runnable_line)
+
+            rc, next_out, err = run_cli('next', root=root)
+            self.assertEqual(rc, 0, err)
+            self.assertIn('## Närmast att låsa upp', next_out)
+            self.assertIn('T-001 [in_review]', next_out)
+            self.assertIn('AVV-001 (Trasigt prov)', next_out)
+
+    def test_measure_falls_back_cleanly_without_tiktoken(self):
+        import builtins
+        import argparse
+        real_import = builtins.__import__
+
+        def block_tiktoken(name, *args, **kwargs):
+            if name == 'tiktoken':
+                raise ImportError('no tiktoken')
+            return real_import(name, *args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = create_minimal_repo(Path(tmp))
+            graph = work.load_graph(root)
+            out = io.StringIO()
+            builtins.__import__ = block_tiktoken
+            try:
+                with contextlib.redirect_stdout(out):
+                    rc = work.cmd_measure(graph, argparse.Namespace(id='T-001', base='HEAD', encoding='o200k_base'))
+            finally:
+                builtins.__import__ = real_import
+            self.assertEqual(rc, 0)
+            text = out.getvalue()
+            self.assertIn('tiktoken saknas', text)
+            self.assertIn('T-001 lean ', text)
+            self.assertIn('byte', text)
+            self.assertIn('(uppskattning)', text)
