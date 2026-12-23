@@ -940,7 +940,7 @@
   - TF-037
   - TF-087
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - .agents/skills/design-skill/SKILL.md
   write_scope:
   - src/vyer/wheel.js
@@ -965,7 +965,7 @@
   - TF-075
   - TF-078
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - .agents/skills/design-skill/SKILL.md
   write_scope:
   - src/vyer/editor.js
@@ -1026,7 +1026,7 @@
   test_refs:
   - TF-038
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1051,7 +1051,7 @@
   test_refs:
   - TF-039
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1079,7 +1079,7 @@
   - TF-072
   - TF-079
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1105,7 +1105,7 @@
   - TF-066
   - TF-077
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1130,7 +1130,7 @@
   - TF-059
   - TF-077
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1155,7 +1155,7 @@
   - TF-061
   - TF-077
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1186,7 +1186,7 @@
   - TF-068
   - TF-077
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   write_scope:
   - src/app/main.js
@@ -1241,7 +1241,7 @@
   test_refs:
   - TF-087
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - .agents/skills/design-skill/SKILL.md
   write_scope:
   - src/vyer/wheel.js
@@ -1266,7 +1266,7 @@
   - TF-075
   - TF-078
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - src/vyer/editor.js
   - src/vyer/layout.js
   write_scope:

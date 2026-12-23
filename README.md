@@ -4,7 +4,7 @@ Planera aktiviteter i årshjul och Gantt. Projektet bygger en fristående HTML-f
 
 - [Styrande metod v0.6.5](docs/delivery-method.md)
 - [Agentinstruktioner](AGENTS.md) · [Kravmatris](matrix/) · [Leveranser](matrix/deliveries/)
-- [Kravunderlag](docs/requirements-source.md) · [Datakontrakt](docs/plan-schema-v1.md)
+- [Kravunderlag](docs/requirements-source.md) · [Datakontrakt](docs/plan-schema.md)
 - [LEV-01, PR #8](https://github.com/LordBearon/HyperAcitivityDisc/pull/8) · [LEV-02, PR #9](https://github.com/LordBearon/HyperAcitivityDisc/pull/9)
 
 ## Arbeta lokalt

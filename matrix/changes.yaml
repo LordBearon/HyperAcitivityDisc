@@ -82,6 +82,6 @@
 - id: CR-002
   type: CR
   title: Stilbank och mixbara stildelar
-  summary: PO 2026-12-23 11:22 önskar stilbyte enligt senaste Statusljus. LEV-06 planeras efter standardutseendet. Krav på sparning och eventuellt nytt datakontrakt inväntar produktbeslut.
-  status: open
+  summary: PO 2026-12-23 11:22 önskar stilbyte enligt senaste Statusljus. Byggstart 13:51, precisering 13:53 enligt BES-036.
+  status: closed
   amends: [US-029]

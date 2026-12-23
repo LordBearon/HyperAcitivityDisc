@@ -381,3 +381,10 @@
   status: approved
   domain: vyer
   derives: [BEH-001, BEH-006, BEH-008]
+- id: FK-029
+  type: FK
+  title: Anpassa planens visuella identitet
+  summary: Välj standard eller alla 14 Statusljus-profiler, kombinera, justera och återställ delar. Spara presentation i planfil v2 med läsning av v1. Behåll fasta knappar för spår och aktivitet, den senare inaktiv utan spår.
+  status: approved
+  domain: vyer
+  derives: [BEH-006, BEH-008]

@@ -190,7 +190,7 @@ test("rejects self-parent and missing parent on exact original activity indices"
 });
 
 test("documented schema example validates and roundtrips without missing references", () => {
-  const doc = readFileSync(new URL("../../../docs/plan-schema-v1.md", import.meta.url), "utf8");
+  const doc = readFileSync(new URL("../../../docs/plan-schema.md", import.meta.url), "utf8");
   const example = doc.match(/```json\n([\s\S]*?)\n```/)[1];
   const result = parseAndValidatePlanJson(example);
   assert.equal(result.ok, true, JSON.stringify(result));

@@ -771,7 +771,7 @@
   write_scope:
   - src/plan/**
   - tests/js/plan/**
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   read_refs:
   - references/code-architecture.md
   - matrix/03-arkitektur.yaml
@@ -843,7 +843,7 @@
   - src/plan/editor.js
   - tests/js/plan/editor.test.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   verify_cmd: node --test tests/js/plan/editor.test.js
@@ -864,7 +864,7 @@
   - tests/js/build.test.js
   - src/vyer/index.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -889,7 +889,7 @@
   - tests/js/build.test.js
   - src/vyer/editor.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -925,7 +925,7 @@
   - src/lagring/index.js
   - tests/js/storage.test.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -954,7 +954,7 @@
   - src/vyer/layout.js
   - tests/js/layout.test.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   verify_cmd: node --test tests/js/layout.test.js
@@ -984,7 +984,7 @@
   - tests/js/render.test.js
   - src/vyer/wheel.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -1016,7 +1016,7 @@
   - tests/js/render.test.js
   - src/vyer/gantt.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -1057,7 +1057,7 @@
   - src/vyer/wheel.js
   - src/vyer/gantt.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -1089,7 +1089,7 @@
   - src/vyer/gantt.js
   - tests/js/drag.test.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -1124,7 +1124,7 @@
   - src/export/index.js
   - src/vyer/wheel.js
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   - .agents/skills/design-skill/SKILL.md
@@ -1150,7 +1150,7 @@
   - tests/js/regression.test.js
   - docs/lev-01-verifiering.md
   read_refs:
-  - docs/plan-schema-v1.md
+  - docs/plan-schema.md
   - references/code-architecture.md
   - references/execution-and-verification.md
   verify_cmd: python tests/offline.py --list-stories && node --test tests/js/regression.test.js

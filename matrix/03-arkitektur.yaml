@@ -856,3 +856,10 @@
   summary: PO 2026-12-23 13:16 Europe/Stockholm godkände LEV-05. Behåll standardtemats färger och interaktion. Samordna radier, tunna linjer och diskreta mellanrum i diagrammen utan nya stilval.
   status: approved
   decides: [FK-028, US-028]
+- id: BES-036
+  type: BES
+  category: design
+  title: Stilverkstad med gemensamma delar och fasta skapandeknappar
+  summary: PO 2026-12-23 13:51 och 13:53 Europe/Stockholm. Anpassa alla 14 profiler från Statusljus v0.9.12 (17d6646) till diagram och lista. Behåll HAD som standard. Utgå från sparning i planens presentation enligt kommunicerat antagande. Visa alltid båda skapandeknapparna.
+  status: approved
+  decides: [FK-029, US-029]
