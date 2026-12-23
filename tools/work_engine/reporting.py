@@ -6,7 +6,7 @@ import argparse
 import sys
 from .dependencies import inherited_blockers
 from .graph import MatrixGraph, incoming, is_done, is_rejected, linked, portfolio
-from .planning import runnable_tasks
+from .planning import runnable_tasks, completion_hints
 from .schema import OPEN_AVV_STATUSES
 from .scope import module_users
 
@@ -70,6 +70,7 @@ def cmd_status(graph: MatrixGraph, _args: argparse.Namespace) -> int:
     nxt = runnable_tasks(graph)
     if not nxt:
         lines.append("- Inga körbara Tasks ännu.")
+        lines.extend(f"- {hint}" for hint in completion_hints(graph))
     else:
         for tid, tier, reasons in nxt[:5]:
             t = graph.nodes[tid]

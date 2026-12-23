@@ -51,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_imp.add_argument("id", help="Startnodens ID.")
 
     p_scope = sub.add_parser("check-scope", help="Kontrollera git diff mot Taskens write_scope och spikes/-förbud.")
-    p_scope.add_argument("task_id", help="Task-ID (t.ex. T-014).")
+    p_scope.add_argument("task_id", nargs="+", help="Ett eller flera Task-ID i samma PR.")
     p_scope.add_argument("--base", default="origin/main", help="Git-bas för diff (standard: origin/main).")
 
     sub.add_parser("validate", help="Validera YAML-syntax, grafhygien, spårbarhet och budgetar.")

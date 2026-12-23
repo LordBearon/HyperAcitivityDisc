@@ -11,7 +11,7 @@ from test_work import REPO_ROOT, work
 
 
 class Routing(unittest.TestCase):
-    def commands(self, branch="", requested="", draft="true", files=()):
+    def commands(self, branch="", requested="", draft="true", files=(), graph=None):
         y = yaml.safe_load((REPO_ROOT / ".github/workflows/verify.yml").read_text())
         step = y["jobs"]["verify"]["steps"][-1]["run"]
         script = step.split("python - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
@@ -32,7 +32,7 @@ class Routing(unittest.TestCase):
             "DRAFT": draft, "GITHUB_STEP_SUMMARY": f.name,
         }), patch.object(subprocess, "run", run), patch.object(subprocess, "check_output", output):
             # The workflow reads from its repository root as in CI.
-            with patch.object(Path, "cwd", return_value=REPO_ROOT):
+            with patch.object(Path, "cwd", return_value=REPO_ROOT), patch.object(work, "load_graph", return_value=graph or work.load_graph(REPO_ROOT)):
                 exec(script, {})
         return calls
 
@@ -46,6 +46,8 @@ class Routing(unittest.TestCase):
 
     def test_selected_levels_and_fail_closed(self):
         graph = work.load_graph(REPO_ROOT)
+        graph.nodes["LEV-01"]["status"] = "active"
+        graph.nodes["T-004"]["status"] = "ready"
         for args, selected in [
             (dict(branch="task/T-004-editor"), "T-004"),
             (dict(requested="US-010"), "US-010"),
@@ -54,7 +56,7 @@ class Routing(unittest.TestCase):
             (dict(branch="integration/lev-02-method-065", draft="false"), "LEV-02"),
         ]:
             with self.subTest(selected=selected):
-                calls = self.commands(**args)
+                calls = self.commands(**args, graph=graph)
                 self.assertEqual([cmd for cmd, shell in calls if shell], [graph.nodes[selected]["verify_cmd"]])
                 self.assertEqual(any("report" in cmd for cmd, _ in calls), selected.startswith("LEV-"))
                 if selected.startswith("LEV-"):
@@ -68,6 +70,10 @@ class Routing(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.commands(branch="fix/unknown", files=["src/app/main.js"])
         with self.assertRaises(SystemExit):
+            self.commands(branch="delivery/lev-01", draft="false", files=["src/app/main.js"], graph=graph)
+        integrated = self.commands(branch="delivery/lev-01", draft="false", files=["src/app/main.js"])
+        self.assertEqual([cmd for cmd, shell in integrated if shell], [graph.nodes["LEV-01"]["verify_cmd"]])
+        with self.assertRaises(SystemExit):
             self.commands(requested="T-004")
         method = self.commands(branch="method/change", files=[".github/workflows/verify.yml"])
         self.assertTrue(any("discover" in cmd for cmd, _ in method))
@@ -80,3 +86,22 @@ class Routing(unittest.TestCase):
         self.assertFalse(any("--story" in cmd or "playwright" in cmd for cmd, _ in harness))
         self.assertFalse(any("measure" in cmd or "report" in cmd for cmd, _ in method_doc))
         self.assertFalse(any("npm test" in cmd for cmd, shell in harness if shell))
+
+    def test_group_scope_mandate_and_dedup(self):
+        graph = work.load_graph(REPO_ROOT)
+        graph.nodes["LEV-01"]["status"] = "active"
+        graph.nodes["T-004"]["status"] = graph.nodes["T-005"]["status"] = "ready"
+        graph.nodes["T-005"]["verify_cmd"] = graph.nodes["T-004"]["verify_cmd"]
+        calls = self.commands(branch="task/T-004+T-005-redigering", graph=graph)
+        self.assertEqual([cmd for cmd, shell in calls if shell], [graph.nodes["T-004"]["verify_cmd"]])
+        self.assertEqual([cmd[cmd.index("check-scope")+1:cmd.index("--base")] for cmd,_ in calls if "check-scope" in cmd], [("T-004","T-005")])
+        for branch in ["task/T-004+T-004-test", "task/T-004+T-999-test", "task/T-004+T-025-test", "task/T-004+fel"]:
+            with self.subTest(branch=branch), self.assertRaises(SystemExit):
+                self.commands(branch=branch, graph=graph)
+        graph.nodes["T-005"]["status"] = "done"
+        with self.assertRaises(SystemExit):
+            self.commands(branch="task/T-004+T-005-test", graph=graph)
+        graph.nodes["T-005"]["status"] = "ready"
+        graph.nodes["LEV-01"]["status"] = "in_review"
+        with self.assertRaises(SystemExit):
+            self.commands(branch="task/T-004+T-005-test", graph=graph)

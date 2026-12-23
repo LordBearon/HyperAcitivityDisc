@@ -376,6 +376,99 @@ class TestWorkCLI(unittest.TestCase):
             for field in ("summary", "review_ref"):
                 self.assertIn("EV-001 G2: avklippt " + field, out)
 
+    def test_baseline_and_evidence_are_not_placeholder_status(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            cfg = root / "matrix/config.yaml"
+            config = yaml.safe_load(cfg.read_text())
+            config["baseline_ref"] = ""
+            write_yaml(cfg, config)
+            self.assertIn("baslinje saknar beslutsreferens", run_cli("validate",root=root)[1])
+            config["baseline_ref"] = "PO fixture"
+            write_yaml(cfg, config)
+            f = root / "matrix/01-behov.yaml"
+            rows = yaml.safe_load(f.read_text())
+            rows[0]["status"] = "draft"
+            write_yaml(f, rows)
+            self.assertIn("kravstatus motsäger", run_cli("validate",root=root)[1])
+            rows[0]["status"] = "approved"
+            write_yaml(f, rows)
+            f = root / "matrix/deliveries/LEV-00-bootstrap.yaml"
+            rows = yaml.safe_load(f.read_text())
+            ev = next(n for n in rows if n["id"]=="EV-000")
+            ev.update(revision="fake-sha", review_ref="not-a-review")
+            write_yaml(f, rows)
+            out = run_cli("validate",root=root)[1]
+            self.assertIn("ogiltig Git-revision", out)
+            self.assertIn("granskningsreferens", out)
+
+    def test_multi_task_group_order_scope_and_claims(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            g = work.load_graph(root)
+            self.assertEqual(work.task_group_errors(g,["T-001","T-002"]),[])
+            self.assertTrue(work.task_group_errors(g,["T-002","T-001"]))
+            self.assertTrue(work.task_group_errors(g,["T-002"]))
+            self.assertEqual(work.task_branch_ids("origin/task/T-001+T-002-funktion"),["T-001","T-002"])
+            self.assertFalse(work.task_branch_ids("task/T-001+T-001-funktion"))
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001+T-002-funktion")
+            (root/"src/mod_a/app.py").write_text("VALUE = 2\n")
+            (root/"src/payments").mkdir()
+            (root/"src/payments/app.py").write_text("VALUE = 3\n")
+            git("add", ".")
+            git("commit", "-m", "both")
+            self.assertEqual(work.active_task_branches(root), {"T-001","T-002"})
+            self.assertEqual(run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)[0],0)
+            self.assertEqual(run_cli("check-scope", "T-001", "--base", "main", root=root)[0],1)
+            (root/"matrix/config.yaml").write_text((root/"matrix/config.yaml").read_text()+"\n# outside\n")
+            self.assertEqual(run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)[0],1)
+
+    def test_scope_rename_cannot_delete_outside_group(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            git = lambda *c: subprocess.run(["git", *c], cwd=root, check=True, capture_output=True)
+            git("init", "-b", "main")
+            git("config", "user.email", "test@example.com")
+            git("config", "user.name", "Test")
+            (root/"src/other").mkdir()
+            (root/"src/other/x.py").write_text("X = 1\n")
+            git("add", ".")
+            git("commit", "-m", "init")
+            git("checkout", "-b", "task/T-001+T-002-funktion")
+            git("mv", "src/other/x.py", "src/mod_a/x.py")
+            code, out, _ = run_cli("check-scope", "T-001", "T-002", "--base", "main", root=root)
+            self.assertEqual(code,1)
+            self.assertIn("Utanför write_scope: src/other/x.py",out)
+
+    def test_completion_hints_and_light_profile(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = create_minimal_repo(Path(td), active_delivery=True)
+            graph = work.load_graph(root)
+            graph.config["project_profile"] = "light"
+            # Light does not require unused optional node types; full does.
+            for k in ["RISK-001","TK-001","ARK-001"]:
+                graph.nodes.pop(k)
+            self.assertFalse(any(x.startswith("saknar ") for x in work.baseline_gaps(graph)))
+            path = root / "matrix/deliveries/LEV-01-core.yaml"
+            rows = yaml.safe_load(path.read_text())
+            for n in rows:
+                if n["type"]=="T": n["status"]="done"
+                if n["id"]=="LEV-01": n["status"]="in_review"
+            write_yaml(path, rows)
+            self.assertIn("LEV-01 G3", run_cli("next",root=root)[1])
+            self.assertIn("LEV-01 G4", run_cli("status",root=root)[1])
+            for n in rows:
+                if n["id"]=="LEV-01": n["status"]="blocked"
+                if n["id"]=="T-001": n["status"]="ready"
+            write_yaml(path,rows)
+            self.assertIn("återaktivering av byggmandat", run_cli("next",root=root)[1])
+
     def test_validate_broken_yaml(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = create_minimal_repo(Path(td))

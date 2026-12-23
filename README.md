@@ -22,6 +22,6 @@ Bygg appen lokalt med `npm run build` och öppna `dist/hyperactivitydisc.html`. 
 
 ### Verifiering per grind (G2–G4)
 
-- **G2 · Task:** verifiera riktat `verify_cmd` och `check-scope`. Återanvänd gröna CI-belägg för samma revision, bas och omfattning. Utkast körs först när PR:en är redo för granskning.
+- **G2 · Task:** verifiera riktade `verify_cmd` och samlat `check-scope T-014 T-015 --base main` för en sammanhängande arbets-PR (`task/T-014+T-015-funktion`). En Task är inte en PR. Återanvänd gröna CI-belägg för samma revision, bas och omfattning. Utkast körs först när PR:en är redo för granskning.
 - **G3 · Story:** kör Storyns representativa flöde enligt `verify_cmd` (t.ex. `npm run build` och `python tests/offline.py --file --story <US-ID>`), eller starta manuell CI Verify med `verification_id`.
 - **G4 · Leverans:** kör samlad leveransverifiering (`npm run build`, `npm test`, `python -m unittest discover -s tests` och `python tests/offline.py --file`). Filprovet kör nät av och på. HTTP provas endast vid ett konkret HTTP-relaterat krav eller en motiverad risk och redovisas då separat. Webbläsarprov kräver `python -m pip install playwright` och `python -m playwright install chromium`. Läsprov med 50 aktiviteter, användarbedömningar och mottagarprov kräver egna belägg. CI:s sammanställning och `work.py report` ersätter manuella kopior av föränderliga totalsiffror.

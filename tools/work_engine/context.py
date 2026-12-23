@@ -330,8 +330,13 @@ def cmd_slice(graph: MatrixGraph, args: argparse.Namespace) -> int:
         reqs = [graph.nodes[t] for t in effective_targets if graph.nodes[t].get("type") in {"FK", "IFK", "US", "TK", "ARK"}]
         if reqs:
             b2.append("## Direkt kopplade krav och TK")
+            explicit = {e.target for e in graph.out_edges.get(nid, [])}
+            explicit.update(x for tf in linked(graph,nid,'test_refs') for x in linked(graph,tf,'verifies'))
             for r in reqs:
-                b2.append(_format_node_brief(r))
+                if graph.config.get('project_profile') == 'light' and r.get('type') == 'TK' and r['id'] not in explicit:
+                    b2.append(f"- **{r['id']}** {r.get('title', '')} (indirekt; läs deep vid påverkan)")
+                else:
+                    b2.append(_format_node_brief(r))
                 if r.get("type") == "US":
                     for ac in r.get("ac") or []:
                         b2.append(f"  - AC: {ac}")

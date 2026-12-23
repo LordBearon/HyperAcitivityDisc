@@ -74,25 +74,29 @@ def review_files(root: Path, base: str) -> str:
 
 
 def cmd_check_scope(graph: MatrixGraph, args: argparse.Namespace) -> int:
-    tid = args.task_id
-    if tid not in graph.nodes:
-        print(f"FEL: Okänd Task '{tid}'.", file=sys.stderr)
+    ids = [args.task_id] if isinstance(args.task_id, str) else args.task_id
+    tid = "+".join(ids)
+    if not ids or len(ids) != len(set(ids)):
+        print("FEL: Ogiltig Task-lista.", file=sys.stderr)
         return 1
-    node = graph.nodes[tid]
-    if node.get("type") != "T":
-        print(f"FEL: '{tid}' har typ '{node.get('type')}', förväntade 'T'.", file=sys.stderr)
-        return 1
-
-    write_scope = node.get("write_scope") or []
-    if not write_scope:
-        print(f"FEL: Task '{tid}' saknar write_scope.", file=sys.stderr)
+    write_scope = []
+    deliveries = set()
+    for task_id in ids:
+        node = graph.nodes.get(task_id, {})
+        if node.get("type") != "T" or not node.get("write_scope"):
+            print(f"FEL: Task '{task_id}' saknas eller saknar write_scope.", file=sys.stderr)
+            return 1
+        write_scope.extend(node["write_scope"])
+        deliveries.add(node.get("delivery"))
+    if len(deliveries) != 1:
+        print("FEL: Tasks måste tillhöra samma leverans.", file=sys.stderr)
         return 1
 
     base = args.base
     changed_set: set[str] = set()
     git_cmds = [
-        (["git", "diff", "--name-only", "-z", f"{base}...HEAD"], True),
-        (["git", "diff", "--name-only", "-z", "HEAD"], False),
+        (["git", "diff", "--no-renames", "--name-only", "-z", f"{base}...HEAD"], True),
+        (["git", "diff", "--no-renames", "--name-only", "-z", "HEAD"], False),
         (["git", "ls-files", "--others", "--exclude-standard", "-z"], False),
     ]
     for cmd, required in git_cmds:
@@ -116,7 +120,7 @@ def cmd_check_scope(graph: MatrixGraph, args: argparse.Namespace) -> int:
 
     violations: list[str] = []
     for f in changed_files:
-        if not any(glob_matches(f, pat) for pat in write_scope):
+        if f.startswith("matrix/") or not any(glob_matches(f, pat) for pat in write_scope):
             violations.append(f"Utanför write_scope: {f}")
 
     # Verify no production code imports from spikes/

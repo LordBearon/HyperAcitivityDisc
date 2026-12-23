@@ -127,7 +127,7 @@
   title: En fil vid överlämning
   summary: Öppna en lokal HTML-fil utan installation. Enligt BES-024 (IFK-003) följer alla resurser med i leveransfilen
     och inget planinnehåll skickas ut; även export fungerar utan nät.
-  status: draft
+  status: approved
   domain: lagring
   satisfies:
   - target: IFK-001
@@ -144,7 +144,7 @@
   title: En aktivitet, samma identitet
   summary: En aktivitet har ett stabilt ID. Aktörer, spår, högst en förälder och riktade beroenden refereras med
     ID. Namn och vyposition är inte nycklar. Flera visningar får inte ge extra tabellposter.
-  status: draft
+  status: approved
   domain: plan
   satisfies:
   - target: FK-004
@@ -174,7 +174,7 @@
   summary: Använd kalenderdatum utan klockslag. Bevara hela intervallet. Visa endast skärningen med vald period.
     Dagens datum hämtas från lokal kalender och omprövas vid ny dag eller återgång. Håll datumavvikelse och aktörsvarning
     åtskilda.
-  status: draft
+  status: approved
   domain: vyer
   satisfies:
   - target: FK-003
@@ -200,7 +200,7 @@
   summary: Validera formatversion, obligatoriska fält, unika ID:n, kalenderdatum, relationer och hierarkidjup innan
     den öppna planen ersätts. Vid avbrott, okänd version, saknad referens eller fel behåll planen och ange orsak.
     Kräv bekräftelse före ersättning av osparat arbete. Tillåt avsiktliga överlapp.
-  status: draft
+  status: approved
   domain: lagring
   satisfies:
   - target: FK-008
@@ -222,7 +222,7 @@
     Läs inget planinnehåll i gränssnittet före öppningsval. Validera lokal kopia på samma sätt som JSON. Vid nekad
     åtkomst eller skrivfel behåll planen i minnet, markera osparat och erbjud JSON. Bekräfta radering först efter
     kontroll av den egna kopian. Rör inga andra lagringsposter.
-  status: draft
+  status: approved
   domain: lagring
   satisfies:
   - target: FK-009
@@ -245,7 +245,7 @@
   summary: Bågar, etiketter och hänvisningar ska peka på samma aktivitets-ID. Fördjupning får ändra placering av
     etiketter utan att flytta perioder. Nummer och namn ska stämma även i en statisk bild. Prova 5 och 10 spår med
     50 aktiviteter.
-  status: draft
+  status: approved
   domain: vyer
   satisfies:
   - target: FK-015
@@ -275,7 +275,7 @@
   title: Exportera samma planurval i SVG
   summary: Lås planrevision och period för varje SVG-uttag. Hjul och Gantt följer valt utsnitt; tabellen använder
     hela planen med varje aktivitets-ID exakt en gång. SVG öppnas fristående och avbrott påverkar inte planen.
-  status: draft
+  status: approved
   domain: export
   satisfies:
   - target: FK-010
@@ -296,7 +296,7 @@
   title: Exportera skalbar PowerPoint med redigerbar tabell
   summary: Generera lokal OOXML/PowerPoint-fil offline med skalbara diagram (hjul och Gantt) och samtliga aktiviteter
     i redigerbara tabellceller över flera bilder vid behov, med eget val för sambandslinjer och aktörsvarningar.
-  status: draft
+  status: approved
   domain: export
   legacy_ref: TK-007 (PowerPoint-del)
   satisfies:
@@ -321,7 +321,7 @@
   summary: Behandla inmatad, importerad och lokalt återläst text som data i gränssnitt och exporter. Skapa inga
     aktiva element eller externa resurslänkar ur fältvärden. Kontrollera korrekt återgivning av specialtecken i
     varje format.
-  status: draft
+  status: approved
   domain: lagring
   satisfies:
   - target: FK-008

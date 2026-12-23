@@ -215,10 +215,38 @@ def cmd_plan(graph: MatrixGraph, args: argparse.Namespace) -> int:
     return 0 if not remaining else 1
 
 
+def completion_hints(graph: MatrixGraph) -> list[str]:
+    """Resume at a real next gate even after the coding queue is exhausted."""
+    hints = []
+    for lid, lev in sorted(graph.nodes.items()):
+        if lev.get('type') != 'LEV' or lev.get('status') not in ('active','in_review','awaiting_acceptance','blocked'):
+            continue
+        pending = {kind: sorted(k for k,n in graph.nodes.items() if n.get('type')==kind
+                               and n.get('delivery')==lid and not is_done(n) and not is_rejected(n))
+                   for kind in ('T','US','TF')}
+        def short(ids):
+            return ', '.join(ids[:5]) + (f' (+{len(ids)-5})' if len(ids)>5 else '')
+        if lev.get('status') == 'blocked' or (lev.get('status') == 'in_review' and pending['T']):
+            hints.append(f"{lid}: {len(pending['T'])} Tasks kvar ({short(pending['T']) or 'inga'}). Lös blockerare och förankra återaktivering av byggmandat vid behov.")
+            continue
+        if pending['T']:
+            continue
+        if pending['US']:
+            hints.append(f"{lid} G3: {len(pending['US'])} Stories kvar: {short(pending['US'])}.")
+        if pending['TF']:
+            acceptance = [k for k in pending['TF'] if graph.nodes[k].get('level')=='acceptance']
+            hints.append(f"{lid} G4: {len(pending['TF'])} prov kvar: {short(pending['TF'])}. "
+                         + (f"Acceptansprov: {short(acceptance)}. " if acceptance else '')
+                         + "Kontrollera faktiska belägg, även mänskliga/mottagarprov; report vid behov.")
+        if not pending['US'] and not pending['TF']:
+            hints.append(f"{lid} G4/G5: kontrollera blockerare, samlad evidens och produktägarens ACC/release_ref.")
+    return hints
+
+
 def _unlock_hints(graph: MatrixGraph) -> list[str]:
     """Identify the closest actionable steps to unlock the queue when no Tasks are runnable."""
     act_levs = active_deliveries(graph)
-    hints: list[str] = []
+    hints: list[str] = completion_hints(graph)
     if not act_levs:
         draft_levs = sorted(
             nid for nid, n in graph.nodes.items()

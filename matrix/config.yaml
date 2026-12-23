@@ -2,6 +2,7 @@
 
 project_id: HyperActivityDisc
 project_name: HyperActivityDisc
+project_profile: light
 method_doc: docs/delivery-method.md
 domains:
 - plan
