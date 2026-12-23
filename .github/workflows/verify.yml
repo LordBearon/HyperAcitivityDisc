@@ -37,10 +37,12 @@ jobs:
           DRAFT: ${{ github.event.pull_request.draft }}
         run: |
           python - <<'PY'
-          import os, re, subprocess, sys
+          import os, re, shlex, subprocess, sys
           from pathlib import Path
           sys.path.insert(0, "tools")
           import work
+
+          os.environ["PYTHONPATH"] = os.pathsep.join(["tests", ".", os.environ.get("PYTHONPATH", "")])
 
           def run(*cmd):
               subprocess.run(cmd, check=True)
@@ -53,8 +55,6 @@ jobs:
               sys.exit("Ogiltig Task-gren; ange Task-ID:n separerade med +.")
           delivery = re.match(r"^(?:delivery|integration)/lev-(\d+)(?:-|$)", branch)
           selected = requested
-          if not selected and not task_ids and delivery and os.environ.get("DRAFT") == "false":
-              selected = "LEV-" + delivery.group(1)
           graph = work.load_graph(Path.cwd())
           changed = set(subprocess.check_output(
               ["git", "diff", "--name-only", base, "HEAD"], text=True
@@ -62,10 +62,9 @@ jobs:
           method_doc = graph.config.get("method_doc", "docs/delivery-method.md")
           governance = any(p.startswith(("matrix/", "tools/", "tests/test_"))
                            or p == method_doc for p in changed)
-          method = any(p.startswith(("tools/", "tests/test_"))
-                       or p == method_doc for p in changed)
-          workflow_changed = ".github/workflows/verify.yml" in changed
           product_changed = any(p.startswith(("src/", "scripts/")) or p == "package.json" for p in changed)
+          if product_changed and not selected and not task_ids and delivery and os.environ.get("DRAFT") == "false":
+              selected = "LEV-" + delivery.group(1)
           if product_changed and not task_ids:
               # An integration PR can contain previously verified Task commits, not new unclaimed work.
               lev = graph.nodes.get(selected, {})
@@ -74,6 +73,10 @@ jobs:
                   or lev.get("status") not in {"active", "in_review", "awaiting_acceptance"}
                   or not completed_tasks or not all(work.is_done(graph.nodes[t]) for t in completed_tasks)):
                   sys.exit("Produktändring saknar Task-mandat eller färdig, belagd leveranskandidat.")
+
+          def needs_browser(command):
+              return any(args[1:2] == ["tests/offline.py"] and "--list-stories" not in args
+                         for args in map(shlex.split, command.split("&&")))
 
           def browser_setup():
               run(sys.executable, "-m", "pip", "install", "playwright")
@@ -89,6 +92,48 @@ jobs:
                       sys.exit(f"Story-selektion {story}/{case} motsvarar inte matrisen.")
               return selected_cases
 
+          def targeted(command, owner):
+              # Accept only explicit selectors and the repository's preparatory steps.
+              for step in command.split("&&"):
+                  args = shlex.split(step)
+                  if not args:
+                      sys.exit(f"{owner}: tomt prov.")
+                  if args[:2] == ["node", "--test"]:
+                      files = args[2:]
+                      if files[:1] == ["--test-name-pattern"] and len(files) > 1 and files[1].strip():
+                          files = files[2:]
+                      elif files and re.fullmatch(r"--test-name-pattern=.+", files[0]):
+                          files = files[1:]
+                      if files and all(re.fullmatch(r"tests/js/[\w./-]+\.test\.js", f) for f in files):
+                          continue
+                  elif args[0] in ("python", "python3"):
+                      if args[1:3] == ["-m", "unittest"] and args[3:] and all(
+                          re.fullmatch(r"(?:\w+\.)*test_\w+\.\w+(?:\.test_\w+)?", t) for t in args[3:]):
+                          continue
+                      if args[1:] == ["-m", "py_compile", "tests/offline.py"]:
+                          continue
+                      if args[1:2] == ["tests/offline.py"]:
+                          opts = [a for a in args[2:] if a != "--file"]
+                          if opts == ["--list-stories"]:
+                              continue
+                          if len(opts) == 2 and opts[0] == "--check" and re.fullmatch(r"[\w-]+", opts[1]):
+                              continue
+                          if len(opts) == 2 and opts[0] == "--story" and re.fullmatch(r"US-\d+", opts[1]):
+                              if owner.startswith("T-"):
+                                  story = opts[1]
+                                  if story not in work.linked(graph, owner, "implements"):
+                                      sys.exit(f"{owner} implementerar inte {story}.")
+                                  if story_selectors().get(story) not in graph.nodes:
+                                      sys.exit(f"{story} saknar implementerat representativt TF.")
+                                  continue
+                              if opts[1] == owner:
+                                  continue
+                  elif args in (["npm", "run", "build"], ["npm", "run", "lint"]) or args[:2] in (["grep", "-q"], ["test", "-f"]):
+                      continue
+                  sys.exit(f"{owner}: ange riktat prov i verify_cmd, hela sviten kräver LEV.")
+              # Requote each argument so shell operators cannot extend the validated selection.
+              return " && ".join(shlex.join(shlex.split(step)) for step in command.split("&&"))
+
           if task_ids:
               run(sys.executable, "tools/work.py", "validate")
               errors = work.task_group_errors(graph, task_ids)
@@ -97,10 +142,10 @@ jobs:
               run(sys.executable, "tools/work.py", "check-scope", *task_ids, "--base", base)
               commands = {}
               for tid in task_ids:
-                  commands.setdefault(graph.nodes[tid]["verify_cmd"], []).append(tid)
-              if any("tests/offline.py" in cmd and "--list-stories" not in cmd for cmd in commands):
+                  commands.setdefault(targeted(graph.nodes[tid]["verify_cmd"], tid), []).append(tid)
+              if any(map(needs_browser, commands)):
                   browser_setup()
-              # Only combine literal Node test paths; preserve arbitrary shell commands.
+              # Only combine literal Node test paths; preserve named selectors.
               pending_files, pending_members = [], []
               def flush_node_tests():
                   if pending_files:
@@ -119,8 +164,6 @@ jobs:
                   pending_members.extend(members)
                   pending_files.extend(path for part in parts for path in part.split()[2:])
               flush_node_tests()
-              if method or workflow_changed:
-                  run(sys.executable, "-m", "unittest", "discover", "-s", "tests")
           elif selected:
               if requested.startswith("T-"):
                   sys.exit("Task verifieras via sin arbets-PR så att scope kan kontrolleras.")
@@ -133,18 +176,18 @@ jobs:
               if not command:
                   sys.exit(f"{selected} saknar verifieringskommando.")
               run(sys.executable, "tools/work.py", "validate")
+              if node["type"] == "US":
+                  command = targeted(command, selected)
               print(f"Verifierar {selected}: {command}", flush=True)
               if node["type"] == "US" and "--story" in command:
                   if selected not in story_selectors():
                       sys.exit(f"Story-provet är ännu inte implementerat: {selected}.")
-              if "tests/offline.py" in command and "--list-stories" not in command:
+              if needs_browser(command):
                   browser_setup()
               subprocess.run(command, shell=True, check=True)
           else:
               if governance:
                   run(sys.executable, "tools/work.py", "validate")
-              if method or workflow_changed:
-                  run(sys.executable, "-m", "unittest", "discover", "-s", "tests")
               # Only exercise changed JS test files, not the entire test suite.
               js_tests = sorted(p for p in changed if p.startswith("tests/js/")
                                 and p.endswith(".test.js") and Path(p).exists())
@@ -153,6 +196,16 @@ jobs:
               # Check the harness contract here. Browser flows belong to US/LEV.
               if "tests/offline.py" in changed and not story_selectors():
                   sys.exit("Inga implementerade storyprov.")
+              if method_doc in changed:
+                  run(sys.executable, "tools/work.py", "contract")
+              if any(p.startswith("tools/") for p in changed):
+                  run(sys.executable, "-m", "unittest", "discover", "-s", "tests")
+              else:
+                  modules = {Path(p).stem for p in changed if p.startswith("tests/test_") and p.endswith(".py") and Path(p).exists()}
+                  if ".github/workflows/verify.yml" in changed:
+                      modules.add("test_ci_routing")
+                  if modules:
+                      run(sys.executable, "-m", "unittest", *sorted(modules))
           if selected.startswith("LEV-"):
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
                   subprocess.run([sys.executable, "tools/work.py", "report"], stdout=summary, check=True)
