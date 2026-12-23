@@ -416,7 +416,8 @@ def exercise_story(p, story, allowed_navigation):
 
 def run_exercise(browser, offline):
     # Fresh context for each run; start observing before navigation.
-    page = browser.new_page(offline=offline, viewport={"width": 1440, "height": 960})
+    context = browser.new_context(offline=offline, viewport={"width": 1440, "height": 960})
+    page = context.new_page()
     page.set_default_timeout(4000)
     errors = []
     allowed_navigation = {URL}
@@ -435,7 +436,7 @@ def run_exercise(browser, offline):
         assert not errors, errors
         print("PASS", URL, f"offline={offline}")
     finally:
-        page.context.close()
+        context.close()
 
 
 if __name__ == "__main__":

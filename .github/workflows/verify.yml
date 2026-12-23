@@ -63,6 +63,16 @@ jobs:
               run(sys.executable, "-m", "pip", "install", "playwright")
               run(sys.executable, "-m", "playwright", "install", "--with-deps", "chromium")
 
+          def story_selectors():
+              rows = subprocess.check_output(
+                  [sys.executable, "tests/offline.py", "--list-stories"], text=True
+              ).splitlines()
+              selected_cases = dict(line.split() for line in rows if line.strip())
+              for story, case in selected_cases.items():
+                  if graph.nodes.get(story, {}).get("representative_tf") != case:
+                      sys.exit(f"Story-selektion {story}/{case} motsvarar inte matrisen.")
+              return selected_cases
+
           if selected:
               if requested.startswith("T-"):
                   sys.exit("Task verifieras via sin arbets-PR så att scope kan kontrolleras.")
@@ -78,6 +88,9 @@ jobs:
               if task and selected == task.group(1):
                   run(sys.executable, "tools/work.py", "check-scope", selected, "--base", base)
               print(f"Verifierar {selected}: {command}", flush=True)
+              if node["type"] == "US" and "--story" in command:
+                  if selected not in story_selectors():
+                      sys.exit(f"Story-provet är ännu inte implementerat: {selected}.")
               if "tests/offline.py" in command and "--list-stories" not in command:
                   browser_setup()
               subprocess.run(command, shell=True, check=True)
@@ -99,9 +112,7 @@ jobs:
                   run("node", "--test", *js_tests)
               # A changed story selector itself warrants representative selector checks.
               if "tests/offline.py" in changed:
-                  story_ids = [line.split()[0] for line in subprocess.check_output(
-                      [sys.executable, "tests/offline.py", "--list-stories"], text=True
-                  ).splitlines() if line.strip()]
+                  story_ids = story_selectors()
                   if not story_ids:
                       sys.exit("Inga implementerade storyprov.")
                   browser_setup()
