@@ -2,7 +2,7 @@
   type: LEV
   title: Fördjupning och fler presentationsformat
   summary: Kompletterar föregående del. Senare kriterier får inte räknas som levererade i första delen.
-  status: active
+  status: in_review
   order: 2
   legacy_ref: LEV-005
   verify_cmd: npm run build && npm test && python tests/offline.py --file
@@ -574,7 +574,7 @@
   summary: LEV-02 inklusive tidigare arbetsflöden i stödd miljö. Upprepa alla flöden och sex exportkombinationer
     utan nät, kontrollera även anrop med nät. Samma data och exportinnehåll. Inga externa planöverföringar och ingen
     förlorad lokal funktion.
-  status: draft
+  status: in_progress
   delivery: LEV-02
   level: system
   verifies:
@@ -1463,7 +1463,7 @@
   title: Återställ leveransregressionens selektorer och körningstäckning (AVV-008)
   summary: Räkna exakt numrerade aktiviteter i exporterad SVG, välj direkt aktivitetsetikett och entydig aktivitet i hierarkiprov, återanvänd de sex tidigare utelämnade Story-proven vid nät av/på.
   delivery: LEV-02
-  status: ready
+  status: done
   implements:
   - TK-001
   resolves:
@@ -1475,3 +1475,28 @@
   write_scope:
   - tests/offline.py
   verify_cmd: python3 -m py_compile tests/offline.py && python3 tests/offline.py --list-stories
+- id: EV-031
+  type: EV
+  title: G2-verifiering av T-029 (leveransregression)
+  summary: 'PR #26, CI run 51283418713 PASS på 441a216. Scope enbart tests/offline.py, 16 Story-selektioner, syntax och oberoende diffgranskning PASS. Tidigare selektorer förfinade utan svagare assertioner; sex saknade flöden återanvänds i helhetsregressionen.'
+  status: verified
+  delivery: LEV-02
+  revision: 441a2169e3ea0fc9bfc34fd337c1a36a985185bf
+  result: pass
+  review_ref: 'Oberoende diffgranskning av separat agent 2026-12-23: exakta aktivitetsnummer, direkt etikett, entydig hierarki och nätlägen. PR #26 och grön CI.'
+  evidences:
+  - T-029
+- id: EV-032
+  type: EV
+  title: Teknisk G4-regression av samlad LEV-02-kandidat
+  summary: 'd71c0237: build, lint 34 filer, JS 58/58, Python 36/36 PASS. 441a216: Chromium 158, 1440x960, file://, 7 kontexter per nätläge (14 PASS), 0 oväntade anrop/sidfel. Tre selektorfel rättade, sex Story-flöden kompletterade. TF-053 partial: full kombinations-/mottagarvalidering och mänskliga 50/50-prov/PowerPoint återstår; ingen ACC.'
+  status: verified
+  delivery: LEV-02
+  revision: 441a2169e3ea0fc9bfc34fd337c1a36a985185bf
+  result: partial
+  review_ref: 'Alex automatiska G4-körning i Chromium 158 och separat godkänd diffgranskning, 2026-12-23; PR #26 CI 51283418713.'
+  evidences:
+  - T-029
+  - TF-053
+  retests:
+  - AVV-008
