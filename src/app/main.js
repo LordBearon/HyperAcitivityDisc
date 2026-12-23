@@ -146,7 +146,7 @@ export function mountApp(root) {
       side.append(groupRow);
       if (key==="actors") {
         const modeNote = el("small",{},"Arbetssätt · "+actorModes.get(actorSettings.mode));
-        modeNote.setAttribute("data-actor-mode",actorSettings.mode);
+        modeNote.setAttribute?.("data-actor-mode",actorSettings.mode);
         side.append(modeNote);
       }
       list.forEach((item,i)=>{

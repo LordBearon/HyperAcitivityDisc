@@ -93,11 +93,11 @@ export function editActivity(plan, commit, view, activity) {
   const addActor = el("input",{placeholder:actorPlaceholders[actorSettings.mode] || "Ny aktör"});
   const actorFieldsetChildren = [el("legend",{},"Aktörer · "+actorModes.get(actorSettings.mode)),...actors,addActor];
   if (actorSettings.mode !== "free" && actorSettings.roles.length) {
-    addActor.setAttribute("list",roleListId);
+    addActor.setAttribute?.("list",roleListId);
     actorFieldsetChildren.push(el("datalist",{id:roleListId},...actorSettings.roles.map(r=>el("option",{value:r}))));
   }
   const actorFieldset = el("fieldset",{},...actorFieldsetChildren);
-  actorFieldset.setAttribute("data-actor-mode",actorSettings.mode);
+  actorFieldset.setAttribute?.("data-actor-mode",actorSettings.mode);
   const fields = [field("Aktivitet",title),el("div",{className:"row"},field("Start",start),field("Slut",end)),
     el("fieldset",{},el("legend",{},"Spår"),...tracks),
     actorFieldset,field("Anteckningar",notes)];
