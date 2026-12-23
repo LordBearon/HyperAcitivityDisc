@@ -18,7 +18,7 @@ STORY_CASES = {
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
-    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090", "US-029": "TF-091",
+    "US-024": "TF-046", "US-025": "TF-051", "US-026": "TF-088", "US-027": "TF-089", "US-028": "TF-090", "US-029": "TF-091", "US-030": "TF-092",
 }
 
 
@@ -469,7 +469,14 @@ def exercise_story(p, story, allowed_navigation):
         data["activities"][1].update(title="Vår", startDate="2021-05-05", endDate="2021-05-15")
     if story == "US-028":
         data = appearance_plan(5)
-    p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
+    if story == "US-030":
+        data["activities"] = data["activities"][:1]
+        data["activities"][0].update(startDate="2028-12-20", endDate="2028-12-25")
+        data["dependencies"] = []
+        p.clock.install(time=datetime(2028, 5, 7, 12))
+        p.clock.pause_at(datetime(2028, 5, 7, 12, 1))
+    else:
+        p.clock.set_fixed_time(datetime(2028, 5, 7, 12))
     p.goto(URL)
     if story == "US-029":
         add = p.get_by_role("button", name="+ Ny aktivitet", exact=True)
@@ -885,6 +892,8 @@ def exercise_story(p, story, allowed_navigation):
                     for node in root.iter():
                         assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
         assert save() == original
+    elif story == "US-030":
+        check_year_drag(p, load, save, original)
     elif story == "US-029":
         check_studio(p, click, load, save, original)
     elif story == "US-028":
@@ -896,6 +905,85 @@ def exercise_story(p, story, allowed_navigation):
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
+
+
+def check_year_drag(p, load, save, original):
+    year = p.get_by_label("År", exact=True)
+    tip = p.locator(".tooltip")
+    ghost = p.locator(".drag-ghost")
+    wheel = p.locator("svg.wheel")
+
+    def point(day, row=0, days=366):
+        return wheel.evaluate("""(svg,[day,row,days])=>{
+            const c=svg.viewBox.baseVal.width/2, r=c-72-(row+.5)*240/5;
+            const a=day/days*2*Math.PI;
+            const pos=new DOMPoint(c+r*Math.sin(a),c-r*Math.cos(a)).matrixTransform(svg.getScreenCTM());
+            return [pos.x,pos.y];
+        }""", [day, row, days])
+
+    def reopen(data):
+        previous = wheel.element_handle()
+        load(data)
+        previous.wait_for_element_state("hidden")
+
+    def begin(day, handle=None):
+        if handle:
+            box = wheel.locator(f'[data-handle="{handle}"]').bounding_box()
+            p.mouse.move(box["x"]+box["width"]/2, box["y"]+box["height"]/2)
+        else:
+            p.mouse.move(*point(day))
+        p.mouse.down()
+
+    def release(expected, start, end, track):
+        p.mouse.up()
+        expect(ghost).to_have_count(0)
+        expected = json.loads(json.dumps(expected))
+        expected["activities"][0].update(startDate=start, endDate=end, trackIds=[track])
+        assert save() == expected
+
+    for start, end, grip, dest, first, last in [
+        ("2028-12-20", "2028-12-25", -9, 11, "2028-01-09", "2028-01-14"),
+        ("2028-01-10", "2028-01-15", 12, -8, "2028-12-21", "2028-12-26")
+    ]:
+        data = json.loads(json.dumps(original))
+        data["activities"][0].update(startDate=start, endDate=end)
+        reopen(data)
+        begin(grip)
+        p.mouse.move(*point(dest, 1), steps=8)
+        expect(tip).to_have_text(f"{first} – {last} · Spår 1")
+        expect(ghost).to_be_visible()
+        release(data, first, last, "1")
+        expect(year).to_have_value("2028")
+
+    reopen(original)
+    begin(-9)
+    p.mouse.move(*point(-1))
+    p.clock.fast_forward(1900)
+    expect(year).to_have_value("2028")
+    p.mouse.move(*point(-7))
+    p.mouse.move(*point(-1))
+    p.clock.fast_forward(1900)
+    expect(year).to_have_value("2028")
+    p.clock.fast_forward(100)
+    expect(year).to_have_value("2029")
+    expect(wheel.get_by_text("2029", exact=True)).to_be_visible()
+    expect(tip).to_have_text("2028-12-29 – 2029-01-03 · Spår 0")
+    p.clock.fast_forward(2100)
+    expect(year).to_have_value("2029")
+    p.mouse.move(*point(11, 1, 365))
+    expect(tip).to_have_text("2029-01-09 – 2029-01-14 · Spår 1")
+    p.keyboard.press("Escape")
+    p.mouse.up()
+    expect(year).to_have_value("2028")
+    assert save() == original
+
+    begin(-9, "end")
+    p.mouse.move(*point(-1))
+    p.clock.fast_forward(2000)
+    expect(year).to_have_value("2029")
+    p.mouse.move(*point(8, days=365))
+    expect(ghost).to_be_visible()
+    release(original, "2028-12-20", "2029-01-08", "0")
 
 
 def check_studio(p, click, load, save, original):
@@ -1301,7 +1389,7 @@ if __name__ == "__main__":
         else:
             # TF-050/053: the comprehensive flow already exercises US-010..018 and US-025.
             # Reuse the remaining Story selectors once per network condition.
-            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028", "US-029")
+            additional_stories = ("US-019", "US-020", "US-021", "US-022", "US-023", "US-024", "US-026", "US-027", "US-028", "US-029", "US-030")
             for offline in ((True, False) if FILE else (True,)):
                 run_exercise(browser, offline=offline)
                 for story in additional_stories:

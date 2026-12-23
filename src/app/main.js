@@ -109,7 +109,9 @@ export function mountApp(root) {
     render();
   }
 
+  let cancelDrag;
   function render(p = plan.presentation) {
+    cancelDrag?.();
     view.today = getLocalTodayIso();
     const style = appearance(p);
     document.documentElement.dataset.theme = p.themeMode;
@@ -338,7 +340,25 @@ export function mountApp(root) {
         view.ganttQuarter,v=>show({ganttQuarter:+v})));
     }
     const overview = button(view.overview?"Lässtorlek":"Överblick",()=>show({overview:!view.overview}));
-    function draw(chartView) {
+    // The canvas survives a temporary year change. Only commit publishes the new year.
+    const dragView = {
+      canvas,
+      start(cancel) { cancelDrag = cancel; },
+      turn(next) {
+        year.value = next;
+        draw({...view,collapsed:previousCollapsed,year:next},true);
+      },
+      finish(next) {
+        cancelDrag = null;
+        if (next) view.year = next;
+        else if (+year.value!==view.year) {
+          year.value = view.year;
+          previousCollapsed = null;
+          refresh();
+        }
+      }
+    };
+    function draw(chartView,turning=false) {
       canvas.replaceChildren();
       overview.remove();
       if (view.mode==="Årshjul" && view.compare) {
@@ -356,11 +376,11 @@ export function mountApp(root) {
           canvas.append(chart);
         }
       } else if (view.mode==="Årshjul") {
-        const chart = wheel(plan,chartView,style,edit,show,commit);
+        const chart = wheel(plan,chartView,style,edit,show,commit,dragView);
         canvas.append(chart);
         if (chart.dataset.dense) {
           toolbar.append(overview);
-          if (!view.overview) requestAnimationFrame(()=>{
+          if (!turning && !view.overview) requestAnimationFrame(()=>{
             const label = chart.querySelector("[data-number] text");
             if (!label || !canvas.isConnected) return;
             const box = label.getBoundingClientRect();

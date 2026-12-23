@@ -22,7 +22,7 @@ export function roundedSector(point,r,start,end,width,radius) {
     sweep(inner,b,0)+point(inner,start+b)+turn+point(base,start)+" Z";
 }
 
-export function wheel(plan,view,style,edit,show,commit) {
+export function wheel(plan,view,style,edit,show,commit,dragView) {
   const data = layout(plan,view);
   const warnings = actorWarningDetails(plan,view.actorWarnings,data.period);
   const {rows,ticks,tracks,today} = data;
@@ -148,6 +148,29 @@ export function wheel(plan,view,style,edit,show,commit) {
       }
     }
   }
+  const project = p=>({time:Math.atan2(p.x-c,c-p.y)/(2*Math.PI),
+    row:(outer-Math.hypot(p.x-c,p.y-c))/step});
+  const annual = !view.month && !view.quarter && !actors && dragView;
+  if (annual) {
+    const overlay = svg("g",{"pointer-events":"none"});
+    const glow = svg("line",{x1:c,y1:c-outer-10,x2:c,y2:c-128,stroke:style.accent,color:style.accent,
+      "stroke-width":5,"stroke-linecap":"round",opacity:0});
+    overlay.append(glow);
+    annual.surface = {chart,project,data,year:view.year,overlay,glow,
+      preview(activity,row) {
+        overlay.replaceChildren(glow);
+        if (!activity) return;
+        const start = Math.max(0,data.position(activity.startDate));
+        const end = Math.min(1,data.position(activity.endDate)+1/data.count);
+        if (end<=start) return;
+        const ghost = sector(radius(row),start,end,style.accent,Math.min(38,step-style.gap-2));
+        ghost.setAttribute("class","drag-ghost");
+        ghost.setAttribute("fill-opacity",.72);
+        ghost.setAttribute("stroke",style.ink);
+        ghost.setAttribute("stroke-width",2);
+        overlay.append(ghost);
+      }};
+  }
   const numberCenters = tracks.flatMap(t=>t.items.map(item=>
     point(radius(item.row),(item.start+item.end)/2)));
   const warningCenters = [];
@@ -189,7 +212,7 @@ export function wheel(plan,view,style,edit,show,commit) {
     }
     if (edit) g.onclick = ()=>edit(item.a);
     if (commit && !actors) draggable(g,item,t,data,(row,t)=>point(radius(row),t),
-      p=>({time:Math.atan2(p.x-c,c-p.y)/(2*Math.PI),row:(outer-Math.hypot(p.x-c,p.y-c))/step}),commit,true);
+      project,commit,true,annual);
     chart.append(g);
   }
   chart.append(...bridges);
