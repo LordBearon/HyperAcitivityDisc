@@ -67,6 +67,7 @@ test("TF-039: warning and relation controls independent in both projections and 
     };
     globalThis.XMLSerializer = class { serializeToString(node) { return JSON.stringify(node); } };
     const p = plan(), style = appearance({themeMode:"dark"});
+    p.activities[0].title = 'Arbete <img src="https://example.invalid/probe">';
     p.activities[1].startDate = "2028-05-09";
     p.activities[1].trackIds = ["t1"];
     p.dependencies.push({fromId:"a",toId:"b"});
@@ -84,7 +85,16 @@ test("TF-039: warning and relation controls independent in both projections and 
         for (const [tree,show] of [[rendered,actorWarnings],[exported,!actorWarnings]]) {
           const warnings = nodes(tree,n=>n.attrs["data-actor-warning"]);
           assert.equal(warnings.length,show?2:0);
-          warnings.forEach(n=>assert.match(n.attrs["aria-label"],/Aktörsvarning: X/));
+          warnings.forEach(n=>{
+            assert.equal(n.tag,"g");
+            assert.match(n.attrs["aria-label"],/Aktörsvarning: X/);
+            assert.doesNotMatch(n.attrs["aria-label"],/https?:\/\//);
+            assert.equal(n.children.length,2);
+            assert.equal(n.children[0].tag,"title");
+            assert.match(n.children[0].textContent,/Aktörsvarning: X/);
+            assert.equal(n.children[1].tag,"text");
+            assert.equal(n.children[1].textContent,"◆");
+          });
           assert.equal(nodes(tree,n=>n.attrs["marker-end"] && n.attrs.stroke==="#f1745c").length,Number(lines));
           assert.deepEqual(nodes(tree,n=>n.attrs["data-number"]).map(n=>n.children[1].attrs),groups);
         }
