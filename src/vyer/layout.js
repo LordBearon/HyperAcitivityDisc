@@ -1,5 +1,5 @@
 // Shared projection. Keep original IDs, indices and dates when clipping.
-import { get24MonthPeriod, getMonthPeriod, getQuarterPeriod, getYearPeriod, clipIntervalToPeriod, toEpochDay, inclusiveDayCount } from "../plan/dates.js";
+import { isoWeeks, get24MonthPeriod, getMonthPeriod, getQuarterPeriod, getYearPeriod, clipIntervalToPeriod, toEpochDay, inclusiveDayCount } from "../plan/dates.js";
 
 export const months = "Jan Feb Mar Apr Maj Jun Jul Aug Sep Okt Nov Dec".split(" ");
 
@@ -64,7 +64,10 @@ export function layout(plan,view) {
     }
     rows += t.size;
   }
-  return {period,count,position,ticks,tracks,visible,rows,today:position(view.today)};
+  const weeks = view.showWeeks ? isoWeeks(period).map(week=>({
+    ...week,start:position(week.startDate),end:position(week.endDate)+1/count
+  })) : [];
+  return {period,count,position,ticks,weeks,tracks,visible,rows,today:position(view.today)};
 }
 
 export function svg(tag,attrs={},text) {
@@ -79,4 +82,11 @@ export function plot(width,height,style) {
     "font-size":15,"text-anchor":"middle",fill:style.ink});
   node.append(svg("rect",{width,height,fill:style.bg}));
   return node;
+}
+
+export function weekLabel(week,x,y,style) {
+  const group = svg("g",{"data-week":week.key});
+  group.append(svg("title",{},week.key+" · "+week.startDate+" – "+week.endDate),
+    svg("text",{x,y,fill:style.accent,"font-size":16,"font-weight":600},week.number));
+  return group;
 }

@@ -1,7 +1,7 @@
 import { draggable } from "./drag.js";
 import { actorWarningDetails, actorWarningMarker, actorWarningLegend, connectors } from "./links.js";
 // Annual wheel renderer shared with standalone exports.
-import { layout, plot, svg, months } from "./layout.js";
+import { layout, plot, svg, weekLabel, months } from "./layout.js";
 
 export function wheel(plan,view,style,edit,show,commit) {
   const data = layout(plan,view);
@@ -10,7 +10,7 @@ export function wheel(plan,view,style,edit,show,commit) {
   const lanes = rows || 4;
   const step = Math.max(24,240/lanes);
   const outer = 128+step*lanes;
-  const c = outer+72;
+  const c = outer+(view.showWeeks ? 112 : 72);
   const chart = plot(c*2,c*2,style);
   chart.classList.add("wheel");
   if (rows>10 && show) {
@@ -56,6 +56,18 @@ export function wheel(plan,view,style,edit,show,commit) {
       label.onkeydown = e=>{ if (e.key==="Enter" || e.key===" ") show({month}); };
     }
     chart.append(label);
+  }
+  if (view.showWeeks) {
+    const ring = outer+86;
+    chart.classList.add("week-wheel");
+    chart.append(arc(ring,0,1,style.band,32));
+    for (const week of data.weeks) {
+      // Keep short edge weeks apart where December meets January.
+      const mid = Math.max(.004,Math.min(.996,(week.start+week.end)/2));
+      const [x,y] = point(ring,mid);
+      spoke(week.start,ring-16,ring-10,style.muted);
+      chart.append(weekLabel(week,x,y+5,style));
+    }
   }
   if (today>=0 && today<1) {
     spoke(today,118,outer+14,"#ff7b71",2);
