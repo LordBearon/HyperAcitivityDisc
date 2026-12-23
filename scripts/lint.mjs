@@ -14,7 +14,11 @@ const ROOT = path.resolve(__dirname, "..");
 const ALLOWED_XML_NS = [
   "http://www.w3.org/2000/svg",
   "http://www.w3.org/1999/xlink",
+  "http://www.w3.org/2001/XMLSchema-instance",
   "http://schemas.openxmlformats.org/",
+  "http://schemas.microsoft.com/office/drawing/2016/SVG/main",
+  "http://purl.org/dc/elements/1.1/",
+  "http://purl.org/dc/terms/",
 ];
 
 function walkJsFiles(dir) {

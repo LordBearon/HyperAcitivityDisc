@@ -4,6 +4,7 @@ import { wheel } from "../vyer/wheel.js";
 import { months } from "../vyer/layout.js";
 import { gantt } from "../vyer/gantt.js";
 import { exportGantt, exportTable, exportWheel, ganttPeriodLabel } from "../export/index.js";
+import { exportPptx } from "../export/pptx.js";
 // Composition root. Only the session owns the current plan and view selection.
 import { createEmptyPlan, getActorSettings, serializePlan } from "../plan/schema.js";
 import { getLocalTodayIso } from "../plan/dates.js";
@@ -148,6 +149,43 @@ export function mountApp(root) {
       const snapshot = plan;
       svgDialog("Aktivitetstabell · Hela planen", "aktivitetstabell.svg",
         ()=>exportTable(snapshot,style), false);
+    }));
+    actions.append(button("Exportera PowerPoint",()=>{
+      const snapshot = plan;
+      const dialog = el("dialog",{});
+      const incWheel = el("input",{type:"checkbox",checked:true});
+      const incGantt = el("input",{type:"checkbox",checked:true});
+      const incTable = el("input",{type:"checkbox",checked:true});
+      const lines = el("input",{type:"checkbox",checked:view.lines});
+      const actorWarnings = el("input",{type:"checkbox",checked:view.actorWarnings});
+      const err = el("output",{role:"alert"});
+      dialog.append(
+        el("h2",{},"Exportera PowerPoint (.pptx)"),
+        el("label",{className:"row"},incWheel,"Inkludera årshjul"),
+        el("label",{className:"row"},incGantt,"Inkludera Gantt"),
+        el("label",{className:"row"},incTable,"Inkludera redigerbar aktivitetstabell (hela planen)"),
+        el("label",{className:"row"},lines,"Visa samband i bilderna"),
+        el("label",{className:"row"},actorWarnings,"Visa aktörsvarningar i bilderna"),
+        err,
+        el("div",{className:"row"},
+          button("Avbryt",()=>dialog.close()),
+          button("Hämta PowerPoint",()=>{
+            try {
+              const bytes = exportPptx(snapshot, view, style, {
+                includeWheel: incWheel.checked,
+                includeGantt: incGantt.checked,
+                includeTable: incTable.checked,
+                lines: lines.checked,
+                actorWarnings: actorWarnings.checked,
+              });
+              download(bytes, "application/vnd.openxmlformats-officedocument.presentationml.presentation", "plan.pptx");
+              dialog.close();
+            } catch (e) { err.textContent = e.message; }
+          },"primary")),
+      );
+      dialog.onclose = ()=>dialog.remove();
+      root.append(dialog);
+      dialog.showModal();
     }));
     if (downloadPending) actions.append(button("Bekräfta sparad fil",()=>{
       storage.hasUnsavedChanges = false;
