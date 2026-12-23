@@ -30,7 +30,7 @@ export function wheel(plan,view,style,edit,show,commit) {
   const step = Math.max(24,240/lanes);
   const outer = 128+step*lanes;
   const c = outer+(view.showWeeks ? 112 : 72);
-  const chart = plot(c*2,c*2,style);
+  const chart = plot(c*2,c*2,style,"wheel-dots-"+view.year);
   chart.classList.add("wheel");
   if (rows>10 && show) {
     chart.dataset.dense = "true";
@@ -63,10 +63,10 @@ export function wheel(plan,view,style,edit,show,commit) {
     cap.setAttribute("data-month",month);
     chart.append(cap,sector(outer+9,left,right,color,5,2.5));
     for (let lane=0;lane<lanes;lane++) {
-      const cell = sector(radius(lane),left,right,style.band,step-style.gap,6);
+      const cell = sector(radius(lane),left,right,style.band,step-style.gap,Math.min(6,style.radius));
       chart.append(cell);
       if (laneColors[lane]) {
-        const tint = sector(radius(lane),left,right,laneColors[lane],step-style.gap,6);
+        const tint = sector(radius(lane),left,right,laneColors[lane],step-style.gap,Math.min(6,style.radius));
         tint.setAttribute("fill-opacity",.08);
         chart.append(tint);
       }
@@ -98,9 +98,9 @@ export function wheel(plan,view,style,edit,show,commit) {
     }
   }
   if (today>=0 && today<1) {
-    spoke(today,118,outer+14,"#ff7b71",2);
+    spoke(today,118,outer+14,style.today ?? "#ff7b71",2);
     const [cx,cy] = point(outer+14,today);
-    chart.append(svg("circle",{cx,cy,r:5,fill:"#ff7b71"}));
+    chart.append(svg("circle",{cx,cy,r:5,fill:style.today ?? "#ff7b71"}));
   }
   const period = view.month ? months[view.month-1] : view.quarter ? "Kvartal "+view.quarter : "Helår";
   chart.append(svg("text",{x:c,y:c-35,fill:style.muted,"letter-spacing":3},period.toUpperCase()),
@@ -161,6 +161,11 @@ export function wheel(plan,view,style,edit,show,commit) {
     }
     const width = Math.min(38,step-style.gap-2);
     const body = sector(r,item.start,item.end,color,width);
+    if (style.custom) {
+      body.setAttribute("stroke",style.edge(color));
+      body.setAttribute("stroke-width",Math.min(2*Math.PI*r*(item.end-item.start)/3,
+        Math.max(style.outline,style.edge(color)!==style.grid ? 1 : 0)));
+    }
     const badge = Math.min(14,step/2-1);
     const short = (item.end-item.start)*2*Math.PI*r < 2*badge;
     g.append(svg("title",{},item.a.title+" · "+t.track.name));
@@ -169,7 +174,7 @@ export function wheel(plan,view,style,edit,show,commit) {
     const [x,y] = point(r,(item.start+item.end)/2);
     g.append(body,
       svg("circle",{cx:x,cy:y,r:badge,fill:short?style.bg:"none",stroke:color,"stroke-width":short?2:0}),
-      svg("text",{x,y:y+Math.min(7,step*.2),fill:short?style.ink:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
+      svg("text",{x,y:y+Math.min(7,step*.2),fill:short?style.ink:(style.numberInk?.(color) ?? "#12161f"),"font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
     if (warnings.has(item.a.id)) {
       // Keep warning symbols along the same lane, clear of nearby numeric badges.
       const center = (item.start+item.end)/2;

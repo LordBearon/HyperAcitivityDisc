@@ -9,7 +9,7 @@ export function connectors(chart,plan,data,style,point) {
   }
   const marker = svg("marker",{id:"arrow",markerWidth:7,markerHeight:7,
     orient:"auto",refX:6,refY:3});
-  marker.append(svg("path",{d:"M0 0 L6 3 L0 6 Z",fill:style.ink}));
+  marker.append(svg("path",{d:"M0 0 L6 3 L0 6 Z",fill:style.lineInk ?? style.ink}));
   chart.append(marker);
   for (const dep of plan.dependencies) {
     const a = anchors.get(dep.fromId), b = anchors.get(dep.toId);
@@ -18,7 +18,7 @@ export function connectors(chart,plan,data,style,point) {
     const [u,v] = point(b.row,b.start);
     const line = svg("path",{d:"M"+x+","+y+" Q"+(x+u)/2+","+(Math.min(y,v)-32)+" "+u+","+v,
       "stroke-dasharray":"5 4","stroke-width":2,fill:"none","marker-end":"url(#arrow)",
-      stroke:hasDependencyDateWarning(a.a,b.a)?"#f1745c":style.ink,"pointer-events":"none"});
+      stroke:hasDependencyDateWarning(a.a,b.a)?(style.dependency ?? "#f1745c"):(style.lineInk ?? style.ink),"pointer-events":"none"});
     chart.append(line);
   }
 }
@@ -54,12 +54,12 @@ export function actorWarningMarker(x,y,details,style) {
   const marker = svg("g",{"data-actor-warning":"true","aria-label":label,"pointer-events":"none"});
   marker.append(
     svg("desc",{},details.join("; ")),
-    svg("text",{x,y,"font-size":15,"font-weight":700,fill:style.ink,
-      stroke:style.bg,"stroke-width":3,"paint-order":"stroke"},"◆")
+    svg("text",{x,y,"font-size":15,"font-weight":700,fill:style.marker ?? style.ink,
+      stroke:style.bg,"stroke-width":3,"paint-order":"stroke"},style.symbol ?? "◆")
   );
   return marker;
 }
 
 export function actorWarningLegend(x,y,style) {
-  return svg("text",{x,y,fill:style.ink,"font-size":13},"◆ Aktörsvarning");
+  return svg("text",{x,y,fill:style.marker ?? style.ink,"font-size":13},(style.symbol ?? "◆")+" Aktörsvarning");
 }

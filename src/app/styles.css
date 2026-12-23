@@ -66,3 +66,29 @@ dialog>label{margin:18px 0}
 .week-wheel{min-width:780px;min-height:780px}
 .comparison:has(.week-wheel){grid-template-columns:repeat(2,minmax(780px,1fr))}
 @media(max-width:1050px){.comparison:has(.week-wheel){grid-template-columns:1fr}}
+.create-row{display:grid;grid-template-columns:1fr 1.18fr;gap:7px}
+.create-row button{padding:10px 4px}
+.create-row button:disabled{opacity:.45;cursor:not-allowed}
+.styled-list{color:var(--ink)}
+.styled-list :is(select,input,.activity,.create-row button:not(.primary)){color:var(--card)}
+.styled-list .activity{border:var(--line) solid var(--edge);border-left-width:4px;border-radius:var(--corner);margin-bottom:calc(5px + var(--space));font-weight:var(--weight);box-shadow:var(--shadow)}
+.styled-list .activity small{color:var(--detail)}
+.studio{align-content:start;height:fit-content;margin:12px auto 12px 12px;width:min(332px,94vw);max-height:calc(100dvh - 24px);padding:18px;overflow:auto;box-shadow:0 14px 50px #0004}
+.studio[open]{display:grid;gap:12px}
+.studio::backdrop{background:transparent}
+.studio label{font-size:13px;gap:4px;min-width:0}
+.studio-source{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.studio-fields{display:grid;gap:10px;border-block:1px solid var(--edge);padding-block:12px}
+.studio-fields>label{grid-template-columns:1fr 1.15fr;align-items:center}
+.studio-fields input[type=color]{width:100%;height:32px;padding:2px;cursor:pointer}
+.studio-fields input[type=range]{width:75%;padding:0;accent-color:var(--key)}
+.studio-fields input[type=checkbox]{justify-self:start}
+.studio-swatches{display:flex;height:12px;border-radius:6px;overflow:hidden}
+.studio-swatches span{flex:1}
+.track-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.studio button,.studio select{padding:8px;font-size:13px}
+.studio-actions{justify-content:flex-end;position:sticky;bottom:0;background:var(--panel);padding-block:6px}
+.styled-list .focus-controls button,.styled-list .item:hover,.styled-list .part-toggle{color:var(--card)}
+.styled-list .part-toggle{background:var(--field)}
+.styled-list input::placeholder{color:var(--detail)}
+.styled-list :focus-visible{outline-color:var(--ink)}

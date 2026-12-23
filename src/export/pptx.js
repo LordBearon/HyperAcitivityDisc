@@ -232,6 +232,7 @@ function buildTableFrame(id, headings, rows, style, font) {
   const totalH = Math.min(CONTENT_H, (rows.length + 1) * rowH);
 
   function cellXml(text, fillHex, bold) {
+    const textInk = fillHex === band ? hexColor(style.bandInk, ink) : ink;
     const border = side => `<a:${side} w="6350"><a:solidFill><a:srgbClr val="${grid}"/></a:solidFill></a:${side}>`;
     return (
       '<a:tc>' +
@@ -239,7 +240,7 @@ function buildTableFrame(id, headings, rows, style, font) {
           '<a:bodyPr lIns="60000" rIns="60000" tIns="30000" bIns="30000" anchor="ctr"/>' +
           '<a:lstStyle/>' +
           '<a:p><a:r>' +
-            `<a:rPr lang="sv-SE" sz="1050"${bold ? ' b="1"' : ""}><a:solidFill><a:srgbClr val="${ink}"/></a:solidFill><a:latin typeface="${escapeXml(font)}"/></a:rPr>` +
+            `<a:rPr lang="sv-SE" sz="1050"${bold ? ' b="1"' : ""}><a:solidFill><a:srgbClr val="${textInk}"/></a:solidFill><a:latin typeface="${escapeXml(font)}"/></a:rPr>` +
             `<a:t>${escapeXml(text)}</a:t>` +
           '</a:r></a:p>' +
         '</a:txBody>' +

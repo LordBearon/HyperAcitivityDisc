@@ -1,3 +1,5 @@
+import { bases } from "../plan/styles.js";
+import { openStudio } from "../vyer/studio.js";
 import { activityMatches, focusControls } from "../vyer/focus.js";
 import { actorWarningDetails, relationships } from "../vyer/links.js";
 import { actorModes, editActivity, editActorSettings, editName, priorities } from "../vyer/editor.js";
@@ -107,9 +109,8 @@ export function mountApp(root) {
     render();
   }
 
-  function render() {
+  function render(p = plan.presentation) {
     view.today = getLocalTodayIso();
-    const p = plan.presentation;
     const style = appearance(p);
     document.documentElement.dataset.theme = p.themeMode;
     root.dataset.theme = p.themeMode;
@@ -223,15 +224,15 @@ export function mountApp(root) {
     const edit = a => editActivity(plan,commit,view,a);
     const addTrack = () => editName(plan,commit,"tracks");
     const {colors} = style;
+    const addActivity = button("+ Ny aktivitet",()=>edit(),"primary");
+    addActivity.disabled = !plan.tracks.length;
     side.append(button(plan.meta.title || "Min plan",()=>editName(plan,commit),"title","Ändra plannamn"),
-      button(plan.tracks.length ? "＋ Ny aktivitet" : "＋ Skapa första spåret",
-        ()=>plan.tracks.length ? edit() : addTrack(),"primary wide"));
+      el("div",{className:"create-row"},button("+ Nytt spår",addTrack),addActivity));
     const actorSettings = getActorSettings(plan);
     for (const [key,label] of [["tracks","Spår"],["actors","Aktörer"]]) {
       const list = plan[key];
-      const groupRow = el("div",{className:"row group"},label+" · "+list.length,
-        button("＋",()=>editName(plan,commit,key),"","Lägg till "+label.toLowerCase()));
-      if (key==="actors") groupRow.append(button("⚙",()=>editActorSettings(plan,commit),"","Aktörsinställningar"));
+      const groupRow = el("div",{className:"row group"},label+" · "+list.length);
+      if (key==="actors") groupRow.append(button("＋",()=>editName(plan,commit,key),"","Lägg till aktörer"),button("⚙",()=>editActorSettings(plan,commit),"","Aktörsinställningar"));
       side.append(groupRow);
       if (key==="actors") {
         const modeNote = el("small",{},"Arbetssätt · "+actorModes.get(actorSettings.mode));
@@ -267,11 +268,16 @@ export function mountApp(root) {
         el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
       b.append(el("small",{},"Prioritet · "+priorities.get(a.priority)));
       for (const text of relationships(plan,a)) b.append(el("small",{},text));
-      for (const text of actorWarnings.get(a.id) || []) b.append(el("small",{},text));
+      for (const text of actorWarnings.get(a.id) || []) {
+        const note = el("small",{},style.custom ? style.symbol+" "+text : text);
+        if (style.custom) note.style.color = style.cardMarker;
+        b.append(note);
+      }
       if (a.parentId) {
         b.classList.add("child");
         b.prepend(el("small",{},"↳ Del av "+numbers.get(a.parentId)));
       }
+      if (style.custom) b.style.borderLeftColor = colors[plan.tracks.findIndex(t=>a.trackIds.includes(t.id))%colors.length];
       results.append(b);
       if (filtered) return;
       const parts = children.get(a.id);
@@ -300,6 +306,15 @@ export function mountApp(root) {
     weeks.setAttribute("aria-pressed",String(view.showWeeks));
     toolbar.append(warningToggle,weeks);
     const canvas = el("section",{className:"canvas"});
+    if (style.custom) {
+      canvas.style.backgroundColor = style.bg;
+      side.classList.add("styled-list");
+      for (const [name,value] of Object.entries({base:style.bg,panel:style.bg,field:style.band,
+        ink:style.ink,muted:style.muted,edge:style.grid,key:style.accent,on:style.accentInk,
+        card:style.bandInk,detail:style.bandMuted,corner:style.radius+"px",space:style.gap+"px",
+        line:style.outline+"px",weight:style.weight,shadow:style.pattern==="none"?"none":
+          style.shadow+"px "+style.shadow+"px 0 "+style.grid})) side.style.setProperty("--"+name,value);
+    }
     if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
       ()=>show({compare:!view.compare})));
     if (view.mode==="Årshjul" && !view.compare) {
@@ -391,8 +406,13 @@ export function mountApp(root) {
       ? "Lokal lagring: på (sparad)"
       : (storage.hasUnsavedChanges ? "Osparade ändringar" : "Lokal plan"));
     const footer = el("footer",{className:"row"},
-      select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
-      select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v)),
+      button("Stilverkstad",()=>openStudio(p,render,value=>commit(d=>{
+        if (value) d.presentation.style = value;
+        else delete d.presentation.style;
+      })),"studio-open"),
+      ...(style.custom ? [el("strong",{},bases.find(([id])=>id===p.style.base)[1])] : [
+        select("Typsnitt",FONT_BANK.map(f=>[f.id,f.label]),p.fontId,v=>set("fontId",v)),
+        select("Palett",[...palettes].map(([key,[name]])=>[key,name]),p.paletteId,v=>set("paletteId",v))]),
       el("small",{"data-storage-status":storage.issue || (storage.localAutoSaveEnabled?"on":"off")},statusText));
     if (localOffer) {
       const offer = el("div",{className:"row"},
