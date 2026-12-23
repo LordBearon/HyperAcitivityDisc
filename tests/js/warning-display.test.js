@@ -90,7 +90,7 @@ test("TF-039: warning and relation controls independent in both projections and 
             assert.match(n.attrs["aria-label"],/Aktörsvarning: X/);
             assert.doesNotMatch(n.attrs["aria-label"],/https?:\/\//);
             assert.equal(n.children.length,2);
-            assert.equal(n.children[0].tag,"title");
+            assert.equal(n.children[0].tag,"desc");
             assert.match(n.children[0].textContent,/Aktörsvarning: X/);
             assert.equal(n.children[1].tag,"text");
             assert.equal(n.children[1].textContent,"◆");
