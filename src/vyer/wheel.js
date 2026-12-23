@@ -3,6 +3,25 @@ import { actorWarningDetails, actorWarningMarker, actorWarningLegend, connectors
 // Annual wheel renderer shared with standalone exports.
 import { layout, plot, svg, weekLabel, months } from "./layout.js";
 
+// Tangent fillets meet the radial date edges inside the sector.
+// Clamp against the inner arc so even a one-day interval keeps its two edges.
+export function roundedSector(point,r,start,end,width,radius) {
+  const inner = r-width/2, outer = r+width/2;
+  const half = Math.PI*(end-start);
+  const corner = Math.min(radius,width/2,inner*Math.sin(Math.min(half,Math.PI/2)));
+  const angle = (distance)=>Math.asin(corner/distance)/(2*Math.PI);
+  const a = angle(outer-corner), b = angle(inner+corner);
+  const edge = Math.sqrt(outer*(outer-2*corner));
+  const base = Math.sqrt(inner*(inner+2*corner));
+  const turn = " A "+corner+" "+corner+" 0 0 1 ";
+  const sweep = (size,inset,clockwise)=>" A "+size+" "+size+" 0 "+
+    (end-start-2*inset>.5?1:0)+" "+clockwise+" ";
+  return "M "+point(edge,start)+turn+point(outer,start+a)+
+    sweep(outer,a,1)+point(outer,end-a)+turn+point(edge,end)+
+    " L "+point(base,end)+turn+point(inner,end-b)+
+    sweep(inner,b,0)+point(inner,start+b)+turn+point(base,start)+" Z";
+}
+
 export function wheel(plan,view,style,edit,show,commit) {
   const data = layout(plan,view);
   const warnings = actorWarningDetails(plan,view.actorWarnings,data.period);
@@ -18,6 +37,9 @@ export function wheel(plan,view,style,edit,show,commit) {
     if (!view.overview) chart.style.width = chart.style.height = c*2+"px";
   }
   const point = (r,t)=>[c+r*Math.sin(2*Math.PI*t),c-r*Math.cos(2*Math.PI*t)];
+  function sector(r,start,end,color,width,radius=style.radius) {
+    return svg("path",{d:roundedSector(point,r,start,end,width,radius),fill:color});
+  }
   function arc(r,start,end,color,width) {
     const mid = (start+end)/2;
     const curve = " A "+r+" "+r+" 0 0 1 ";
@@ -30,21 +52,27 @@ export function wheel(plan,view,style,edit,show,commit) {
     chart.append(svg("line",{x1,y1,x2,y2,stroke,"stroke-width":width}));
   }
   const radius = row => outer-(row+.5)*step;
-  for (let i=0;i<lanes;i++) {
-    chart.append(arc(radius(i),0,1,style.band,step-3));
-  }
-  for (const t of tracks) {
-    chart.append(arc(radius(t.first)-(t.size-1)*step/2,0,1,style.colors[t.index%style.colors.length],
-      step*t.size-3));
-    chart.lastChild.setAttribute("opacity",.08);
-  }
+  const gap = style.gap/(4*Math.PI*outer);
+  const laneColors = tracks.flatMap(t=>Array(t.size).fill(style.colors[t.index%style.colors.length]));
   for (const tick of ticks) {
     const {start,end,month,name} = tick;
     const color = style.colors[Math.floor((month-1)/3)%style.colors.length];
-    chart.append(arc(outer+9,start+.001,end-.001,color,5));
-    spoke(start,128,outer,style.grid,2);
+    const left = start+gap, right = end-gap;
+    const cap = sector(outer+37,left,right,color,42);
+    cap.setAttribute("fill-opacity",.16);
+    cap.setAttribute("data-month",month);
+    chart.append(cap,sector(outer+9,left,right,color,5,2.5));
+    for (let lane=0;lane<lanes;lane++) {
+      const cell = sector(radius(lane),left,right,style.band,step-style.gap,6);
+      chart.append(cell);
+      if (laneColors[lane]) {
+        const tint = sector(radius(lane),left,right,laneColors[lane],step-style.gap,6);
+        tint.setAttribute("fill-opacity",.08);
+        chart.append(tint);
+      }
+    }
     for (let n=1;n<Math.round((end-start)*data.count);n++) {
-      spoke(start+n/data.count,outer-6,outer,style.muted);
+      spoke(start+n/data.count,outer-4,outer,style.muted);
     }
     const [x,y] = point(outer+38,(start+end)/2);
     const label = svg("text",{x,y:y+6,"font-weight":600,"font-size":22},name);
@@ -131,11 +159,17 @@ export function wheel(plan,view,style,edit,show,commit) {
       g.setAttribute("data-actor",t.track.name);
       if (view.actorFocus && view.actorFocus!==t.track.id) g.setAttribute("opacity",.35);
     }
-    const body = arc(r,item.start,item.end,color,Math.min(38,step-5));
+    const width = Math.min(38,step-style.gap-2);
+    const body = sector(r,item.start,item.end,color,width);
+    const badge = Math.min(14,step/2-1);
+    const short = (item.end-item.start)*2*Math.PI*r < 2*badge;
+    g.append(svg("title",{},item.a.title+" · "+t.track.name));
+    // Preserve the full original drag target even at the rounded corners.
+    if (commit && !actors) g.append(arc(r,item.start,item.end,"transparent",Math.min(38,step-5)));
     const [x,y] = point(r,(item.start+item.end)/2);
-    g.append(svg("title",{},item.a.title+" · "+t.track.name),body,
-      svg("circle",{cx:x,cy:y,r:Math.min(15,step/2-1),fill:color}),
-      svg("text",{x,y:y+Math.min(7,step*.2),fill:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
+    g.append(body,
+      svg("circle",{cx:x,cy:y,r:badge,fill:short?style.bg:"none",stroke:color,"stroke-width":short?2:0}),
+      svg("text",{x,y:y+Math.min(7,step*.2),fill:short?style.ink:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
     if (warnings.has(item.a.id)) {
       // Keep warning symbols along the same lane, clear of nearby numeric badges.
       const center = (item.start+item.end)/2;

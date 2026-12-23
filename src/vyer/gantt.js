@@ -17,7 +17,7 @@ export function gantt(plan,view,style,edit,commit) {
   for (const track of data.tracks) {
     const top = header+track.first*step;
     const label = svg("text",{x:15,y:top+30,"text-anchor":"start"},track.track.name);
-    chart.append(svg("rect",{x:0,y:top,width:left+width,height:track.size*step-2,fill:style.band}),label);
+    chart.append(svg("rect",{x:0,y:top,width:left+width,height:track.size*step-style.gap,rx:style.radius,fill:style.band}),label);
     if (track.track.name.length>16) {
       label.setAttribute("textLength",150);
       label.setAttribute("lengthAdjust","spacingAndGlyphs");
@@ -39,7 +39,7 @@ export function gantt(plan,view,style,edit,commit) {
     }
   }
   for (const tick of data.ticks) {
-    chart.append(svg("line",{x1:x(tick.start),y1:header-5,x2:x(tick.start),y2:height,stroke:style.grid}),
+    chart.append(svg("line",{x1:x(tick.start),y1:header-5,x2:x(tick.start),y2:height,stroke:style.grid,"stroke-width":.8}),
       svg("text",{x:x((tick.start+tick.end)/2),y:33},tick.name));
   }
   if (data.today>=0 && data.today<1) {
@@ -52,14 +52,15 @@ export function gantt(plan,view,style,edit,commit) {
     const g = svg("g",{"data-number":item.number});
     const w = (item.end-item.start)*width;
     const cy = y(item.row);
-    const cx = x(item.start)+12;
+    const short = w < 24;
+    const cx = x(item.start)+(short ? Math.min(w+14,24) : 12);
     g.append(svg("title",{},item.a.title+" · "+t.track.name),
-      svg("rect",{x:x(item.start),y:cy-13,width:w,height:26,rx:4,fill:color}),
-      svg("circle",{cx,cy,r:12,fill:color}),
-      svg("text",{x:cx,y:cy+5,fill:"#12161f","font-weight":700},item.number));
+      svg("rect",{x:x(item.start),y:cy-13,width:w,height:26,rx:Math.min(style.radius,w/2),ry:style.radius,fill:color}),
+      svg("circle",{cx,cy,r:11,fill:short?style.bg:color,stroke:color,"stroke-width":short?2:0}),
+      svg("text",{x:cx,y:cy+5,fill:short?style.ink:"#12161f","font-weight":700},item.number));
     if (w>item.a.title.length*10+40) g.append(svg("text",{x:x(item.start)+30,y:cy+5,
       "text-anchor":"start",fill:"#12161f"},item.a.title));
-    if (warnings.has(item.a.id)) g.append(actorWarningMarker(cx,cy-25,warnings.get(item.a.id),style));
+    if (warnings.has(item.a.id)) g.append(actorWarningMarker(x(item.start)+12,cy-25,warnings.get(item.a.id),style));
     g.onclick = ()=>edit(item.a);
     if (commit) draggable(g,item,t,data,(row,t)=>[x(t),y(row)],
       p=>({time:(p.x-left)/width,row:(p.y-header)/step}),commit,false);
