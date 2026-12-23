@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 import shutil
 import xml.etree.ElementTree as ET
+import zipfile
 
 HTML = Path(__file__).resolve().parents[1] / "dist/hyperactivitydisc.html"
 # Representative browser flows, one TF per Story; the comprehensive exercise
@@ -16,7 +17,8 @@ STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
-    "US-020": "TF-045", "US-022": "TF-038", "US-023": "TF-039", "US-024": "TF-046", "US-025": "TF-051",
+    "US-020": "TF-045", "US-021": "TF-048", "US-022": "TF-038", "US-023": "TF-039",
+    "US-024": "TF-046", "US-025": "TF-051",
 }
 
 
@@ -812,6 +814,51 @@ def exercise_story(p, story, allowed_navigation):
         load(plan_b)
         expect(p.locator(".activity").first).to_contain_text("Aktivitet B")
         p.evaluate('() => localStorage.clear()')
+    elif story == "US-021":
+        data = sample(5)
+        raw_name = 'PPTX <img src="https://example.invalid/probe"> & "1"'
+        data["activities"] = data["activities"][:15]
+        data["activities"][0]["title"] = raw_name
+        data["activities"][14].update(startDate="2028-11-01", endDate="2028-11-15", title="Utanför Q1")
+        load(data)
+        original = save()
+        click("Gantt")
+        p.get_by_label("Ganttperiod").select_option("quarter")
+        click("Dölj samband")
+        # Cancel export leaves plan and view unchanged.
+        click("Exportera PowerPoint")
+        click("Avbryt")
+        assert save() == original
+        # Export with relations ON while UI has them OFF (TF-067/068).
+        click("Exportera PowerPoint")
+        p.get_by_label("Visa samband i bilderna", exact=True).check()
+        with p.expect_download() as dl:
+            click("Hämta PowerPoint")
+        pptx_path = dl.value.path()
+        with zipfile.ZipFile(pptx_path, "r") as zf:
+            assert zf.testzip() is None
+            names = set(zf.namelist())
+            assert {"[Content_Types].xml", "ppt/presentation.xml", "ppt/media/wheel.svg", "ppt/media/gantt.svg"} <= names
+            wheel_svg = ET.fromstring(zf.read("ppt/media/wheel.svg"))
+            gantt_svg = ET.fromstring(zf.read("ppt/media/gantt.svg"))
+            assert any("marker-end" in el.attrib for el in wheel_svg.iter())
+            assert any("marker-end" in el.attrib for el in gantt_svg.iter())
+            # 15 activities with 12 rows/slide -> 2 table slides (slides 3 and 4).
+            assert {"ppt/slides/slide3.xml", "ppt/slides/slide4.xml"} <= names
+            a_ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+            table_texts = []
+            for sname in ("ppt/slides/slide3.xml", "ppt/slides/slide4.xml"):
+                sroot = ET.fromstring(zf.read(sname))
+                assert sroot.find(f".//{a_ns}tbl") is not None
+                table_texts.extend(t.text or "" for t in sroot.findall(f".//{a_ns}t"))
+            assert table_texts.count(raw_name) == 1
+            assert table_texts.count("Utanför Q1") == 1
+            for xml_name in names:
+                if xml_name.endswith(".xml") or xml_name.endswith(".svg"):
+                    root = ET.fromstring(zf.read(xml_name))
+                    for node in root.iter():
+                        assert node.tag.split("}")[-1].lower() not in ("img", "script", "iframe", "foreignobject")
+        assert save() == original
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
