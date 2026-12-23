@@ -16,7 +16,7 @@ STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
     "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
-    "US-020": "TF-045",
+    "US-020": "TF-045", "US-023": "TF-039",
 }
 
 
@@ -64,7 +64,7 @@ def exercise(p):
     def export_svg(lines=None):
         click("Exportera SVG")
         if lines is not None:
-            p.locator("dialog input").set_checked(lines)
+            p.get_by_label("Visa samband i bilden", exact=True).set_checked(lines)
         with p.expect_download() as dl:
             click("Hämta SVG")
         raw = dl.value.path().read_text(encoding="utf-8")
@@ -154,7 +154,7 @@ def exercise(p):
             if shown != bool(p.locator("[marker-end]").count()):
                 click("Visa samband" if shown else "Dölj samband")
             click("Exportera SVG")
-            p.locator("dialog input").set_checked(lines)
+            p.get_by_label("Visa samband i bilden", exact=True).set_checked(lines)
             with p.expect_download() as dl:
                 click("Hämta SVG")
             svg = ET.parse(dl.value.path()).getroot()
@@ -383,6 +383,10 @@ def exercise_story(p, story, allowed_navigation):
     if story == "US-012":
         data["activities"][0]["actorIds"] = ["X", "Y"]
         data["activities"][1]["actorIds"] = ["X", "Z"]
+    if story == "US-023":
+        data["activities"][0].update(title="A", actorIds=["X"])
+        data["activities"][1].update(title="B", actorIds=["X"], trackIds=["1"], startDate="2028-05-10")
+        data["dependencies"] = []
     if story == "US-013":
         data["activities"][0]["actorIds"] = ["X"]
         data["activities"][1]["actorIds"] = ["Y"]
@@ -538,6 +542,39 @@ def exercise_story(p, story, allowed_navigation):
         check_hierarchy(p, click, load, save, messages)
     elif story == "US-018":
         check_period_comparison(p, click, load, save)
+    elif story == "US-023":
+        expect(p.locator("[data-actor-warning]")).to_have_count(2)
+        expect(p.locator(".activity").first).to_contain_text("Aktörsvarning: X · B · 2028-05-10")
+        expect(p.locator('[marker-end][stroke="#f1745c"]')).to_have_count(0)
+        click("Dölj aktörsvarningar")
+        expect(p.locator("[data-actor-warning]")).to_have_count(0)
+        assert save() == original
+        # Independently opt into the warning in a standalone SVG while hidden in the UI.
+        for mode in ("Årshjul", "Gantt"):
+            click(mode)
+            click("Exportera SVG")
+            p.get_by_label("Visa aktörsvarningar i bilden", exact=True).set_checked(True)
+            with p.expect_download() as dl:
+                click("Hämta SVG")
+            exported = ET.fromstring(dl.value.path().read_bytes())
+            assert len(exported.findall(f".//*[@data-actor-warning]")) == 2
+            expect(p.locator("[data-actor-warning]")).to_have_count(0)
+        click("Årshjul")
+        click("Visa aktörsvarningar")
+        p.locator(".activity").nth(1).click()
+        p.get_by_label("Start", exact=True).fill("2028-05-09")
+        p.get_by_label("1 · A", exact=True).set_checked(True)
+        click("Bekräfta")
+        expect(p.locator("[data-actor-warning]")).to_have_count(2)
+        expect(p.locator('[marker-end][stroke="#f1745c"]')).to_have_count(1)
+        click("Dölj aktörsvarningar")
+        expect(p.locator("[data-actor-warning]")).to_have_count(0)
+        expect(p.locator('[marker-end][stroke="#f1745c"]')).to_have_count(1)
+        expected = json.loads(json.dumps(original))
+        expected["activities"][1]["startDate"] = "2028-05-09"
+        changed = save()
+        assert changed["activities"] == expected["activities"]
+        assert [(d["fromId"], d["toId"]) for d in changed["dependencies"]] == [("0", "1")]
     elif story == "US-020":
         click("Gantt")
         p.get_by_label("Ganttperiod", exact=True).select_option("quarter")

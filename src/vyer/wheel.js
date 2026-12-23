@@ -1,10 +1,11 @@
 import { draggable } from "./drag.js";
-import { connectors } from "./links.js";
+import { actorWarningDetails, actorWarningMarker, actorWarningLegend, connectors } from "./links.js";
 // Annual wheel renderer shared with standalone exports.
 import { layout, plot, svg, months } from "./layout.js";
 
 export function wheel(plan,view,style,edit,show,commit) {
   const data = layout(plan,view);
+  const warnings = actorWarningDetails(plan,view.actorWarnings,data.period);
   const {rows,ticks,tracks,today} = data;
   const lanes = rows || 4;
   const step = Math.max(24,240/lanes);
@@ -65,6 +66,7 @@ export function wheel(plan,view,style,edit,show,commit) {
   chart.append(svg("text",{x:c,y:c-35,fill:style.muted,"letter-spacing":3},period.toUpperCase()),
     svg("text",{x:c,y:c+18,"font-size":50,"font-weight":700},view.year),
     svg("text",{x:c,y:c+50,fill:style.muted},data.visible.length+" aktiviteter"));
+  if (data.visible.some(({a})=>warnings.has(a.id))) chart.append(actorWarningLegend(c,c+76,style));
   const actors = view.byActor && view.mode!=="Gantt";
   const bridges = [];
   if (actors) {
@@ -119,6 +121,10 @@ export function wheel(plan,view,style,edit,show,commit) {
     g.append(svg("title",{},item.a.title+" · "+t.track.name),body,
       svg("circle",{cx:x,cy:y,r:Math.min(15,step/2-1),fill:color}),
       svg("text",{x,y:y+Math.min(7,step*.2),fill:"#12161f","font-weight":700,"font-size":Math.min(21,step*.62)},item.number));
+    if (warnings.has(item.a.id)) {
+      const [wx,wy] = point(r+Math.min(12,step*.4),(item.start+item.end)/2);
+      g.append(actorWarningMarker(wx,wy+5,warnings.get(item.a.id),style));
+    }
     if (edit) g.onclick = ()=>edit(item.a);
     if (commit && !actors) draggable(g,item,t,data,(row,t)=>point(radius(row),t),
       p=>({time:Math.atan2(p.x-c,c-p.y)/(2*Math.PI),row:(outer-Math.hypot(p.x-c,p.y-c))/step}),commit,true);

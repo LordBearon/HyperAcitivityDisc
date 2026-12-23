@@ -1,4 +1,4 @@
-import { relationships } from "../vyer/links.js";
+import { actorWarningDetails, relationships } from "../vyer/links.js";
 import { editActivity, editName, priorities } from "../vyer/editor.js";
 import { wheel } from "../vyer/wheel.js";
 import { months } from "../vyer/layout.js";
@@ -16,7 +16,7 @@ export function mountApp(root) {
   let plan = createEmptyPlan();
   let downloadPending = false;
   const storage = createSessionStorageState();
-  const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true};
+  const view = {collapsed:new Set(),span:"year",ganttMonth:1,ganttQuarter:1,year:Number(today.slice(0,4)), today, mode:"Årshjul", quarter:0, month:0, lines:true, actorWarnings:true};
   root.setAttribute("data-app","hyperactivitydisc");
   root.setAttribute("data-theme",plan.presentation.themeMode);
   root.textContent = "HyperActivityDisc · lokal lagring: av";
@@ -97,6 +97,7 @@ export function mountApp(root) {
     if (canExportWheel || canExportGantt) actions.append(button("Exportera SVG",()=>{
       const dialog = el("dialog",{});
       const lines = el("input",{type:"checkbox",checked:view.lines});
+      const actorWarnings = el("input",{type:"checkbox",checked:view.actorWarnings});
       const heading = canExportGantt
         ? "Gantt · "+ganttPeriodLabel(view)
         : "Årshjul · "+(view.quarter?"Q"+view.quarter:"Helår")+" "+view.year;
@@ -104,8 +105,9 @@ export function mountApp(root) {
       const buildSvg = canExportGantt ? exportGantt : exportWheel;
       dialog.append(el("h2",{},heading),
         el("label",{className:"row"} ,lines,"Visa samband i bilden"),
+        el("label",{className:"row"},actorWarnings,"Visa aktörsvarningar i bilden"),
         el("div",{className:"row"},button("Avbryt",()=>dialog.close()),button("Hämta SVG",()=>{
-          download(buildSvg(plan,view,style,lines.checked),"image/svg+xml",filename);
+          download(buildSvg(plan,{...view,actorWarnings:actorWarnings.checked},style,lines.checked),"image/svg+xml",filename);
           dialog.close();
         },"primary")));
       dialog.onclose = ()=>dialog.remove();
@@ -139,6 +141,7 @@ export function mountApp(root) {
     side.append(el("div",{className:"group"},"Aktiviteter · "+plan.activities.length));
     if (!plan.activities.length) side.append(el("small",{},plan.tracks.length ?
       "Lägg till en aktivitet för att se den i planen." : "Börja med ett spår, till exempel Kommunikation."));
+    const actorWarnings = actorWarningDetails(plan,view.actorWarnings);
     const children = new Map();
     const numbers = new Map();
     plan.activities.forEach((a,i)=>{
@@ -155,6 +158,7 @@ export function mountApp(root) {
         el("small",{},[names(plan.tracks,a.trackIds),names(plan.actors,a.actorIds)].filter(Boolean).join(" · ")));
       b.append(el("small",{},"Prioritet · "+priorities.get(a.priority)));
       for (const text of relationships(plan,a)) b.append(el("small",{},text));
+      for (const text of actorWarnings.get(a.id) || []) b.append(el("small",{},text));
       if (a.parentId) {
         b.classList.add("child");
         b.prepend(el("small",{},"↳ Del av "+numbers.get(a.parentId)));
@@ -181,6 +185,9 @@ export function mountApp(root) {
     const toolbar = el("nav",{className:"row"},tabs,el("div",{className:"row years"},
       button("‹",()=>go(view.year-1),"","Föregående år"),year,button("›",()=>go(view.year+1),"","Nästa år")));
     toolbar.append(button(view.lines?"Dölj samband":"Visa samband",()=>show({lines:!view.lines})));
+    const warningToggle = button(view.actorWarnings?"Dölj aktörsvarningar":"Visa aktörsvarningar",()=>show({actorWarnings:!view.actorWarnings}));
+    warningToggle.setAttribute("aria-pressed",String(view.actorWarnings));
+    toolbar.append(warningToggle);
     const canvas = el("section",{className:"canvas"});
     if (view.mode==="Årshjul") toolbar.append(button(view.compare?"Tillbaka till ett år":"Jämför två år",
       ()=>show({compare:!view.compare})));
