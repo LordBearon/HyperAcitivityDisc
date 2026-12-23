@@ -15,7 +15,7 @@ HTML = Path(__file__).resolve().parents[1] / "dist/hyperactivitydisc.html"
 STORY_CASES = {
     "US-010": "TF-025", "US-011": "TF-026", "US-012": "TF-031",
     "US-013": "TF-032", "US-014": "TF-054", "US-015": "TF-057",
-    "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042",
+    "US-016": "TF-037", "US-017": "TF-040", "US-018": "TF-042", "US-019": "TF-043",
     "US-020": "TF-045", "US-022": "TF-038", "US-023": "TF-039", "US-024": "TF-046", "US-025": "TF-051",
 }
 
@@ -761,6 +761,57 @@ def exercise_story(p, story, allowed_navigation):
         after = save()
         assert after["meta"]["actorSettings"]["mode"] == "roles"
         assert [(a["id"], a["actorIds"]) for a in after["activities"]] == links_before
+    elif story == "US-019":
+        # Clear any prior local copy and plant an unrelated storage entry (TF-044).
+        p.evaluate('() => { localStorage.clear(); localStorage.setItem("unrelated.entry", "intact"); }')
+        plan_a = sample(2)
+        plan_a["meta"] = {"title": "Hemlig Plan A"}
+        raw_title = 'Lokal <img src="https://example.invalid/probe"> & "A"'
+        plan_a["activities"] = plan_a["activities"][:1]
+        plan_a["activities"][0]["title"] = raw_title
+        plan_a["dependencies"] = []
+        load(plan_a)
+        expect(p.get_by_text("Lokal lagring: av", exact=True)).to_have_count(1)
+        click("Lokal lagring: av")
+        expect(p.get_by_text("Lokal lagring: på", exact=True)).to_have_count(1)
+        # Reload -> neutral offer without plan name/content; local saving starts OFF (TF-043).
+        p.reload()
+        expect(p.locator('[data-local-copy-offer="true"]')).to_have_count(1)
+        assert "Hemlig Plan A" not in p.locator("body").inner_text()
+        assert raw_title not in p.locator("body").inner_text()
+        expect(p.get_by_text("Lokal lagring: av", exact=True)).to_have_count(1)
+        # Open local copy -> exact special chars rendered as text, 0 active elements (TF-055).
+        click("Öppna lokal kopia")
+        expect(p.locator(".activity").first).to_contain_text(raw_title)
+        expect(p.locator("img, iframe, object, embed, script[src]")).to_have_count(0)
+        expect(p.get_by_text("Lokal lagring: av", exact=True)).to_have_count(1)
+        # Switch to plan B via JSON -> local save stays off; declining overwrite keeps Plan A intact (TF-072).
+        plan_b = sample(2)
+        plan_b["meta"] = {"title": "Plan B"}
+        plan_b["activities"] = plan_b["activities"][:1]
+        plan_b["activities"][0]["title"] = "Aktivitet B"
+        plan_b["dependencies"] = []
+        load(plan_b)
+        p.once("dialog", lambda d: d.dismiss())
+        click("Lokal lagring: av")
+        expect(p.get_by_text("Lokal lagring: av", exact=True)).to_have_count(1)
+        # Reload and delete without opening -> unrelated entry preserved, no offer on next reload (TF-044).
+        p.reload()
+        expect(p.locator('[data-local-copy-offer="true"]')).to_have_count(1)
+        click("Radera lokal kopia")
+        expect(p.locator('[data-local-copy-offer="true"]')).to_have_count(0)
+        p.reload()
+        expect(p.locator('[data-local-copy-offer="true"]')).to_have_count(0)
+        assert p.evaluate('() => localStorage.getItem("unrelated.entry")') == "intact"
+        # Corrupt local copy -> open fails cleanly without partial load, JSON still loads (TF-079).
+        p.evaluate('() => localStorage.setItem("hyperactivitydisc.localCopy.v1", "{corrupt")')
+        p.reload()
+        expect(p.locator('[data-local-copy-offer="true"]')).to_have_count(1)
+        click("Öppna lokal kopia")
+        expect(p.locator("footer")).to_contain_text("kunde inte läsas")
+        load(plan_b)
+        expect(p.locator(".activity").first).to_contain_text("Aktivitet B")
+        p.evaluate('() => localStorage.clear()')
     elif story == "US-025":
         check_shared_svg(p, click, load, save, allowed_navigation)
     print(story, STORY_CASES[story], "representative technical flow OK")
